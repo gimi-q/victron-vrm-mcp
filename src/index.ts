@@ -214,6 +214,37 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         }
       },
       {
+        name: "vrm_download_report",
+        description: "Download a CSV/Excel data report (log or kwh) for a site over a date range, via the current VRM Reports API. Replaces the deprecated vrm_download_installation_data. IMPORTANT: startTime/endTime are Unix SECONDS (not milliseconds).",
+        inputSchema: {
+          type: "object",
+          required: ["siteId", "startTime", "endTime", "format"],
+          properties: {
+            siteId: { type: "number", description: "Installation/site ID" },
+            startTime: { type: "number", description: "Start of range, Unix seconds" },
+            endTime: { type: "number", description: "End of range, Unix seconds" },
+            type: { type: "string", enum: ["log", "kwh"], description: "Report data type", default: "log" },
+            format: { type: "string", enum: ["csv", "xls", "xlsx"], description: "Export format" }
+          },
+          additionalProperties: false
+        }
+      },
+      {
+        name: "vrm_get_production_report",
+        description: "Get aggregated per-site energy totals (solar/grid/generator yield & consumption, battery charge/discharge, genset run hours) for a custom date range, across one or more sites. Usually more useful than the raw CSV for 'how much did this site generate/consume' questions.",
+        inputSchema: {
+          type: "object",
+          required: ["start", "end", "siteIds"],
+          properties: {
+            start: { type: "number", description: "Start of range, Unix seconds" },
+            end: { type: "number", description: "End of range, Unix seconds" },
+            timezone: { type: "string", description: "IANA timezone, defaults to UTC" },
+            siteIds: { type: "array", items: { type: "number" }, description: "Site IDs to include" }
+          },
+          additionalProperties: false
+        }
+      },
+      {
         name: "vrm_download_gps_data",
         description: "Download GPS tracking data for mobile installations.",
         inputSchema: {
@@ -631,6 +662,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       
       // Batch 2: Installation Data & Downloads
       "vrm_download_installation_data",
+      "vrm_download_report",
+      "vrm_get_production_report",
       "vrm_download_gps_data",
       "vrm_get_installation_tags",
       "vrm_get_custom_widget",
@@ -733,7 +766,15 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       case "vrm_download_installation_data":
         result = await vrmClient.downloadInstallationData(validatedArgs as any);
         break;
-        
+
+      case "vrm_download_report":
+        result = await vrmClient.downloadReport(validatedArgs as any);
+        break;
+
+      case "vrm_get_production_report":
+        result = await vrmClient.getProductionReport(validatedArgs as any);
+        break;
+
       case "vrm_download_gps_data":
         result = await vrmClient.downloadGpsData(validatedArgs as any);
         break;

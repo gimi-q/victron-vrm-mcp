@@ -231,6 +231,22 @@ export const toolSchemas = {
   "vrm_get_io_extender": z.object({
     siteId: z.number(),
     instance: z.number().optional()
+  }).strict(),
+
+  // VRM Reports API (replaces deprecated vrm_download_installation_data)
+  "vrm_download_report": z.object({
+    siteId: z.number(),
+    startTime: z.number().describe("Start of range, Unix seconds"),
+    endTime: z.number().describe("End of range, Unix seconds"),
+    type: z.enum(["log", "kwh"]).optional(),
+    format: z.enum(["csv", "xls", "xlsx"])
+  }).strict(),
+
+  "vrm_get_production_report": z.object({
+    start: z.number().describe("Start of range, Unix seconds"),
+    end: z.number().describe("End of range, Unix seconds"),
+    timezone: z.string().optional(),
+    siteIds: z.array(z.number()).min(1)
   }).strict()
 };
 

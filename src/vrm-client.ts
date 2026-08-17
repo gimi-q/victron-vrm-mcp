@@ -63,11 +63,13 @@ const ALLOWED_PATHS = [
 
 export class VRMClient {
   private baseUrl: string;
+  private reportsBaseUrl: string;
   private token: string;
   private tokenKind: string;
-  
+
   constructor() {
     this.baseUrl = process.env.VRM_BASE_URL || "https://vrmapi.victronenergy.com/v2";
+    this.reportsBaseUrl = process.env.VRM_REPORTS_BASE_URL || "https://vrm-reports-api.victronenergy.com";
     this.token = process.env.VRM_TOKEN || "";
     this.tokenKind = process.env.VRM_TOKEN_KIND || "Token";
     
@@ -782,5 +784,200 @@ export class VRMClient {
     }
     
     return this.vrmGet(`/installations/${params.siteId}/widgets/IOExtenderInOut`, queryParams);
+  }
+
+  // --- VRM Reports API (vrm-reports-api.victronenergy.com) ---
+  // Replaces the deprecated /installations/{id}/data-download endpoint.
+  // Uses the same VRM_TOKEN / X-Authorization header, but a different base URL,
+  // and startTime/endTime are UNIX SECONDS here (the old endpoint used milliseconds).
+  async downloadReport(params: ToolInputs["vrm_download_report"]): Promise<VRMResponse> {
+    const queryParams = new URLSearchParams();
+    queryParams.append("idSite", params.siteId.toString());
+    queryParams.append("startTime", params.startTime.toString());
+    queryParams.append("endTime", params.endTime.toString());
+    queryParams.append("type", params.type || "log");
+    queryParams.append("format", params.format);
+
+    const url = `${this.reportsBaseUrl}/download?${queryParams}`;
+    const requestId = crypto.randomUUID();
+    const startTimeMs = Date.now();
+
+    try {
+      const response = await fetch(url, {
+        method: "GET",
+        headers: this.getAuthHeaders()
+      });
+
+      const durationMs = Date.now() - startTimeMs;
+      const contentType = response.headers.get("content-type") || "";
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({})) as any;
+        let errorCode = "unknown_error";
+        if (response.status === 403) errorCode = "auth";
+        else if (response.status === 400) errorCode = "bad_request";
+        else if (response.status === 429) errorCode = "rate_limited";
+
+        return {
+          ok: false,
+          source: "vrm",
+          endpoint: "/download",
+          requestId,
+          fetchedAt: new Date().toISOString(),
+          data: body,
+          meta: { status: response.status, durationMs, rateLimited: response.status === 429 },
+          error: { code: errorCode, message: body.errors?.join?.(", ") || `HTTP ${response.status}` }
+        };
+      }
+
+      // 202 = report scheduled asynchronously (large exports) - comes back as JSON
+      if (response.status === 202 || contentType.includes("application/json")) {
+        const body = await response.json().catch(() => ({}));
+        return {
+          ok: true,
+          source: "vrm",
+          endpoint: "/download",
+          requestId,
+          fetchedAt: new Date().toISOString(),
+          data: body,
+          meta: {
+            status: response.status,
+            durationMs,
+            rateLimited: false,
+            note: response.status === 202 ? "Report scheduled asynchronously; retry shortly." : undefined
+          }
+        };
+      }
+
+      // CSV comes back as plain text (not base64-wrapped JSON like the old endpoint)
+      if (contentType.includes("text/csv") || params.format === "csv") {
+        const csvString = await response.text();
+        const lines = csvString.split("\n").filter(l => l.trim());
+        const headers = lines[0]?.split(",") || [];
+        const records = lines.slice(1).map(line => {
+          const values = line.split(",");
+          const record: any = {};
+          headers.forEach((h, i) => {
+            const value = values[i]?.trim();
+            record[h.trim()] = isNaN(Number(value)) ? value : Number(value);
+          });
+          return record;
+        });
+
+        return {
+          ok: true,
+          source: "vrm",
+          endpoint: "/download",
+          requestId,
+          fetchedAt: new Date().toISOString(),
+          data: {
+            format: params.format,
+            type: params.type || "log",
+            timeRange: { startTime: params.startTime, endTime: params.endTime },
+            records,
+            summary: { totalRecords: records.length, columns: headers.map(h => h.trim()) }
+          },
+          meta: { status: response.status, durationMs, rateLimited: false, note: "CSV parsed into structured format" }
+        };
+      }
+
+      // xls/xlsx come back as binary
+      const buffer = Buffer.from(await response.arrayBuffer());
+      return {
+        ok: true,
+        source: "vrm",
+        endpoint: "/download",
+        requestId,
+        fetchedAt: new Date().toISOString(),
+        data: {
+          format: params.format,
+          type: params.type || "log",
+          timeRange: { startTime: params.startTime, endTime: params.endTime },
+          content: buffer.toString("base64"),
+          encoding: "base64",
+          filename: `installation_${params.siteId}_${params.type || "log"}_${Date.now()}.${params.format}`
+        },
+        meta: { status: response.status, durationMs, rateLimited: false }
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        source: "vrm",
+        endpoint: "/download",
+        requestId,
+        fetchedAt: new Date().toISOString(),
+        data: null,
+        meta: { status: 0, durationMs: Date.now() - startTimeMs, rateLimited: false },
+        error: { code: "network_error", message: error instanceof Error ? error.message : "Network request failed" }
+      };
+    }
+  }
+
+  // Aggregated per-site energy totals (solar/grid/generator yield & consumption,
+  // battery charge/discharge, genset run hours) for a custom date range - usually
+  // more useful than raw CSV for "how much did this site generate/consume" questions.
+  async getProductionReport(params: ToolInputs["vrm_get_production_report"]): Promise<VRMResponse> {
+    const requestId = crypto.randomUUID();
+    const startTimeMs = Date.now();
+    const url = `${this.reportsBaseUrl}/production-report`;
+
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          ...this.getAuthHeaders(),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          start: params.start,
+          end: params.end,
+          timezone: params.timezone,
+          siteIds: params.siteIds,
+          report_format: "json"
+        })
+      });
+
+      const durationMs = Date.now() - startTimeMs;
+      const body = await response.json().catch(() => ({})) as any;
+
+      if (!response.ok) {
+        let errorCode = "unknown_error";
+        if (response.status === 403) errorCode = "auth";
+        else if (response.status === 400) errorCode = "bad_request";
+        else if (response.status === 429) errorCode = "rate_limited";
+
+        return {
+          ok: false,
+          source: "vrm",
+          endpoint: "/production-report",
+          requestId,
+          fetchedAt: new Date().toISOString(),
+          data: body,
+          meta: { status: response.status, durationMs, rateLimited: response.status === 429 },
+          error: { code: errorCode, message: body.errors?.join?.(", ") || `HTTP ${response.status}` }
+        };
+      }
+
+      return {
+        ok: true,
+        source: "vrm",
+        endpoint: "/production-report",
+        requestId,
+        fetchedAt: new Date().toISOString(),
+        data: body?.data || body,
+        meta: { status: response.status, durationMs, rateLimited: false }
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        source: "vrm",
+        endpoint: "/production-report",
+        requestId,
+        fetchedAt: new Date().toISOString(),
+        data: null,
+        meta: { status: 0, durationMs: Date.now() - startTimeMs, rateLimited: false },
+        error: { code: "network_error", message: error instanceof Error ? error.message : "Network request failed" }
+      };
+    }
   }
 }
