@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+reports
+.stryker-tmp
+package-lock.json
+test/__toolsnaps__
+test/fixtures
+spec/vrm-api
+spec/reports-api
+spec/schemas
