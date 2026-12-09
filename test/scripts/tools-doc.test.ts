@@ -275,7 +275,10 @@ describe("generated README blocks", () => {
     expect(out).toContain(`${startMarker("badges")}\n\n![coverage gate: 100%]`);
     expect(out).toContain(`${startMarker("summary")}\n\n${String(tools.length)} tools, all read-only.`);
     expect(out).toMatch(
-      new RegExp(`${startMarker("tools").replace(/[()]/g, "\\$&")}\\n\\n\\| Tool +\\| Toolset +\\| Title +\\|`, "u")
+      new RegExp(
+        `${startMarker("tools").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\n\\n\\| Tool +\\| Toolset +\\| Title +\\|`,
+        "u"
+      )
     );
     for (const { name } of tools) expect(out).toContain(`| \`${name}\``);
   });
