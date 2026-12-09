@@ -1,0 +1,27 @@
+# Cloudflare Worker for the hosted header-auth edition (see docs/HOSTED.md).
+# Deploying needs your own Cloudflare account: `npx wrangler deploy`. Nothing here is deployed by CI.
+
+name = "vrm-mcp"
+main = "src/worker/index.ts"
+compatibility_date = "2026-11-01"
+# No compatibility flags: the Worker bundle uses Web APIs only and imports no node:* module
+# (checked by bundling src/worker/index.ts for platform=neutral).
+workers_dev = true
+
+[vars]
+# Required. The one hostname the Worker answers to (Host and Origin are pinned to it).
+# The placeholder below is rejected on purpose: every request answers 503 until you set it.
+MCP_PUBLIC_HOSTNAME = "<your-worker>.<your-subdomain>.workers.dev"
+# Optional comma list of extra https origins allowed to call from a browser.
+MCP_ALLOWED_ORIGINS = ""
+# Same meaning as for the npm package.
+VRM_TOOLSETS = "core,composites"
+MCP_HTTP_RATE_LIMIT = "120"
+MCP_HTTP_MAX_BODY_BYTES = "1048576"
+LOG_LEVEL = "info"
+
+# Never add VRM_TOKEN, VRM_DEMO or MCP_HTTP_AUTH_TOKEN here or as a secret: the Worker refuses to
+# start with them. Each caller sends their own VRM token.
+
+[observability]
+enabled = true
