@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/gimi-q/victron-vrm-mcp/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.
+  - name: Problems with VRM itself
+    url: https://community.victronenergy.com/
+    about: This project is unofficial and not affiliated with Victron Energy. Questions about the VRM portal or API belong in the Victron Community.

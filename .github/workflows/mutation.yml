@@ -1,0 +1,81 @@
+# Mutation testing with Stryker (break threshold 90, see stryker.config.mjs).
+# - Pull requests: incremental run. The incremental file from the base branch is restored from the
+#   cache, so only mutants in code touched since then are re-tested.
+# - Nightly and on demand: full run; it refreshes the cached incremental file for the branch.
+name: Mutation
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  incremental:
+    name: Stryker (incremental)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Restore the incremental file from the base branch
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-incremental-${{ github.base_ref }}-${{ github.sha }}
+          restore-keys: |
+            stryker-incremental-${{ github.base_ref }}-
+      - run: npm run test:mutation:incremental
+      - name: Upload the mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report-incremental
+          path: reports/mutation/
+          retention-days: 14
+
+  full:
+    name: Stryker (full)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # --incremental --force tests every mutant and writes a fresh incremental file.
+      - run: npm run test:mutation:incremental -- --force
+      # Only a completed run writes a trustworthy incremental file; a failed or timed-out run would
+      # cache a partial one that later incremental runs treat as current.
+      - name: Save the incremental file for pull requests against this branch
+        if: success()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-incremental-${{ github.ref_name }}-${{ github.sha }}
+      - name: Upload the mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report-full
+          path: reports/mutation/
+          retention-days: 30
