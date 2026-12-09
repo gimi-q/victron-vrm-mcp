@@ -12,11 +12,12 @@ import { register } from "./stats.js";
 import type { TestServer } from "../../test/support/server.js";
 import type { CallToolResult } from "@modelcontextprotocol/client";
 import { structuredOf } from "../../test/support/tool-error.js";
+import { localIsoIn } from "../../test/support/zone.js";
 
 const SITE = 151734;
 const NOW_S = Date.UTC(2026, 11, 7, 12) / 1000;
 const ME = { success: true, user: { id: 22, name: "Demo User" } };
-const SITES = { success: true, records: [{ idSite: SITE, timezone: "Africa/Casablanca" }] };
+const CASABLANCA = "Africa/Casablanca";
 
 interface Call {
   readonly server: TestServer;
@@ -42,8 +43,10 @@ async function call(
   }
 }
 
-const withZone = (server: TestServer) =>
-  server.fake.on("GET", "/users/me", { json: ME }).on("GET", "/users/22/installations", { json: SITES });
+const withZone = (server: TestServer, timezone = CASABLANCA) =>
+  server.fake
+    .on("GET", "/users/me", { json: ME })
+    .on("GET", "/users/22/installations", { json: { success: true, records: [{ idSite: SITE, timezone }] } });
 const data = (result: CallToolResult) => (structuredOf(result) as { data: Record<string, unknown> }).data;
 const error = (result: CallToolResult) => (structuredOf(result) as { error: Record<string, unknown> }).error;
 
@@ -58,9 +61,9 @@ describe("vrm_get_stats", () => {
     const dto = data(result);
     expect(dto).toMatchObject({ idSite: SITE, type: "live_feed", interval: "hours", detail: "summary" });
     expect(dto.range).toEqual({
-      start: "2026-12-06T13:00:00+01:00",
-      end: "2026-12-07T13:00:00+01:00",
-      timeZone: "Africa/Casablanca",
+      start: localIsoIn(CASABLANCA, (NOW_S - 86400) * 1000),
+      end: localIsoIn(CASABLANCA, NOW_S * 1000),
+      timeZone: CASABLANCA,
       tzSource: "site",
       preset: null
     });
@@ -82,7 +85,7 @@ describe("vrm_get_stats", () => {
       max: 113.867,
       mean: 112.497,
       last: {
-        ts: "2026-12-07T17:25:26+01:00",
+        ts: localIsoIn(CASABLANCA, Date.UTC(2026, 11, 7, 16, 25, 26)),
         value: 113.708,
         min: null,
         max: null
@@ -112,12 +115,14 @@ describe("vrm_get_stats", () => {
         detail: "full"
       },
       (s) => {
-        withZone(s).on("GET", `/installations/${SITE}/stats`, { json: loadFixture("stats", "custom-bs-bv").body });
+        withZone(s, "Europe/Amsterdam").on("GET", `/installations/${SITE}/stats`, {
+          json: loadFixture("stats", "custom-bs-bv").body
+        });
       }
     );
     expect(result.isError).toBeUndefined();
     const query = server.fake.requestsTo(`/installations/${SITE}/stats`)[0]?.query;
-    // Casablanca is UTC+1 (IANA): yesterday is 2026-12-05T23:00Z to 2026-12-06T23:00Z.
+    // Amsterdam is UTC+1 in December under every tzdata release: yesterday is 05T23:00Z to 06T23:00Z.
     expect(query?.get("start")).toBe(String(Date.UTC(2026, 11, 5, 23) / 1000));
     expect(query?.get("end")).toBe(String(Date.UTC(2026, 11, 6, 23) / 1000));
     expect(query?.getAll("attributeCodes[]")).toEqual(["bs", "bv"]);

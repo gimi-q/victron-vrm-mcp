@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadFixture } from "../../test/support/fixtures.js";
+import { localIsoIn } from "../../test/support/zone.js";
 import { InstallationsResponse, SearchResponse, UsersMeResponse } from "../vrm/endpoints/users.js";
 import {
   ACCESS_LEVELS,
@@ -103,7 +104,7 @@ describe("toInstallationListDto", () => {
     expect(dto.installations[0]).toMatchObject({
       idSite: 151734,
       accessLevel: 0,
-      lastSeen: "2026-12-07T18:25:52+01:00",
+      lastSeen: localIsoIn("Africa/Casablanca", Date.UTC(2026, 11, 7, 17, 25, 52)),
       activeAlarms: 0,
       tags: ["No alarm", "demo", "Out for Hire"]
     });

@@ -16,11 +16,15 @@ import { register } from "./reports.js";
 import type { TestServer } from "../../test/support/server.js";
 import type { CallToolResult, Tool } from "@modelcontextprotocol/client";
 import { structuredOf } from "../../test/support/tool-error.js";
+import { expectedBasis, localIsoIn, wallInZone } from "../../test/support/zone.js";
 
 const SITE = 219742;
 const NOW_S = Date.UTC(2026, 11, 7, 12) / 1000;
 const ME = { success: true, user: { id: 22, name: "Demo User" } };
 const ENV = { VRM_TOKEN: TEST_TOKEN, VRM_TOOLSETS: "reports" };
+const CASABLANCA = "Africa/Casablanca";
+const NOW_ISO = localIsoIn(CASABLANCA, NOW_S * 1000);
+const DEC_1 = wallInZone(CASABLANCA, 2026, 12, 1);
 
 async function call(
   name: string,
@@ -61,16 +65,16 @@ describe("vrm_download_report", () => {
     const dto = data(result);
     expect(dto).toMatchObject({ idSite: SITE, type: "kwh", format: "csv", status: "ready", message: null, file: null });
     expect(dto.range).toEqual({
-      start: "2026-12-01T00:00:00+01:00",
-      end: "2026-12-07T13:00:00+01:00",
-      timeZone: "Africa/Casablanca",
+      start: localIsoIn(CASABLANCA, DEC_1),
+      end: NOW_ISO,
+      timeZone: CASABLANCA,
       tzSource: "site",
       preset: "last7d"
     });
     const table = dto.table as Record<string, unknown> & { columns: unknown[]; summary: { count: number }[] };
     expect(table).toMatchObject({
-      timeZone: "Africa/Casablanca",
-      timeBasis: "offset",
+      timeZone: CASABLANCA,
+      timeBasis: expectedBasis(CASABLANCA, 0, Date.UTC(2026, 11, 4, 17, 45)),
       totalRows: 16,
       rowsReturned: 0,
       truncated: false,
@@ -84,9 +88,21 @@ describe("vrm_download_report", () => {
     expect(table.summary[6]).toEqual({ index: 6, count: 16, min: 0.03, max: 0.13, mean: 0.076, last: 0.04 });
     const request = server.fake.requestsTo("/download")[0];
     expect(request?.host).toBe("reports");
-    // last7d in Casablanca (UTC+1): 2026-12-01T00:00+01:00 to now.
     expect(request?.query.toString()).toBe(
-      `idSite=${SITE}&startTime=${Date.UTC(2026, 10, 30, 23) / 1000}&endTime=${NOW_S}&type=kwh&format=csv`
+      `idSite=${SITE}&startTime=${DEC_1 / 1000}&endTime=${NOW_S}&type=kwh&format=csv`
+    );
+  });
+
+  it("resolves a preset at local midnight in the site's zone", async () => {
+    // Amsterdam is UTC+1 in December under every tzdata release, so a UTC fallback could not pass.
+    const { server } = await call("vrm_download_report", { idSite: SITE, preset: "last7d" }, (s) => {
+      withZone(s, "Europe/Amsterdam").onReports("GET", "/download", {
+        body: loadFixture("reports", "download-kwh-csv").body as string,
+        headers: CSV
+      });
+    });
+    expect(server.fake.requestsTo("/download")[0]?.query.get("startTime")).toBe(
+      String(Date.UTC(2026, 10, 30, 23) / 1000)
     );
   });
 
@@ -300,9 +316,9 @@ describe("vrm_get_production_report", () => {
     assertMatchesOutputSchema(tool, structuredOf(result));
     expect(data(result)).toEqual({
       range: {
-        start: "2026-12-01T00:00:00+01:00",
-        end: "2026-12-07T13:00:00+01:00",
-        timeZone: "Africa/Casablanca",
+        start: localIsoIn(CASABLANCA, DEC_1),
+        end: NOW_ISO,
+        timeZone: CASABLANCA,
         tzSource: "site",
         preset: "thisMonth"
       },
@@ -325,17 +341,27 @@ describe("vrm_get_production_report", () => {
           gensetRunHours: 0,
           gensetRunHoursEstimated: true,
           runHours: 0,
-          lastSeen: "2026-12-07T18:24:52+01:00",
+          lastSeen: localIsoIn(CASABLANCA, 1796664292000),
           firmwareVersion: "v3.86"
         }
       ]
     });
     expect(JSON.parse(server.fake.requestsTo("/production-report")[0]?.body ?? "")).toEqual({
-      start: Date.UTC(2026, 10, 30, 23) / 1000,
+      start: DEC_1 / 1000,
       end: NOW_S,
       siteIds: [SITE],
-      timezone: "Africa/Casablanca",
+      timezone: CASABLANCA,
       report_format: "json"
+    });
+  });
+
+  it("computes a preset at local midnight in the first site's zone", async () => {
+    const { server } = await call("vrm_get_production_report", { siteIds: [SITE], preset: "thisMonth" }, (s) => {
+      withZone(s, "Europe/Amsterdam").onReports("POST", "/production-report", { json: { status: true, data: [] } });
+    });
+    expect(JSON.parse(server.fake.requestsTo("/production-report")[0]?.body ?? "")).toMatchObject({
+      start: Date.UTC(2026, 10, 30, 23) / 1000,
+      timezone: "Europe/Amsterdam"
     });
   });
 
@@ -421,9 +447,9 @@ describe("vrm_get_alarms_report", () => {
     assertMatchesOutputSchema(tool, structuredOf(result));
     expect(data(result)).toEqual({
       range: {
-        start: "2026-12-06T13:00:00+01:00",
-        end: "2026-12-07T13:00:00+01:00",
-        timeZone: "Africa/Casablanca",
+        start: localIsoIn(CASABLANCA, (NOW_S - 86400) * 1000),
+        end: NOW_ISO,
+        timeZone: CASABLANCA,
         tzSource: "site",
         preset: null
       },

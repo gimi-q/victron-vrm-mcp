@@ -1,6 +1,7 @@
 import { fc, test as propTest } from "@fast-check/vitest";
 import { describe, expect, it } from "vitest";
 import { loadFixture } from "../../test/support/fixtures.js";
+import { expectedBasis } from "../../test/support/zone.js";
 import { formatLocalIso } from "../time.js";
 import { writeCsv } from "./csv.js";
 import {
@@ -29,8 +30,8 @@ describe("parseReportCsv on live Reports API files", () => {
     expect(parsed.timeZone).toBe("Africa/Casablanca");
     expect(parsed.timeZoneLabel).toBe("Africa/Casablanca (+00:00)");
     expect(parsed.offsetMinutes).toBe(0);
-    // VRM wrote UTC wall times under a +00:00 label; IANA says Casablanca is +01:00 in December.
-    expect(parsed.timeBasis).toBe("offset");
+    // The written +00:00 wins either way; whether the runtime zone agrees depends on its tzdata.
+    expect(parsed.timeBasis).toBe(expectedBasis("Africa/Casablanca", 0, Date.UTC(2026, 11, 4, 17, 45)));
     expect(parsed.columns).toHaveLength(11);
     expect(parsed.columns[0]).toEqual({ index: 0, group: null, name: "Solar Yield (delta)", unit: "kWh" });
     expect(parsed.columns[10]).toEqual({ index: 10, group: null, name: "Gas", unit: "m3" });
