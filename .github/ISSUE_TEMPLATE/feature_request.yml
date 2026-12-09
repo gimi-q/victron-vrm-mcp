@@ -1,0 +1,24 @@
+name: Feature request
+description: A question the tools cannot answer yet, or a VRM endpoint that is missing.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project is read-only in v1 (no changes to VRM settings). Ideas from issues and pull requests are implemented clean-room and credited in ACKNOWLEDGEMENTS.md; see CONTRIBUTING.md.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to ask or do?
+      description: Describe the use case, for example "Which of my 40 sites had a battery alarm this week?".
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: VRM API operation, if known
+      description: Method and path from the official VRM API docs (https://vrm-api-docs.victronenergy.com).
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead

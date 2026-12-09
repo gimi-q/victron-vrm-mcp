@@ -1,0 +1,154 @@
+# Release. Manual only, behind the protected "release" environment (required reviewer).
+# The version is not bumped here: commit the version change first (package.json, src/version.ts,
+# server.json, manifest.json, gemini-extension.json; test/packaging.test.ts keeps them equal),
+# then run this workflow with that version.
+#
+# Publishes:
+# 1. npm, through trusted publishing (OIDC; no NPM_TOKEN) with provenance, under the dist-tag
+#    next for a prerelease version (1.0.0-alpha.0) and latest otherwise
+# 2. a GitHub release v<version> with the npm tarball, the .mcpb bundle and a CycloneDX SBOM
+# 3. the official MCP Registry entry, through mcp-publisher with GitHub OIDC
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, exactly as in package.json (for example 1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  NPM_VERSION: "11.21.3" # trusted publishing needs npm >= 11.5.1
+  CYCLONEDX_NPM_VERSION: "7.0.1"
+  MCPB_VERSION: "2.1.2"
+  MCP_PUBLISHER_VERSION: "v1.8.23"
+  MCP_PUBLISHER_SHA256: "d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c" # mcp-publisher_linux_amd64.tar.gz
+
+jobs:
+  gates:
+    name: Release gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "^24.22.1"
+          cache: npm
+      - name: The requested version is the committed version everywhere
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          for file in package.json server.json manifest.json gemini-extension.json; do
+            actual="$(jq -r .version "$file")"
+            if [ "$actual" != "$VERSION" ]; then
+              echo "$file has version $actual, expected $VERSION"
+              exit 1
+            fi
+          done
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:coverage
+      - run: npm audit --omit=dev --audit-level=low
+      - run: npm run build && npx @modelcontextprotocol/inspector@2.18.0 --cli -e VRM_TOKEN=dummy node dist/bin.js --method tools/list --strict
+
+  publish:
+    name: Publish
+    needs: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write # create the GitHub release and tag
+      id-token: write # npm trusted publishing, npm provenance and mcp-publisher github-oidc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "^24.22.1"
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global "npm@${NPM_VERSION}"
+      - run: npm ci
+      - run: npm run build
+      - name: npm tarball
+        id: pack
+        run: echo "tarball=$(npm pack --silent | tail -n 1)" >> "$GITHUB_OUTPUT"
+      - name: CycloneDX SBOM (production dependencies)
+        run: npx --yes "@cyclonedx/cyclonedx-npm@${CYCLONEDX_NPM_VERSION}" --omit dev --output-format JSON --output-file sbom.cdx.json
+      - name: MCP bundle (.mcpb)
+        id: mcpb
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          npm prune --omit=dev
+          bundle="victron-vrm-mcp-${VERSION}.mcpb"
+          npx --yes "@anthropic-ai/mcpb@${MCPB_VERSION}" validate manifest.json
+          npx --yes "@anthropic-ai/mcpb@${MCPB_VERSION}" pack . "$bundle"
+          echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$bundle" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Smoke the bundle as a bundle host starts it (restores dev dependencies for the MCP client)
+        env:
+          BUNDLE: ${{ steps.mcpb.outputs.bundle }}
+        run: |
+          npm ci --ignore-scripts
+          node test/release/mcpb-smoke.ts "$BUNDLE"
+      - name: Add the .mcpb package, with its sha256, to server.json
+        env:
+          VERSION: ${{ inputs.version }}
+          BUNDLE: ${{ steps.mcpb.outputs.bundle }}
+          BUNDLE_SHA256: ${{ steps.mcpb.outputs.sha256 }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          jq --arg url "${REPO_URL}/releases/download/v${VERSION}/${BUNDLE}" --arg sha "$BUNDLE_SHA256" --arg version "$VERSION" \
+            '.packages += [{registryType: "mcpb", identifier: $url, version: $version, fileSha256: $sha, transport: {type: "stdio"}, environmentVariables: (.packages[0].environmentVariables)}]' \
+            server.json > server.release.json
+          mv server.release.json server.json
+          cat server.json
+      - name: npm dist-tag (a prerelease goes to next, never latest)
+        id: dist-tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          core="${VERSION%%+*}"
+          case "$core" in
+            *-*) echo "tag=next" >> "$GITHUB_OUTPUT" ;;
+            *) echo "tag=latest" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Publish to npm (trusted publishing, provenance)
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+          DIST_TAG: ${{ steps.dist-tag.outputs.tag }}
+        run: npm publish "./${TARBALL}" --provenance --access public --tag "$DIST_TAG"
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+          BUNDLE: ${{ steps.mcpb.outputs.bundle }}
+        run: |
+          gh release create "v${VERSION}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v${VERSION}" --generate-notes \
+            "$TARBALL" "$BUNDLE" sbom.cdx.json
+      - name: Install mcp-publisher (pinned, checksum verified)
+        run: |
+          curl -fsSL -o mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  mcp-publisher.tar.gz" | sha256sum --check --strict
+          tar -xzf mcp-publisher.tar.gz mcp-publisher
+      - name: Publish to the official MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

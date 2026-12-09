@@ -1,0 +1,117 @@
+# Scheduled checks against the real world. Non-blocking: nothing gates on this workflow. Failures
+# open (or update) one issue labelled live-smoke.
+# - Demo smoke: the built server against the public VRM demo account (VRM_DEMO=1). No secrets.
+# - Spec drift: re-downloads every file pinned in spec/PINNED.json and compares sha256.
+# - Widget canary: calls every allowlisted widget on the demo installation (npm run canary:widgets).
+#   Exit 1 (a widget is gone or changed shape) fails the job; exit 2 (VRM unreachable or rate
+#   limited) is inconclusive and only raises a warning.
+name: Live smoke
+
+on:
+  schedule:
+    - cron: "11 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-smoke
+  cancel-in-progress: false
+
+jobs:
+  demo:
+    name: Demo account smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "^24.22.1"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: doctor against the demo account
+        run: node dist/bin.js doctor --demo
+      - name: tools/call vrm_get_user_me through the Inspector CLI
+        run: |
+          npx @modelcontextprotocol/inspector@2.18.0 --cli -e VRM_DEMO=1 \
+            node dist/bin.js --method tools/call --tool-name vrm_get_user_me > result.json
+          jq -e '(.isError // false) == false and .structuredContent.meta.demo == true' result.json
+
+  spec-drift:
+    name: VRM spec drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the published spec files with the pinned copies
+        run: |
+          drift=0
+          while IFS=$'\t' read -r path url pinned; do
+            current="$(curl -fsSL --retry 3 "$url" | sha256sum | cut -d' ' -f1)" || current="download-failed"
+            if [ "$current" != "$pinned" ]; then
+              echo "DRIFT $path ($url): pinned $pinned, now $current"
+              drift=1
+            fi
+          done < <(jq -r '.files[] | [.path, .url, .sha256] | @tsv' spec/PINNED.json)
+          if [ "$drift" -ne 0 ]; then
+            echo "The published VRM spec changed. Re-pin spec/, run npm run docs:generate and review docs/API-COVERAGE.md."
+            exit 1
+          fi
+          echo "All $(jq '.files | length' spec/PINNED.json) pinned files match."
+
+  widget-canary:
+    name: Widget canary
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "^24.22.1"
+          cache: npm
+      - run: npm ci
+      - name: Call every allowlisted widget on the demo installation
+        run: |
+          status=0
+          npm run canary:widgets || status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "::warning title=Widget canary inconclusive::VRM was unreachable or rate limited; the next scheduled run retries."
+            exit 0
+          fi
+          exit "$status"
+
+  report:
+    name: Open or update the live-smoke issue
+    needs: [demo, spec-drift, widget-canary]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Create or comment on the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEMO: ${{ needs.demo.result }}
+          DRIFT: ${{ needs.spec-drift.result }}
+          CANARY: ${{ needs.widget-canary.result }}
+        run: |
+          body="Live smoke failed on $(date -u +%F): demo smoke ${DEMO}, spec drift ${DRIFT}, widget canary ${CANARY}. Run: ${RUN_URL}"
+          gh label create live-smoke --color B60205 --description "Scheduled live smoke or spec drift failure" 2>/dev/null || true
+          existing="$(gh issue list --label live-smoke --state open --json number --jq '.[0].number')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "Live smoke failure" --label live-smoke --body "$body"
+          fi

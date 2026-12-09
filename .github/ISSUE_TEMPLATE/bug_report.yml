@@ -1,0 +1,66 @@
+name: Bug report
+description: Something does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Never paste a VRM access token, email address or location. If you can, reproduce the problem in demo mode (`--demo`).
+        Security problems: use the private advisory form instead (see the issue chooser).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `vrm-mcp --version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      options:
+        - stdio
+        - HTTP
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and version
+      description: For example Claude Desktop 1.2.3, Cursor 2.0, VS Code 1.110.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and Node.js version
+      description: For example macOS 15, Node 24.1.0.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The tool called and its arguments, or the prompt you used.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+      description: Include the error code and text from the tool result if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `vrm-mcp doctor`
+      description: Optional. The token is printed as <redacted>; check before pasting.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed tokens, emails, names and locations from everything above.
+          required: true
