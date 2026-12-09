@@ -1,0 +1,14 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/firmwares?feedChannel=release with the public demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Verbatim (research probe probes/firmwares_release.json)."
+  },
+  "status": 400,
+  "body": {
+    "success": false,
+    "errors": "victronConnectVersion parameter is mandatory.",
+    "error_code": null
+  }
+}

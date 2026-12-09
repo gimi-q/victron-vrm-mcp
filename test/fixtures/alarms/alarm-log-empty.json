@@ -1,0 +1,16 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/installations/151734/alarm-log?start=946684800&end=946771200 with the public demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Body as documented for no_results_found; live call returned HTTP 200 with error_code no_results_found and message 'No alarm log found.'"
+  },
+  "status": 200,
+  "body": {
+    "success": false,
+    "error_code": "no_results_found",
+    "errors": [
+      "No alarm log found."
+    ]
+  }
+}

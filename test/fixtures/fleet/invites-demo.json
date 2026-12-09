@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/users/22/invites with the public demo token (VRM_DEMO=1), captured by B1-A through the server's own VrmHttp core",
+    "capturedAt": "2026-12-07",
+    "notes": "Body verbatim: the demo user has no invites; transfersIncoming and transferOutcomes are live but undocumented."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": {
+      "invitesSiteGroups": [],
+      "invitesUserGroups": [],
+      "requestsUserGroups": [],
+      "requestsInstallations": [],
+      "transfersIncoming": [],
+      "transferOutcomes": []
+    }
+  }
+}

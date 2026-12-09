@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "Official OpenAPI fragment Commands_Installation_docs_DiagnosticsCommand.yaml (GET /installations/{idSite}/diagnostics) response schema",
+    "capturedAt": "2026-12-07",
+    "notes": "The spec gives types but no example values, and types records as one object; real responses are arrays. Records are constructed to every required field of the schema with illustrative values; the demo user gets 403 here."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": [
+      {
+        "idSite": 151734,
+        "timestamp": 1796644800,
+        "Device": "Gateway",
+        "instance": 0,
+        "idDataAttribute": 1,
+        "description": "Input voltage phase 1",
+        "formatWithUnit": "%.0F V",
+        "dbusServiceType": "vebus",
+        "dbusPath": "/Ac/ActiveIn/L1/V",
+        "code": "IV1",
+        "bitmask": 0,
+        "formattedValue": "231 V",
+        "rawValue": "230.6",
+        "id": 1
+      },
+      {
+        "idSite": 151734,
+        "timestamp": 1796645700,
+        "Device": "Battery Monitor",
+        "instance": 288,
+        "idDataAttribute": 51,
+        "description": "State of charge",
+        "formatWithUnit": "%.1F %%",
+        "dbusServiceType": "battery",
+        "dbusPath": "/Soc",
+        "code": "bs",
+        "bitmask": 0,
+        "formattedValue": "87.5 %",
+        "rawValue": 87.5,
+        "id": 2
+      },
+      {
+        "idSite": 151734,
+        "timestamp": 1796536000,
+        "Device": "Solar Charger",
+        "instance": 279,
+        "idDataAttribute": 85,
+        "description": "Charge state",
+        "formatWithUnit": "%s",
+        "dbusServiceType": "solarcharger",
+        "dbusPath": "/State",
+        "code": "ScS",
+        "bitmask": 0,
+        "formattedValue": "Float",
+        "rawValue": "5",
+        "id": 3,
+        "dataAttributeEnumValues": [
+          {
+            "nameEnum": "Float",
+            "valueEnum": 5
+          }
+        ]
+      }
+    ],
+    "num_records": 3
+  }
+}

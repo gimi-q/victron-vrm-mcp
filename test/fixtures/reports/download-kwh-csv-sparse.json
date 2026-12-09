@@ -1,0 +1,10 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET reports /download?idSite=151734&type=kwh&format=csv over 7 days with the demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Complete body, one data row and a trailing blank line. text/csv."
+  },
+  "status": 200,
+  "body": "timestamp,Solar Yield (delta),Grid to battery,Grid to consumers,PV to battery,PV to grid,PV to consumers,Battery to consumers,Battery to grid,Genset to consumers,Genset to battery,Gas\nAfrica/Casablanca (+00:00),kWh,kWh,kWh,kWh,kWh,kWh,kWh,kWh,kWh,kWh,m3\n2026-12-03 02:45:00,,,0.02,,,,,,,,\n"
+}

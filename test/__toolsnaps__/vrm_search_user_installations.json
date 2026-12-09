@@ -1,0 +1,115 @@
+{
+  "name": "vrm_search_user_installations",
+  "title": "Search installations",
+  "description": "Search the installations this token can read by site name, site id, portal id, device serial number, or a user's name or email. Use it instead of vrm_list_installations when the account has many sites. Returns idSite, portal id and name per match and the number of matches returned; ids are integers. query is 1 to 200 characters; one VRM request, cached for up to 1 minute.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idUser": {
+        "description": "From vrm_get_user_me; default: the token's user",
+        "type": "integer",
+        "exclusiveMinimum": 0
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Text to search for"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idSite": {
+                  "type": "integer"
+                },
+                "identifier": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "idSite",
+                "identifier",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "query",
+          "count",
+          "results"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

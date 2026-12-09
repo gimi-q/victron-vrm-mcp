@@ -1,0 +1,116 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/widgets/Graph?attributeCodes[]=V&attributeCodes[]=SOC&instance=288&start=1796661082&end=1796661682 with the demo token",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "data": {
+        "47": [
+          [
+            1796661082,
+            13.65
+          ],
+          [
+            1796661142,
+            13.38
+          ],
+          [
+            1796661202,
+            13.58
+          ],
+          [
+            1796661262,
+            13.65
+          ],
+          [
+            1796661322,
+            13.38
+          ],
+          [
+            1796661382,
+            13.65
+          ],
+          [
+            1796661442,
+            13.65
+          ],
+          [
+            1796661502,
+            13.38
+          ],
+          [
+            1796661562,
+            13.58
+          ],
+          [
+            1796661622,
+            13.65
+          ]
+        ],
+        "51": [
+          [
+            1796661082,
+            99.9
+          ],
+          [
+            1796661142,
+            99.8
+          ],
+          [
+            1796661202,
+            99.8
+          ],
+          [
+            1796661262,
+            99.9
+          ],
+          [
+            1796661322,
+            99.8
+          ],
+          [
+            1796661382,
+            99.8
+          ],
+          [
+            1796661442,
+            99.9
+          ],
+          [
+            1796661502,
+            99.8
+          ],
+          [
+            1796661562,
+            99.8
+          ],
+          [
+            1796661622,
+            99.9
+          ]
+        ]
+      },
+      "meta": {
+        "47": {
+          "code": "V",
+          "description": "Voltage",
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F V",
+          "axisGroup": "Battery Voltage"
+        },
+        "51": {
+          "code": "SOC",
+          "description": "State of charge",
+          "formatValueOnly": "%.1F",
+          "formatWithUnit": "%.1F %%",
+          "axisGroup": "Percentage"
+        }
+      },
+      "instance": 288
+    }
+  }
+}

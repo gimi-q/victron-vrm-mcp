@@ -1,0 +1,54 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "evidence/frags/Commands_User_docs_InvitesCommand.yaml in the VRM API v2 spec fetched 2026-12-07 (https://vrm-api-docs.victronenergy.com, docs/docs/openapi.yaml)",
+    "capturedAt": "2026-12-07",
+    "notes": "Every property example from the spec, one record per array. transfersIncoming and transferOutcomes are not in the spec; they are added empty because the live demo response has them."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": {
+      "invitesSiteGroups": [
+        {
+          "idSiteGroup": 1234,
+          "siteGroupName": "Installation Group 1",
+          "personalMessage": "Welcome to Installation Group 1",
+          "inviteKey": "abcdef123344",
+          "inviterName": "John Doe",
+          "inviteTimestamp": 1752046191
+        }
+      ],
+      "invitesUserGroups": [
+        {
+          "idUserGroup": 1234,
+          "userGroupName": "Team 1",
+          "personalMessage": "Welcome to Team 1",
+          "inviteKey": "abcdef123344",
+          "inviterName": "John Doe",
+          "inviteTimestamp": 1752046191
+        }
+      ],
+      "requestsUserGroups": [
+        {
+          "idUserGroup": 1234,
+          "userGroupName": "Team 1",
+          "inviteeName": "Jane Doe",
+          "idUser": 5678,
+          "inviteTimestamp": 1752046191
+        }
+      ],
+      "requestsInstallations": [
+        {
+          "idSite": 4321,
+          "installationName": "Main Site",
+          "inviteeName": "Jane Doe",
+          "idUser": 5678,
+          "inviteTimestamp": 1752046191
+        }
+      ],
+      "transfersIncoming": [],
+      "transferOutcomes": []
+    }
+  }
+}

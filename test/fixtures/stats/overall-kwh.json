@@ -1,0 +1,45 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/overallstats?type=kwh with the demo token",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "year": {
+        "totals": {
+          "kwh": 391.0494834035635
+        },
+        "percentages": {
+          "kwh": 100
+        }
+      },
+      "month": {
+        "totals": {
+          "kwh": 0.01820443570613861
+        },
+        "percentages": {
+          "kwh": 100
+        }
+      },
+      "week": {
+        "totals": {
+          "kwh": 0.01820443570613861
+        },
+        "percentages": {
+          "kwh": 100
+        }
+      },
+      "today": {
+        "totals": {
+          "kwh": false
+        },
+        "percentages": {
+          "kwh": 0
+        }
+      }
+    }
+  }
+}

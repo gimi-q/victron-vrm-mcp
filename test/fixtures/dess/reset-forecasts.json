@@ -1,0 +1,13 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/installations/151734/reset-forecasts?resetType=solar with the public demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Verbatim. 0 means the forecast was never reset."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "last_reset": 0
+  }
+}

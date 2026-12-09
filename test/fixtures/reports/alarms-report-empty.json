@@ -1,0 +1,12 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "POST reports /alarms-report for all 7 demo sites over 364 days, demo token",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "data": [],
+    "status": true
+  }
+}

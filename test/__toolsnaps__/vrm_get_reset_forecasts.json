@@ -1,0 +1,102 @@
+{
+  "name": "vrm_get_reset_forecasts",
+  "title": "Get last forecast reset",
+  "description": "Check when a site's solar or consumption forecast was last reset (forecasts ignore older data); useful when forecasts look wrong after a system change. lastReset is a local ISO time, null if never; idSite is an integer id.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      },
+      "resetType": {
+        "type": "string",
+        "enum": [
+          "solar",
+          "consumption"
+        ],
+        "description": "Which forecast"
+      },
+      "timeZone": {
+        "description": "Site IANA zone; default UTC",
+        "type": "string",
+        "maxLength": 64
+      }
+    },
+    "required": [
+      "idSite",
+      "resetType"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer"
+          },
+          "resetType": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "lastReset": {
+            "description": "null if never reset",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "idSite",
+          "resetType",
+          "timeZone",
+          "lastReset"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

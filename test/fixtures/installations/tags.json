@@ -1,0 +1,26 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "evidence/frags/Commands_Installation_docs_TagsCommand.yaml in the VRM API v2 spec fetched 2026-12-07 (https://vrm-api-docs.victronenergy.com, docs/docs/openapi.yaml)",
+    "capturedAt": "2026-12-07",
+    "notes": "The spec's response example, verbatim. The demo token gets 403 on this route, so no live capture exists."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "tags": {
+      "predefined": [
+        "No alarm"
+      ],
+      "group": [
+        "foo"
+      ],
+      "team": [
+        "bar"
+      ],
+      "user": [
+        "baz"
+      ]
+    }
+  }
+}

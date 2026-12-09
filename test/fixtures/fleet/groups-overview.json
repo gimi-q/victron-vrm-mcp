@@ -1,0 +1,49 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "evidence/frags/Commands_User_docs_GroupsOverviewCommand.yaml in the VRM API v2 spec fetched 2026-12-07 (https://vrm-api-docs.victronenergy.com, docs/docs/openapi.yaml)",
+    "capturedAt": "2026-12-07",
+    "notes": "Every property example from the spec, one record per array. The demo token gets 403 on this route."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "teams": [
+      {
+        "id": 42,
+        "name": "Installers BV",
+        "isAdmin": true,
+        "isOwner": false,
+        "siteIds": [
+          101,
+          102
+        ],
+        "directSiteCount": 1,
+        "memberCount": 4
+      }
+    ],
+    "installationGroups": [
+      {
+        "id": 123,
+        "name": "Boats NL",
+        "groupType": "installation",
+        "isOwner": false,
+        "isDirectUser": true,
+        "isAdmin": false,
+        "viaTeams": [
+          {
+            "id": 42,
+            "name": "Installers BV",
+            "isAdmin": true
+          }
+        ],
+        "siteIds": [
+          205,
+          310
+        ],
+        "directUserCount": 2,
+        "teamUserCount": 5
+      }
+    ]
+  }
+}

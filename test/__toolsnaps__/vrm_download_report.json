@@ -1,0 +1,439 @@
+{
+  "name": "vrm_download_report",
+  "title": "Download site data report",
+  "description": "Download one site's logged data from the VRM Reports API. type=kwh (default) gives energy flows per 15 minutes in kWh; type=log gives every logged device value (wide). format=csv is parsed into columns (device group, name, unit) with blank cells as null: detail=summary (default) returns per-column min, max, mean and last, detail=full also returns up to maxRows rows. format=xlsx or xls returns the file as an embedded resource (data.file names it). GPS columns follow VRM_LOCATION_PRECISION; a type=log xlsx/xls needs exact. Range: preset in the site's time zone, or start/end in Unix seconds; default the last 24 hours; at most 365 days. VRM may instead answer that it will email the report (status=emailed): nothing is returned then, and calling again sends another email.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      },
+      "type": {
+        "default": "kwh",
+        "description": "Report type",
+        "type": "string",
+        "enum": [
+          "log",
+          "kwh"
+        ]
+      },
+      "format": {
+        "default": "csv",
+        "description": "csv is parsed; xlsx/xls is a file",
+        "type": "string",
+        "enum": [
+          "csv",
+          "xlsx",
+          "xls"
+        ]
+      },
+      "preset": {
+        "type": "string",
+        "enum": [
+          "today",
+          "yesterday",
+          "last7d",
+          "thisMonth",
+          "lastMonth"
+        ],
+        "description": "Site-local period; instead of start/end"
+      },
+      "start": {
+        "type": "integer",
+        "description": "Unix seconds (not ms)"
+      },
+      "end": {
+        "type": "integer",
+        "description": "Unix seconds (not ms); default now"
+      },
+      "detail": {
+        "default": "summary",
+        "description": "full adds rows",
+        "type": "string",
+        "enum": [
+          "summary",
+          "full"
+        ]
+      },
+      "columns": {
+        "description": "Keep columns whose device or name contains any of these, e.g. Battery",
+        "minItems": 1,
+        "maxItems": 30,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "maxRows": {
+        "default": 100,
+        "description": "Rows with detail=full",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    },
+    "required": [
+      "idSite"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "emailed"
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "range": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "timeZone": {
+                "type": "string"
+              },
+              "tzSource": {
+                "type": "string",
+                "enum": [
+                  "site",
+                  "utc-fallback",
+                  "request"
+                ]
+              },
+              "preset": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "timeZone",
+              "tzSource",
+              "preset"
+            ]
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fileName": {
+                    "type": "string"
+                  },
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "sizeBytes": {
+                    "type": "integer"
+                  },
+                  "uri": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "mimeType",
+                  "sizeBytes",
+                  "uri"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "table": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "timeZone": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "timeZoneLabel": {
+                    "description": "e.g. Europe/Paris (+01:00)",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "timeBasis": {
+                    "type": "string",
+                    "enum": [
+                      "zone",
+                      "offset",
+                      "utc"
+                    ],
+                    "description": "Row times read via IANA zone, offset or UTC"
+                  },
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "index": {
+                          "type": "integer"
+                        },
+                        "group": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "unit": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "index",
+                        "group",
+                        "name",
+                        "unit"
+                      ]
+                    },
+                    "description": "group: device and instance, e.g. Battery Monitor [288]"
+                  },
+                  "totalRows": {
+                    "type": "integer"
+                  },
+                  "rowsReturned": {
+                    "type": "integer"
+                  },
+                  "truncated": {
+                    "type": "boolean"
+                  },
+                  "raggedRows": {
+                    "type": "integer",
+                    "description": "Rows padded or cut to the column count"
+                  },
+                  "summary": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "index": {
+                          "type": "integer"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "min": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "max": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mean": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "last": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "index",
+                        "count",
+                        "min",
+                        "max",
+                        "mean",
+                        "last"
+                      ]
+                    },
+                    "description": "Per column over all rows; count and last skip blanks"
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "ts": {
+                          "type": "string"
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "ts",
+                        "values"
+                      ]
+                    },
+                    "description": "Values follow columns"
+                  }
+                },
+                "required": [
+                  "timeZone",
+                  "timeZoneLabel",
+                  "timeBasis",
+                  "columns",
+                  "totalRows",
+                  "rowsReturned",
+                  "truncated",
+                  "raggedRows",
+                  "summary",
+                  "rows"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "csv only"
+          }
+        },
+        "required": [
+          "idSite",
+          "type",
+          "format",
+          "status",
+          "message",
+          "range",
+          "file",
+          "table"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

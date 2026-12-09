@@ -1,0 +1,10 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "Official OpenAPI fragment Commands_User_docs_GetSiteIdCommand.yaml (POST /users/{idUser}/get-site-id) response schema",
+    "capturedAt": "2026-12-07",
+    "notes": "The spec gives types but no example values: site_id is typed as a string. The value is the public demo site's id; not probed live because the lookup is a POST and the brief limits live calls to the demo account's read-safe routes already exercised."
+  },
+  "status": 200,
+  "body": { "success": true, "records": { "site_id": "151734" } }
+}

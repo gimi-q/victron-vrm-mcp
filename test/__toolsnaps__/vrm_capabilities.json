@@ -1,0 +1,175 @@
+{
+  "name": "vrm_capabilities",
+  "title": "Check what this server and token can do",
+  "description": "Check what this server can do for the configured token: the account, the enabled toolsets and tool count, the rate-limit headroom (requests that can be sent now; VRM allows a burst of 200, then about 3 per second) and, per site, the access level and the VRM view permissions granted. Use it after a forbidden error or before planning many calls. maxSites limits the site list (1 to 500, default 50); 2 VRM requests.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "maxSites": {
+        "default": 50,
+        "description": "Most sites to list",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "object",
+            "properties": {
+              "idUser": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "accessLevel": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "idAccessToken": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "idUser",
+              "name",
+              "accessLevel",
+              "idAccessToken"
+            ]
+          },
+          "toolsets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "toolCount": {
+            "type": "integer"
+          },
+          "rateHeadroom": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "siteCount": {
+            "type": "integer"
+          },
+          "sitesTruncated": {
+            "type": "boolean",
+            "description": "sites is cut at maxSites"
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idSite": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "accessLevel": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "monitoring",
+                        "full_control",
+                        "technician"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "permissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Granted VRM view permissions"
+                }
+              },
+              "required": [
+                "idSite",
+                "name",
+                "accessLevel",
+                "permissions"
+              ]
+            }
+          }
+        },
+        "required": [
+          "account",
+          "toolsets",
+          "toolCount",
+          "rateHeadroom",
+          "siteCount",
+          "sitesTruncated",
+          "sites"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

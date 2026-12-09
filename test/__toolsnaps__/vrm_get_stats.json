@@ -1,0 +1,375 @@
+{
+  "name": "vrm_get_stats",
+  "title": "Get site time series",
+  "description": "Get time series for one site from VRM: battery SoC and voltage, PV and load power, energy counters or forecasts, per attribute code. Use preset (today, yesterday, last7d, thisMonth, lastMonth in the site's time zone) or start/end in Unix seconds; default is the last 24 hours. detail=summary (default) gives min, max, mean, last and at most 96 averaged points per series (480 in total, but at least 8 per series past 60 series); detail=full gives every point. Values are in each code's VRM unit (W, V, %, kWh; type=kwh is kWh), rounded to 3 decimals. Max range per interval: 31 days for 15mins/hours/2hours, 180 for days, 140 for weeks, 24 months, 5 years.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      },
+      "type": {
+        "default": "live_feed",
+        "description": "Series set",
+        "type": "string",
+        "enum": [
+          "venus",
+          "dc_inputs",
+          "live_feed",
+          "consumption",
+          "solar_yield",
+          "kwh",
+          "generator",
+          "generator-runtime",
+          "custom",
+          "forecast"
+        ]
+      },
+      "interval": {
+        "default": "hours",
+        "description": "Bucket size",
+        "type": "string",
+        "enum": [
+          "15mins",
+          "hours",
+          "2hours",
+          "days",
+          "weeks",
+          "months",
+          "years"
+        ]
+      },
+      "preset": {
+        "type": "string",
+        "enum": [
+          "today",
+          "yesterday",
+          "last7d",
+          "thisMonth",
+          "lastMonth"
+        ],
+        "description": "Site-local period; instead of start/end"
+      },
+      "start": {
+        "type": "integer",
+        "description": "Unix seconds (not ms)"
+      },
+      "end": {
+        "type": "integer",
+        "description": "Unix seconds (not ms); default now"
+      },
+      "attributeCodes": {
+        "minItems": 1,
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]{1,64}$"
+        },
+        "description": "e.g. bs, Pdc; required for type=custom"
+      },
+      "showInstance": {
+        "default": false,
+        "description": "Split series per device instance",
+        "type": "boolean"
+      },
+      "detail": {
+        "default": "summary",
+        "description": "full returns every point",
+        "type": "string",
+        "enum": [
+          "summary",
+          "full"
+        ]
+      }
+    },
+    "required": [
+      "idSite"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "full"
+            ]
+          },
+          "range": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "timeZone": {
+                "type": "string"
+              },
+              "tzSource": {
+                "type": "string",
+                "enum": [
+                  "site",
+                  "utc-fallback",
+                  "request"
+                ]
+              },
+              "preset": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "timeZone",
+              "tzSource",
+              "preset"
+            ]
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "instance": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Set with showInstance"
+                },
+                "hasData": {
+                  "type": "boolean"
+                },
+                "total": {
+                  "description": "VRM's sum over the range",
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pointCount": {
+                  "type": "integer",
+                  "description": "Points VRM returned"
+                },
+                "min": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "max": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mean": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ts": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "min": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "max": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ts",
+                        "value",
+                        "min",
+                        "max"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "downsampled": {
+                  "type": "boolean"
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ts": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "min": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "max": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ts",
+                      "value",
+                      "min",
+                      "max"
+                    ]
+                  },
+                  "description": "value is the mean; min/max null if VRM sent none"
+                }
+              },
+              "required": [
+                "code",
+                "instance",
+                "hasData",
+                "total",
+                "pointCount",
+                "min",
+                "max",
+                "mean",
+                "last",
+                "downsampled",
+                "points"
+              ]
+            }
+          },
+          "locationWithheld": {
+            "type": "integer",
+            "description": "GPS series hidden by VRM_LOCATION_PRECISION"
+          }
+        },
+        "required": [
+          "idSite",
+          "type",
+          "interval",
+          "detail",
+          "range",
+          "series",
+          "locationWithheld"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

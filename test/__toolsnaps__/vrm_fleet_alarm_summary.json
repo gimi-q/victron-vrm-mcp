@@ -1,0 +1,200 @@
+{
+  "name": "vrm_fleet_alarm_summary",
+  "title": "Summarise active alarms across all sites",
+  "description": "Summarise active alarms over every site the token can read: sites with alarms, the total, and per site (most first) the count and last-seen time, from 2 VRM requests. details=true adds alarm texts of the listed sites (1 request each). Per-site reads run 4 at a time on the token's rate limit (burst 200, then about 3/s), report progress and stop at maxSeconds (coverage.status says why); nextCursor with the same arguments continues.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "details": {
+        "default": false,
+        "description": "Read alarm texts per site",
+        "type": "boolean"
+      },
+      "limit": {
+        "default": 50,
+        "description": "Sites listed",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+      },
+      "maxSeconds": {
+        "default": 45,
+        "description": "Time budget (s)",
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 300
+      },
+      "cursor": {
+        "description": "coverage.nextCursor of the last call",
+        "type": "string",
+        "maxLength": 200
+      },
+      "dryRun": {
+        "default": false,
+        "description": "Estimate only: reads the site list, not each site",
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "fleetSites": {
+            "type": "integer"
+          },
+          "sitesWithAlarms": {
+            "type": "integer"
+          },
+          "activeAlarms": {
+            "type": "integer"
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idSite": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "activeAlarms": {
+                  "type": "integer"
+                },
+                "lastSeen": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "alarms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "idSite",
+                "name",
+                "activeAlarms",
+                "lastSeen"
+              ]
+            }
+          },
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "sitesTotal": {
+                "type": "integer"
+              },
+              "sitesDone": {
+                "type": "integer"
+              },
+              "sitesFailed": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "complete",
+                  "time",
+                  "rate_limited"
+                ]
+              },
+              "nextCursor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "sitesTotal",
+              "sitesDone",
+              "sitesFailed",
+              "status",
+              "nextCursor"
+            ]
+          },
+          "estimate": {
+            "type": "object",
+            "properties": {
+              "requests": {
+                "type": "integer"
+              },
+              "seconds": {
+                "type": "integer"
+              },
+              "calls": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requests",
+              "seconds",
+              "calls"
+            ]
+          }
+        },
+        "required": [
+          "timeZone",
+          "fleetSites",
+          "sitesWithAlarms",
+          "activeAlarms",
+          "sites",
+          "coverage"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

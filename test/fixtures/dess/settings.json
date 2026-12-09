@@ -1,0 +1,85 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "Official OpenAPI fragment Commands_Installation_docs_DynamicEssSettingsCommand.yaml (GET dynamic-ess-settings) DynamicEssConfiguration and VehicleDataEntry examples",
+    "capturedAt": "2026-12-07",
+    "notes": "Configuration values are the spec examples; the price schedule, VIN key (a dummy) and vehicle values are illustrative in the documented shape. The demo site has no DESS."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "idSite": 32223,
+    "data": {
+      "batteryCapacity": 10,
+      "batteryCosts": 0.02,
+      "batteryFlowRestriction": "unrestricted",
+      "batteryPrice": 250,
+      "buyPriceSchedule": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "schedule": [
+            {
+              "from": "00:00",
+              "to": "05:00",
+              "price": 0.41
+            },
+            {
+              "from": "05:00",
+              "to": "24:00",
+              "price": "0.30"
+            }
+          ]
+        }
+      ],
+      "buyPriceType": 0,
+      "chargePower": 10,
+      "dischargePower": 10,
+      "gridSell": 1,
+      "idBiddingZone": 1,
+      "isDessSocDifferent": false,
+      "isGreenModeOn": false,
+      "isOn": true,
+      "maxPowerFromGrid": 10,
+      "maxPowerToGrid": 10,
+      "sellPriceFormula": "1.21*p+0.04",
+      "sellPriceType": 1,
+      "isPeriodicFullChargeOn": true,
+      "periodicFullChargeDuration": 2,
+      "periodicFullChargeInterval": 14
+    },
+    "vehicle_data": {
+      "WVWZZZ00000000000": {
+        "idVehicle": "veh-1",
+        "instance": 40,
+        "targetSOC": 80,
+        "handOffTime": "7:00",
+        "optimalChargingEnabled": true,
+        "chargeNowTriggeredAt": null,
+        "customName": null,
+        "name": "Brand Model",
+        "customMaxChargeRate": 11,
+        "customBatteryCapacity": 77,
+        "defaults": {
+          "targetSOC": 80,
+          "handOffTime": "07:00"
+        },
+        "effective": {
+          "targetSoc": 90,
+          "handOffTimestamp": 1796713200,
+          "isTargetSocEditable": false,
+          "hasCustomSchedule": true
+        },
+        "targetSoc": 90,
+        "isTargetSocEditable": false,
+        "handOffTimestamp": 1796713200,
+        "hasCustomSchedule": true
+      }
+    }
+  }
+}

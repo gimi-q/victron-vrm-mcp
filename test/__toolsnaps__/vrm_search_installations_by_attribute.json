@@ -1,0 +1,178 @@
+{
+  "name": "vrm_search_installations_by_attribute",
+  "title": "Find sites by data attribute values",
+  "description": "Search the token's own installations by their last data-attribute values, e.g. bs<20 for battery SoC under 20 %, with the matching value per site. Query syntax (strict): up to 5 conditions joined by commas or AND, each code, code! (no data), code<op>number, code=\"text\" or code=(1 OR 2); op is = != > >= < <=. Location codes are refused unless VRM_LOCATION_PRECISION=exact. Pages of count sites (1 to 1000, default 100); one VRM request, cached for up to 1 minute.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "description": "Conditions on attribute codes, e.g. bs>=50,au=(1,2) (max 5)"
+      },
+      "page": {
+        "default": 1,
+        "description": "Result page",
+        "type": "integer",
+        "minimum": 1
+      },
+      "count": {
+        "default": 100,
+        "description": "Sites per page",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Sites in this page; a full page means there may be more"
+          },
+          "formats": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "VRM format string with unit, per code"
+          },
+          "withheldCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Location codes hidden by VRM_LOCATION_PRECISION"
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idSite": {
+                  "type": "integer"
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lastSeenAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "values": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "idSite",
+                "name",
+                "lastSeenAt",
+                "values"
+              ]
+            }
+          }
+        },
+        "required": [
+          "query",
+          "timeZone",
+          "page",
+          "count",
+          "formats",
+          "withheldCodes",
+          "sites"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

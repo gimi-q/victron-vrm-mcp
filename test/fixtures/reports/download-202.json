@@ -1,0 +1,12 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET reports /download with startTime/endTime in milliseconds (idSite=151734) with the demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "VRM read the ms values as seconds far in the future and scheduled an emailed report. This is why the tool rejects ms."
+  },
+  "status": 202,
+  "body": {
+    "message": "Your report is being generated. You will receive an email when it is ready."
+  }
+}

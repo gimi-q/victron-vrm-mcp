@@ -1,0 +1,77 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "Official OpenAPI fragment Commands_Installation_docs_DynamicESSCommand.yaml (GET /installations/{idSite}/dynamic-ess) response schema",
+    "capturedAt": "2026-12-07",
+    "notes": "Constructed to the documented schema (DynamicESSVehicle, DynamicESSChargingSession); values illustrative, VIN a dummy. The demo user gets 403 here."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": {
+      "dynamicEssSettings": {
+        "isOn": true
+      },
+      "historicalData": {
+        "essMinSoc": 20,
+        "lastHourConsumption": 0.84,
+        "lastHourProduction": 1.92
+      },
+      "identifier": "c0619ab00000",
+      "timezone": "Europe/Amsterdam",
+      "currency": "EUR",
+      "vehicles": [
+        {
+          "idVehicle": "veh-1",
+          "VIN": "WVWZZZ00000000000",
+          "instance": 40,
+          "isPluggedIn": true,
+          "batteryCapacity": 77,
+          "maxChargeRate": 11,
+          "currentSoc": 54.5,
+          "defaults": {
+            "targetSOC": 80,
+            "handOffTime": "07:00"
+          },
+          "effective": {
+            "targetSoc": 90,
+            "handOffTimestamp": 1796713200,
+            "isTargetSocEditable": false,
+            "hasCustomSchedule": true
+          },
+          "targetSoc": 90,
+          "isTargetSocEditable": false,
+          "handOffTimestamp": 1796713200,
+          "hasCustomSchedule": true,
+          "dessSettings": {
+            "targetSOC": 80,
+            "handOffTime": "07:00",
+            "optimalChargingEnabled": true,
+            "customMaxChargeRate": null,
+            "customBatteryCapacity": null
+          }
+        }
+      ],
+      "evChargingSessions": [
+        {
+          "evcsInstance": "41",
+          "evInstance": "40",
+          "batteryCapacity": 77,
+          "maxChargeRate": 11,
+          "currentSoC": 54.5,
+          "targetSoC": 90,
+          "handoffTimestamp": 1796713200
+        },
+        {
+          "evcsInstance": "42",
+          "evInstance": null,
+          "batteryCapacity": null,
+          "maxChargeRate": null,
+          "currentSoC": null,
+          "targetSoC": null,
+          "handoffTimestamp": null
+        }
+      ]
+    }
+  }
+}

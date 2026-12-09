@@ -1,0 +1,110 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/widgets/VeBusState?instance=257 with the demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Trimmed records.data.40 to its first 6 of 939 state intervals to keep the fixture small; nothing else changed."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "data": {
+        "40": {
+          "0": {
+            "0": "9",
+            "1": 1796578280,
+            "2": 1796578339
+          },
+          "1": {
+            "0": "4",
+            "1": 1796578339,
+            "2": 1796578390
+          },
+          "2": {
+            "0": "9",
+            "1": 1796578390,
+            "2": 1796578523
+          },
+          "3": {
+            "0": "4",
+            "1": 1796578523,
+            "2": 1796578575
+          },
+          "4": {
+            "0": "9",
+            "1": 1796578575,
+            "2": 1796578708
+          },
+          "5": {
+            "0": "4",
+            "1": 1796578708,
+            "2": 1796578759
+          }
+        }
+      },
+      "enums": {
+        "40": {
+          "0": "Off",
+          "1": "AES mode",
+          "2": "Fault",
+          "3": "Bulk",
+          "4": "Absorption",
+          "5": "Float",
+          "6": "Storage",
+          "7": "Equalize",
+          "8": "Passthru",
+          "9": "Inverting",
+          "10": "Power assist",
+          "11": "Power supply",
+          "244": "Sustain",
+          "246": "Repeated Abs.",
+          "247": "Equalize",
+          "248": "Battery safe",
+          "249": "Load detect",
+          "250": "Blocked",
+          "251": "Test Mode",
+          "252": "Ext. control"
+        }
+      },
+      "sort": {
+        "40": {
+          "0": 0,
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "6": 6,
+          "7": 7,
+          "8": 8,
+          "9": 9,
+          "10": 10,
+          "11": 11,
+          "244": 244,
+          "246": 246,
+          "247": 247,
+          "248": 248,
+          "249": 249,
+          "250": 250,
+          "251": 251,
+          "252": 252
+        }
+      },
+      "meta": {
+        "40": {
+          "code": "S",
+          "description": "VE.Bus state",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        }
+      },
+      "buckets": {
+        "40": {
+          "resampled": false
+        }
+      }
+    }
+  }
+}

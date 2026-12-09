@@ -1,0 +1,200 @@
+{
+  "name": "vrm_get_gps_track",
+  "title": "Get a GPS track",
+  "description": "Get the GPS track of a mobile installation (boat, vehicle) between two times, as points with latitude and longitude in degrees, altitude in metres and times (UTC). Use it to answer where a site went. Coordinates follow VRM_LOCATION_PRECISION: none (default) returns only the point count and times, city rounds to about 1 km, exact returns VRM's values. start and end are Unix seconds and both required; max 5000 points (default 500), evenly downsampled. One VRM request.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      },
+      "start": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "Unix seconds (ms accepted)"
+      },
+      "end": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "Unix seconds (ms accepted)"
+      },
+      "maxPoints": {
+        "description": "Max points after even downsampling",
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 5000
+      }
+    },
+    "required": [
+      "idSite",
+      "start",
+      "end"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "none",
+              "city",
+              "exact"
+            ]
+          },
+          "pointsTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Before downsampling"
+          },
+          "downsampled": {
+            "type": "boolean"
+          },
+          "firstTs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastTs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "latitude": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "longitude": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "altitudeM": {
+                  "description": "exact precision only",
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ts": {
+                  "description": "null if the KML has no time",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "latitude",
+                "longitude",
+                "altitudeM",
+                "ts"
+              ]
+            },
+            "description": "Time order"
+          },
+          "note": {
+            "description": "Why points are hidden, rounded or missing",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "idSite",
+          "timeZone",
+          "start",
+          "end",
+          "precision",
+          "pointsTotal",
+          "downsampled",
+          "firstTs",
+          "lastTs",
+          "points",
+          "note"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

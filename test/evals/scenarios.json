@@ -1,0 +1,334 @@
+{
+  "$comment": "Tool-selection eval scenarios. Each: a question a VRM user would ask, the toolsets the server runs with (VRM_TOOLSETS; \"default\" means unset), the tool(s) a model should call (any one of oneOf, or all of allOf in order), and concepts that the expected tools' title or description must mention so a model can pick them. Checked offline by test/evals/evals.test.ts; see docs/TESTING.md for the optional live run.",
+  "scenarios": [
+    {
+      "id": "account-who",
+      "question": "Which VRM account is this server connected to?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_user_me"],
+      "concepts": ["account", "idUser"]
+    },
+    {
+      "id": "sites-list",
+      "question": "List all my Victron installations.",
+      "toolsets": "default",
+      "oneOf": ["vrm_list_installations"],
+      "concepts": ["installations", "idSite"]
+    },
+    {
+      "id": "sites-search-name",
+      "question": "Find my site called Lake House, I have hundreds of sites.",
+      "toolsets": "default",
+      "oneOf": ["vrm_search_user_installations"],
+      "concepts": ["site name", "many sites"]
+    },
+    {
+      "id": "sites-search-serial",
+      "question": "Which installation has the device with serial HQ2207ABCDE?",
+      "toolsets": "default",
+      "oneOf": ["vrm_search_user_installations"],
+      "concepts": ["serial"]
+    },
+    {
+      "id": "site-id-from-portal",
+      "question": "My portal id is c0619ab1a2b3, what is the numeric site id?",
+      "toolsets": "default",
+      "oneOf": ["vrm_find_site_id"],
+      "concepts": ["portal id", "idSite"]
+    },
+    {
+      "id": "capabilities",
+      "question": "What can you do with my token, and how many requests can you still make right now?",
+      "toolsets": "default",
+      "oneOf": ["vrm_capabilities"],
+      "concepts": ["toolsets", "rate-limit headroom"]
+    },
+    {
+      "id": "forbidden-followup",
+      "question": "You got a forbidden error on site 123456. Do I have the right permissions on it?",
+      "toolsets": "default",
+      "oneOf": ["vrm_capabilities"],
+      "concepts": ["forbidden", "permissions"]
+    },
+    {
+      "id": "now-soc",
+      "question": "What is my battery state of charge right now?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_live_status"],
+      "concepts": ["SoC", "current"]
+    },
+    {
+      "id": "now-solar",
+      "question": "How much solar power am I producing at the moment?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_live_status"],
+      "concepts": ["PV", "(W)"]
+    },
+    {
+      "id": "now-grid",
+      "question": "Am I pulling power from the grid right now?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_live_status"],
+      "concepts": ["grid"]
+    },
+    {
+      "id": "how-is-system",
+      "question": "How is my system doing now?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_live_status", "vrm_site_health_check"],
+      "concepts": ["how is my system now"]
+    },
+    {
+      "id": "health-problems",
+      "question": "Is anything wrong with my boat's installation?",
+      "toolsets": "default",
+      "oneOf": ["vrm_site_health_check"],
+      "concepts": ["problems", "verdict"]
+    },
+    {
+      "id": "health-offline",
+      "question": "Is my cabin system offline? It has not reported for a while.",
+      "toolsets": "default",
+      "oneOf": ["vrm_site_health_check"],
+      "concepts": ["offline"]
+    },
+    {
+      "id": "energy-yesterday",
+      "question": "How many kWh did my panels produce yesterday?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_energy_summary"],
+      "concepts": ["kWh", "solar"]
+    },
+    {
+      "id": "energy-month-grid",
+      "question": "How much did I import from and export to the grid last month?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_energy_summary"],
+      "concepts": ["grid import/export"]
+    },
+    {
+      "id": "energy-battery-cycle",
+      "question": "How much energy went into and out of my battery this week?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_energy_summary"],
+      "concepts": ["battery charge/discharge"]
+    },
+    {
+      "id": "devices",
+      "question": "What Victron devices are connected to my installation and what firmware are they on?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_system_overview"],
+      "concepts": ["devices", "firmware version"]
+    },
+    {
+      "id": "tags",
+      "question": "Which tags does site 151734 have?",
+      "toolsets": "default",
+      "oneOf": ["vrm_get_installation_tags"],
+      "concepts": ["tags"]
+    },
+    {
+      "id": "soc-history-today",
+      "question": "Show me how my battery SoC changed over today.",
+      "toolsets": "stats",
+      "oneOf": ["vrm_get_stats"],
+      "concepts": ["time series", "SoC"]
+    },
+    {
+      "id": "pv-power-last7d",
+      "question": "Plot my PV power for the last 7 days.",
+      "toolsets": "stats",
+      "oneOf": ["vrm_get_stats"],
+      "concepts": ["PV", "last7d"]
+    },
+    {
+      "id": "solar-forecast",
+      "question": "What is the solar forecast for my site tomorrow?",
+      "toolsets": "stats",
+      "oneOf": ["vrm_get_stats"],
+      "concepts": ["forecasts"]
+    },
+    {
+      "id": "year-totals",
+      "question": "What are my solar yield totals for this year so far?",
+      "toolsets": "stats",
+      "oneOf": ["vrm_get_overall_stats"],
+      "concepts": ["this year", "solar_yield"]
+    },
+    {
+      "id": "alarm-history",
+      "question": "Which faults happened on my inverter in the last two weeks?",
+      "toolsets": "alarms",
+      "oneOf": ["vrm_get_alarm_log"],
+      "concepts": ["fault history"]
+    },
+    {
+      "id": "alarm-active",
+      "question": "Are there any alarms active on my site right now?",
+      "toolsets": "alarms",
+      "oneOf": ["vrm_get_alarm_log"],
+      "concepts": ["Active first"]
+    },
+    {
+      "id": "alarm-rules",
+      "question": "At what battery voltage will VRM send me a low-voltage alarm?",
+      "toolsets": "alarms",
+      "oneOf": ["vrm_get_alarm_rules"],
+      "concepts": ["thresholds", "alarm rules"]
+    },
+    {
+      "id": "diag-latest",
+      "question": "What is the latest value of every sensor on my system?",
+      "toolsets": "diagnostics",
+      "oneOf": ["vrm_get_diagnostics"],
+      "concepts": ["latest logged value", "device attribute"]
+    },
+    {
+      "id": "diag-stale",
+      "question": "Which device values have stopped updating?",
+      "toolsets": "diagnostics",
+      "oneOf": ["vrm_get_diagnostics"],
+      "concepts": ["stale"]
+    },
+    {
+      "id": "decode-code",
+      "question": "What does the attribute code 'bv' mean, and in which unit is it?",
+      "toolsets": "diagnostics",
+      "oneOf": ["vrm_get_data_attributes"],
+      "concepts": ["decode codes", "unit"]
+    },
+    {
+      "id": "firmware-latest",
+      "question": "Is there newer firmware for my MultiPlus?",
+      "toolsets": "diagnostics",
+      "oneOf": ["vrm_get_firmwares"],
+      "concepts": ["firmware", "version"]
+    },
+    {
+      "id": "dess-plan",
+      "question": "What minimum SoC is Dynamic ESS planning with this hour?",
+      "toolsets": "dess",
+      "oneOf": ["vrm_get_dynamic_ess"],
+      "concepts": ["Dynamic ESS", "minimum SoC"]
+    },
+    {
+      "id": "dess-config",
+      "question": "Is Dynamic ESS enabled on my site and what battery cycle cost did I set?",
+      "toolsets": "dess",
+      "oneOf": ["vrm_get_dynamic_ess_settings"],
+      "concepts": ["configuration", "cycle cost"]
+    },
+    {
+      "id": "dess-ev",
+      "question": "What target SoC is set for my car in Dynamic ESS?",
+      "toolsets": "dess",
+      "allOf": ["vrm_get_dynamic_ess", "vrm_get_vehicle_dess_settings"],
+      "concepts": ["idVehicle", "target SoC"]
+    },
+    {
+      "id": "forecast-reset",
+      "question": "My consumption forecast looks wrong since I added a heat pump. When was it last reset?",
+      "toolsets": "dess",
+      "oneOf": ["vrm_get_reset_forecasts"],
+      "concepts": ["forecast", "last reset"]
+    },
+    {
+      "id": "report-csv",
+      "question": "Download last month's 15-minute energy data for my site as CSV.",
+      "toolsets": "reports",
+      "oneOf": ["vrm_download_report"],
+      "concepts": ["15 minutes", "csv"]
+    },
+    {
+      "id": "report-production",
+      "question": "Give me a production report for my three sites for 2026: PV, grid and generator energy.",
+      "toolsets": "reports",
+      "oneOf": ["vrm_get_production_report"],
+      "concepts": ["production report", "generator"]
+    },
+    {
+      "id": "report-alarms-multi",
+      "question": "Show the alarm history across all my sites for October.",
+      "toolsets": "reports",
+      "oneOf": ["vrm_get_alarms_report"],
+      "concepts": ["across sites"]
+    },
+    {
+      "id": "fleet-alarms",
+      "question": "Across my whole fleet, which sites have active alarms?",
+      "toolsets": "fleet",
+      "oneOf": ["vrm_fleet_alarm_summary"],
+      "concepts": ["every site", "active alarms"]
+    },
+    {
+      "id": "fleet-low-soc",
+      "question": "Which of my sites have a battery under 20 % right now?",
+      "toolsets": "fleet,admin-readonly",
+      "oneOf": ["vrm_fleet_soc_overview", "vrm_search_installations_by_attribute"],
+      "concepts": ["SoC"]
+    },
+    {
+      "id": "fleet-mean-soc",
+      "question": "What is the average battery level across all my installations?",
+      "toolsets": "fleet",
+      "oneOf": ["vrm_fleet_soc_overview"],
+      "concepts": ["mean"]
+    },
+    {
+      "id": "attr-search",
+      "question": "Find my installations where the battery voltage is below 48 V.",
+      "toolsets": "admin-readonly",
+      "oneOf": ["vrm_search_installations_by_attribute"],
+      "concepts": ["data-attribute values"]
+    },
+    {
+      "id": "widget-detail",
+      "question": "Show the detailed VE.Bus state widget for device instance 276 on my site.",
+      "toolsets": "widgets",
+      "oneOf": ["vrm_get_widget"],
+      "concepts": ["widget", "device"]
+    },
+    {
+      "id": "boat-where",
+      "question": "Where is my boat now?",
+      "toolsets": "location",
+      "oneOf": ["vrm_get_site_location"],
+      "concepts": ["boat", "latitude"]
+    },
+    {
+      "id": "boat-track",
+      "question": "Where did my camper van go last weekend?",
+      "toolsets": "location",
+      "oneOf": ["vrm_get_gps_track"],
+      "concepts": ["GPS track", "vehicle"]
+    },
+    {
+      "id": "who-has-access",
+      "question": "Who has access to my installation, and with which rights?",
+      "toolsets": "admin-readonly",
+      "oneOf": ["vrm_list_installation_users"],
+      "concepts": ["access", "access level"]
+    },
+    {
+      "id": "token-audit",
+      "question": "Do I have any old VRM access tokens that never expire?",
+      "toolsets": "admin-readonly",
+      "oneOf": ["vrm_list_access_tokens"],
+      "concepts": ["never expires", "security review"]
+    },
+    {
+      "id": "teams",
+      "question": "Which teams and installation groups am I part of?",
+      "toolsets": "admin-readonly",
+      "oneOf": ["vrm_list_groups"],
+      "concepts": ["teams", "groups"]
+    },
+    {
+      "id": "invites",
+      "question": "Are there pending invites or site transfers waiting for me?",
+      "toolsets": "admin-readonly",
+      "oneOf": ["vrm_list_user_invites"],
+      "concepts": ["pending invites", "transfers"]
+    }
+  ]
+}

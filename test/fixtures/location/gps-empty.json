@@ -1,0 +1,10 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/gps-download?start=1794072682&end=1796664682 with the demo token (KML text)",
+    "capturedAt": "2026-12-07",
+    "notes": "The demo yacht has no GPS track in VRM; the body is the empty KML document VRM returns."
+  },
+  "status": 200,
+  "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<kml xmlns=\"http://www.opengis.net/kml/2.2\">\n  <Document>\n    <name>VRM</name>\n    <Style id=\"vrm\">\n      <LineStyle>\n        <color>ffe1a55a</color>\n        <width>3</width>\n      </LineStyle>\n    </Style>\n  </Document>\n</kml>\n"
+}

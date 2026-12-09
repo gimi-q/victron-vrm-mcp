@@ -1,0 +1,1501 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/users/22/installations?idSite=151734&extended=1 with the demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Public demo installation; its coordinates are Victron demo data, not a real user's location."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": [
+      {
+        "idSite": 151734,
+        "name": "35ft Yacht",
+        "pvMax": 0,
+        "identifier": "d41243cd7c66",
+        "timezone": "Africa/Casablanca",
+        "phonenumber": null,
+        "notes": null,
+        "owner": true,
+        "is_admin": false,
+        "geofence": null,
+        "geofenceEnabled": false,
+        "realtimeUpdates": true,
+        "restrictNodeRed": false,
+        "hasMains": 0,
+        "hasGenerator": 0,
+        "noDataAlarmTimeout": null,
+        "alarmMonitoring": 1,
+        "invalidVRMAuthTokenUsedInLogRequest": 0,
+        "invalidMqttPasswordSentAt": 0,
+        "syscreated": 1643115186,
+        "inverterChargerControl": 0,
+        "isPaygo": 0,
+        "paygoCurrency": null,
+        "paygoTotalAmount": null,
+        "remoteConsoleChoice": "rc_gui_v2",
+        "isSystem": 0,
+        "favorite": 1,
+        "shared": false,
+        "device_icon": "solar",
+        "alarm": false,
+        "last_timestamp": 1796664652,
+        "tags": [
+          {
+            "idTag": 41,
+            "name": "No alarm",
+            "automatic": true,
+            "source": "predefined"
+          },
+          {
+            "idTag": 736,
+            "name": "demo",
+            "automatic": false,
+            "source": "user"
+          },
+          {
+            "idTag": 24422,
+            "name": "Out for Hire",
+            "automatic": false,
+            "source": "user"
+          }
+        ],
+        "new_tags": false,
+        "current_time": "17:31",
+        "timezone_offset": 0,
+        "images": false,
+        "view_permissions": {
+          "update_settings": false,
+          "use_ocpp": false,
+          "settings": true,
+          "diagnostics": false,
+          "share": false,
+          "rc_classic": false,
+          "rc_gui_v2": true,
+          "rc_gui_v2_extra_arguments": true,
+          "mqtt_rpc": false,
+          "vebus": true,
+          "twoway": true,
+          "readonly_realtime": false,
+          "exact_location": true,
+          "nodered": false,
+          "nodered_dash": false,
+          "nodered_dash_v2": false,
+          "manage_nodered_restriction": false,
+          "signalk": false,
+          "paygo": false,
+          "dess_config": false,
+          "dess_view": false,
+          "canAlterInstallation": false,
+          "can_see_group_and_team_members": false,
+          "support_concurrent_firmware_updates": true
+        },
+        "extended": [
+          {
+            "idDataAttribute": 2,
+            "code": "v",
+            "description": "Fw Version",
+            "formatWithUnit": "%s",
+            "dataType": "string",
+            "idDeviceType": 0,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796266483,
+            "dbusServiceType": null,
+            "dbusPath": null,
+            "rawValue": "v3.86",
+            "formattedValue": "v3.86"
+          },
+          {
+            "idDataAttribute": 4,
+            "code": "lt",
+            "description": "Latitude",
+            "formatWithUnit": "%.5F LAT",
+            "dataType": "float",
+            "idDeviceType": 0,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": null,
+            "dbusServiceType": "gps",
+            "dbusPath": "/Position/Latitude",
+            "rawValue": 44.7155,
+            "formattedValue": "44.71550 LAT"
+          },
+          {
+            "idDataAttribute": 5,
+            "code": "lg",
+            "description": "Longitude",
+            "formatWithUnit": "%.5F LNG",
+            "dataType": "float",
+            "idDeviceType": 0,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": null,
+            "dbusServiceType": "gps",
+            "dbusPath": "/Position/Longitude",
+            "rawValue": -2.10938,
+            "formattedValue": "-2.10938 LNG"
+          },
+          {
+            "idDataAttribute": 40,
+            "code": "S",
+            "description": "VE.Bus state",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 1,
+            "textValue": "Inverting",
+            "instance": 257,
+            "timestamp": 1796664652,
+            "dbusServiceType": "vebus",
+            "dbusPath": "/State",
+            "rawValue": 9,
+            "formattedValue": "Inverting",
+            "instances": {
+              "257": {
+                "rawValue": 9,
+                "formattedValue": "Inverting",
+                "textValue": "Inverting",
+                "timestamp": 1796664652
+              }
+            },
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Off",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "AES mode",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Fault",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "Bulk",
+                "valueEnum": 3
+              },
+              {
+                "nameEnum": "Absorption",
+                "valueEnum": 4
+              },
+              {
+                "nameEnum": "Float",
+                "valueEnum": 5
+              },
+              {
+                "nameEnum": "Storage",
+                "valueEnum": 6
+              },
+              {
+                "nameEnum": "Equalize",
+                "valueEnum": 7
+              },
+              {
+                "nameEnum": "Passthru",
+                "valueEnum": 8
+              },
+              {
+                "nameEnum": "Inverting",
+                "valueEnum": 9
+              },
+              {
+                "nameEnum": "Power assist",
+                "valueEnum": 10
+              },
+              {
+                "nameEnum": "Power supply",
+                "valueEnum": 11
+              },
+              {
+                "nameEnum": "Sustain",
+                "valueEnum": 244
+              },
+              {
+                "nameEnum": "Repeated Abs.",
+                "valueEnum": 246
+              },
+              {
+                "nameEnum": "Equalize",
+                "valueEnum": 247
+              },
+              {
+                "nameEnum": "Battery safe",
+                "valueEnum": 248
+              },
+              {
+                "nameEnum": "Load detect",
+                "valueEnum": 249
+              },
+              {
+                "nameEnum": "Blocked",
+                "valueEnum": 250
+              },
+              {
+                "nameEnum": "Test Mode",
+                "valueEnum": 251
+              },
+              {
+                "nameEnum": "Ext. control",
+                "valueEnum": 252
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 143,
+            "code": "bv",
+            "description": "Voltage",
+            "formatWithUnit": "%.2F V",
+            "dataType": "float",
+            "idDeviceType": 6,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796664652,
+            "dbusServiceType": "system",
+            "dbusPath": "/Dc/Battery/Voltage",
+            "rawValue": 13.39,
+            "formattedValue": "13.39 V"
+          },
+          {
+            "idDataAttribute": 144,
+            "code": "bs",
+            "description": "Battery SOC",
+            "formatWithUnit": "%.1F %%",
+            "dataType": "float",
+            "idDeviceType": 6,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796664652,
+            "dbusServiceType": "system",
+            "dbusPath": "/Dc/Battery/Soc",
+            "rawValue": 99.8,
+            "formattedValue": "99.8 %"
+          },
+          {
+            "idDataAttribute": 147,
+            "code": "bc",
+            "description": "Current",
+            "formatWithUnit": "%.2F A",
+            "dataType": "float",
+            "idDeviceType": 6,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796664652,
+            "dbusServiceType": "system",
+            "dbusPath": "/Dc/Battery/Current",
+            "rawValue": -1.6,
+            "formattedValue": "-1.60 A"
+          },
+          {
+            "idDataAttribute": 215,
+            "code": "bst",
+            "description": "Battery state",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 6,
+            "textValue": "idle",
+            "instance": 0,
+            "timestamp": 1796664652,
+            "dbusServiceType": "system",
+            "dbusPath": "/Dc/Battery/State",
+            "rawValue": 0,
+            "formattedValue": "Idle",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Idle",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Charging",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Discharging",
+                "valueEnum": 2
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 251,
+            "code": "si1",
+            "description": "AC Input 1 ",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "Shore power",
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "settings",
+            "dbusPath": "/Settings/SystemSetup/AcInput1",
+            "rawValue": 3,
+            "formattedValue": "Shore power",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Not available",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Grid",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Generator",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "Shore power",
+                "valueEnum": 3
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 252,
+            "code": "si2",
+            "description": "AC Input 2",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "Not available",
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "settings",
+            "dbusPath": "/Settings/SystemSetup/AcInput2",
+            "rawValue": 0,
+            "formattedValue": "Not available",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Not available",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Grid",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Generator",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "Shore power",
+                "valueEnum": 3
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 331,
+            "code": "tr",
+            "description": "Tank remaining fluid",
+            "formatWithUnit": "%.0F L",
+            "dataType": "float",
+            "idDeviceType": 5,
+            "textValue": null,
+            "instance": 21,
+            "timestamp": 1796664652,
+            "dbusServiceType": "tank",
+            "dbusPath": "/Remaining",
+            "rawValue": "78",
+            "formattedValue": "78 L",
+            "instances": {
+              "20": {
+                "rawValue": "103",
+                "formattedValue": "103 L",
+                "textValue": null,
+                "timestamp": 1796664652
+              },
+              "21": {
+                "rawValue": "78",
+                "formattedValue": "78 L",
+                "textValue": null,
+                "timestamp": 1796664652
+              }
+            }
+          },
+          {
+            "idDataAttribute": 449,
+            "code": "tst",
+            "description": "Temperature type",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 17,
+            "textValue": "Generic",
+            "instance": 29,
+            "timestamp": 1796266489,
+            "dbusServiceType": null,
+            "dbusPath": null,
+            "rawValue": 2,
+            "formattedValue": "Generic",
+            "instances": {
+              "24": {
+                "rawValue": 1,
+                "formattedValue": "Fridge",
+                "textValue": "Fridge",
+                "timestamp": 1796266489
+              },
+              "25": {
+                "rawValue": 1,
+                "formattedValue": "Fridge",
+                "textValue": "Fridge",
+                "timestamp": 1796266489
+              },
+              "28": {
+                "rawValue": 1,
+                "formattedValue": "Fridge",
+                "textValue": "Fridge",
+                "timestamp": 1796266489
+              },
+              "29": {
+                "rawValue": 2,
+                "formattedValue": "Generic",
+                "textValue": "Generic",
+                "timestamp": 1796266489
+              }
+            },
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Battery",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Fridge",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Generic",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "Room",
+                "valueEnum": 3
+              },
+              {
+                "nameEnum": "Outdoor",
+                "valueEnum": 4
+              },
+              {
+                "nameEnum": "Water Heater",
+                "valueEnum": 5
+              },
+              {
+                "nameEnum": "Freezer",
+                "valueEnum": 6
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 450,
+            "code": "tsT",
+            "description": "Temperature",
+            "formatWithUnit": "%.1F °C",
+            "dataType": "float",
+            "idDeviceType": 17,
+            "textValue": null,
+            "instance": 29,
+            "timestamp": 1796664652,
+            "dbusServiceType": "temperature",
+            "dbusPath": "/Temperature",
+            "rawValue": 18.1,
+            "formattedValue": "18.1 °C",
+            "instances": {
+              "24": {
+                "rawValue": -18,
+                "formattedValue": "-18.0 °C",
+                "textValue": null,
+                "timestamp": 1796664652
+              },
+              "25": {
+                "rawValue": 12,
+                "formattedValue": "12.0 °C",
+                "textValue": null,
+                "timestamp": 1796664652
+              },
+              "28": {
+                "rawValue": 4.4,
+                "formattedValue": "4.4 °C",
+                "textValue": null,
+                "timestamp": 1796664652
+              },
+              "29": {
+                "rawValue": 18.1,
+                "formattedValue": "18.1 °C",
+                "textValue": null,
+                "timestamp": 1796664652
+              }
+            }
+          },
+          {
+            "idDataAttribute": 453,
+            "code": "cp",
+            "description": "Capabilities",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796266483,
+            "dbusServiceType": null,
+            "dbusPath": null,
+            "rawValue": 32767,
+            "formattedValue": "32767",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "MQTT-RPC",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "MQTT-RPC new firmware update command",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "VNC-SSH authentication",
+                "valueEnum": 4
+              },
+              {
+                "nameEnum": "VregLink",
+                "valueEnum": 8
+              },
+              {
+                "nameEnum": "Multiple generator start-stop services is supported",
+                "valueEnum": 16
+              },
+              {
+                "nameEnum": "Accumulated generator runtime is available on the Tga attribute.",
+                "valueEnum": 40
+              },
+              {
+                "nameEnum": "Has DESS support",
+                "valueEnum": 64
+              },
+              {
+                "nameEnum": "Has GUI v2 support",
+                "valueEnum": 128
+              },
+              {
+                "nameEnum": "Needs active MQTT topic refreshing with keep-alives instead of using retained messages.",
+                "valueEnum": 256
+              },
+              {
+                "nameEnum": "Has EVCS portal tunneling capabilities",
+                "valueEnum": 512
+              },
+              {
+                "nameEnum": "Uses new VRM config security attributes",
+                "valueEnum": 1024
+              },
+              {
+                "nameEnum": "Supports VRM EV integrations",
+                "valueEnum": 2048
+              },
+              {
+                "nameEnum": "GUI v2 ignores extra parameters",
+                "valueEnum": 4096
+              },
+              {
+                "nameEnum": "Supports concurrent firmware updates",
+                "valueEnum": 8192
+              },
+              {
+                "nameEnum": "To EV energy reporting",
+                "valueEnum": 16384
+              },
+              {
+                "nameEnum": "Has VRM D-Bus service",
+                "valueEnum": 32768
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 469,
+            "code": "sca",
+            "description": "ESS Scheduled Charging",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "Not active",
+            "instance": 0,
+            "timestamp": 1796664652,
+            "dbusServiceType": null,
+            "dbusPath": null,
+            "rawValue": 0,
+            "formattedValue": "Not active",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Not active",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Active",
+                "valueEnum": 1
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 570,
+            "code": "st",
+            "description": "System type",
+            "formatWithUnit": "%s",
+            "dataType": "string",
+            "idDeviceType": 6,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "system",
+            "dbusPath": "/SystemType",
+            "rawValue": "Hub-1",
+            "formattedValue": "Hub-1"
+          },
+          {
+            "idDataAttribute": 571,
+            "code": "ss",
+            "description": "System state",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 6,
+            "textValue": "Inverting",
+            "instance": 0,
+            "timestamp": 1796664652,
+            "dbusServiceType": "system",
+            "dbusPath": "/SystemState/State",
+            "rawValue": 9,
+            "formattedValue": "Inverting",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Off",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "AES mode",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Fault",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "Bulk",
+                "valueEnum": 3
+              },
+              {
+                "nameEnum": "Absorption",
+                "valueEnum": 4
+              },
+              {
+                "nameEnum": "Float",
+                "valueEnum": 5
+              },
+              {
+                "nameEnum": "Storage",
+                "valueEnum": 6
+              },
+              {
+                "nameEnum": "Equalize",
+                "valueEnum": 7
+              },
+              {
+                "nameEnum": "Passthru",
+                "valueEnum": 8
+              },
+              {
+                "nameEnum": "Inverting",
+                "valueEnum": 9
+              },
+              {
+                "nameEnum": "Assisting",
+                "valueEnum": 10
+              },
+              {
+                "nameEnum": "Power Supply Mode",
+                "valueEnum": 11
+              },
+              {
+                "nameEnum": "Sustain",
+                "valueEnum": 244
+              },
+              {
+                "nameEnum": "Repeated Abs.",
+                "valueEnum": 246
+              },
+              {
+                "nameEnum": "Equalize",
+                "valueEnum": 247
+              },
+              {
+                "nameEnum": "Battery Safe",
+                "valueEnum": 248
+              },
+              {
+                "nameEnum": "Load detect",
+                "valueEnum": 249
+              },
+              {
+                "nameEnum": "Blocked",
+                "valueEnum": 250
+              },
+              {
+                "nameEnum": "Test Mode",
+                "valueEnum": 251
+              },
+              {
+                "nameEnum": "Ext. control",
+                "valueEnum": 252
+              },
+              {
+                "nameEnum": "Discharging",
+                "valueEnum": 256
+              },
+              {
+                "nameEnum": "Sustain",
+                "valueEnum": 257
+              },
+              {
+                "nameEnum": "Recharging",
+                "valueEnum": 258
+              },
+              {
+                "nameEnum": "Sched charge",
+                "valueEnum": 259
+              },
+              {
+                "nameEnum": "Dynamic ESS",
+                "valueEnum": 260
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 577,
+            "code": "rtt",
+            "description": "D-Bus Round-trip time",
+            "formatWithUnit": "%.0F ms",
+            "dataType": "float",
+            "idDeviceType": 0,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796664652,
+            "dbusServiceType": null,
+            "dbusPath": null,
+            "rawValue": 1,
+            "formattedValue": "1 ms"
+          },
+          {
+            "idDataAttribute": 637,
+            "code": "tscn",
+            "description": "Temperature custom name",
+            "formatWithUnit": "%s",
+            "dataType": "string",
+            "idDeviceType": 17,
+            "textValue": null,
+            "instance": 29,
+            "timestamp": 1796266489,
+            "dbusServiceType": null,
+            "dbusPath": null,
+            "rawValue": "Salon",
+            "formattedValue": "Salon",
+            "instances": {
+              "24": {
+                "rawValue": "Freezer",
+                "formattedValue": "Freezer",
+                "textValue": null,
+                "timestamp": 1796266489
+              },
+              "25": {
+                "rawValue": "Water tank temperature",
+                "formattedValue": "Water tank temperature",
+                "textValue": null,
+                "timestamp": 1796266489
+              },
+              "28": {
+                "rawValue": "Refrigerator",
+                "formattedValue": "Refrigerator",
+                "textValue": null,
+                "timestamp": 1796266489
+              },
+              "29": {
+                "rawValue": "Salon",
+                "formattedValue": "Salon",
+                "textValue": null,
+                "timestamp": 1796266489
+              }
+            }
+          },
+          {
+            "idDataAttribute": 692,
+            "code": "nr",
+            "description": "NodeRed",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "Off",
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "settings",
+            "dbusPath": "/Settings/Services/NodeRed",
+            "rawValue": 0,
+            "formattedValue": "Off",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Off",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "On",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "On (safe mode)",
+                "valueEnum": 2
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 693,
+            "code": "sk",
+            "description": "SignalK",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "Off",
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "settings",
+            "dbusPath": "/Settings/Services/SignalK",
+            "rawValue": 0,
+            "formattedValue": "Off",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Off",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "On",
+                "valueEnum": 1
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 1270,
+            "code": "dem",
+            "description": "DESS Mode – Controlled by user",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "Off",
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "settings",
+            "dbusPath": "/Settings/DynamicEss/Mode",
+            "rawValue": 0,
+            "formattedValue": "Off",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Off",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Auto",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Buy",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "Sell",
+                "valueEnum": 3
+              },
+              {
+                "nameEnum": "Node-RED",
+                "valueEnum": 4
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 1283,
+            "code": "guiHash",
+            "description": "GUI Hash for Remote Console",
+            "formatWithUnit": "%s",
+            "dataType": "string",
+            "idDeviceType": 0,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796266493,
+            "dbusServiceType": null,
+            "dbusPath": null,
+            "rawValue": "e158f52215f1b4a75303d3fd465661f86ebf8fa9c9605695e37c116b4ab37a27",
+            "formattedValue": "e158f52215f1b4a75303d3fd465661f86ebf8fa9c9605695e37c116b4ab37a27"
+          },
+          {
+            "idDataAttribute": 1336,
+            "code": "decp",
+            "description": "DESS Capabilities",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "system",
+            "dbusPath": "/DynamicEss/Capabilities",
+            "rawValue": 191,
+            "formattedValue": "191",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Charge/Discharge restrictions are supported",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Coping strategies supported",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "Supports fast-charge strategy",
+                "valueEnum": 4
+              },
+              {
+                "nameEnum": "DESS values set on Venus (Battery balancing, capacity, operation mode)",
+                "valueEnum": 8
+              },
+              {
+                "nameEnum": "Able to do split-coping",
+                "valueEnum": 16
+              },
+              {
+                "nameEnum": "Target SOC rounding",
+                "valueEnum": 32
+              },
+              {
+                "nameEnum": "EVCS Control",
+                "valueEnum": 64
+              },
+              {
+                "nameEnum": "PV throttling",
+                "valueEnum": 128
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 1504,
+            "code": "dea",
+            "description": "DESS Available",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "Not available",
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "system",
+            "dbusPath": "/DynamicEss/Available",
+            "rawValue": 0,
+            "formattedValue": "Not available",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Not available",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Available",
+                "valueEnum": 1
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 1612,
+            "code": "vrm",
+            "description": "VRM Portal Mode",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "Full",
+            "instance": 0,
+            "timestamp": 1796266490,
+            "dbusServiceType": "settings",
+            "dbusPath": "/Settings/Network/VrmPortal",
+            "rawValue": 2,
+            "formattedValue": "Full",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Off",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Read-only",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Full",
+                "valueEnum": 2
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 1722,
+            "code": "GUIv",
+            "description": "GUI version",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "1",
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "platform",
+            "dbusPath": "/Gui/RunningVersion",
+            "rawValue": 1,
+            "formattedValue": "1",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": 1,
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": 2,
+                "valueEnum": 2
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 1865,
+            "code": "shai",
+            "description": "System has normal AC loads",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 0,
+            "textValue": "Input side loads",
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "settings",
+            "dbusPath": "/Settings/SystemSetup/HasAcInLoads",
+            "rawValue": 1,
+            "formattedValue": "Input side loads",
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "No input side loads",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Input side loads",
+                "valueEnum": 1
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 2041,
+            "code": "gsu",
+            "description": "GPS speed unit",
+            "formatWithUnit": "%s",
+            "dataType": "string",
+            "idDeviceType": 0,
+            "textValue": null,
+            "instance": 0,
+            "timestamp": 1796266489,
+            "dbusServiceType": "settings",
+            "dbusPath": "/Settings/Gps/SpeedUnit",
+            "rawValue": "km/h",
+            "formattedValue": "km/h"
+          },
+          {
+            "rawValue": 118,
+            "formatWithUnit": "%.0F W",
+            "consistsOfAttributeCodes": [
+              "a1",
+              "a2",
+              "a3",
+              "dc"
+            ],
+            "dataAttributes": [
+              {
+                "instance": 0,
+                "idDataAttribute": 131,
+                "code": "a1",
+                "dbusServiceType": "system",
+                "dbusPath": "/Ac/Consumption/L1/Power",
+                "idDeviceType": 6
+              },
+              {
+                "instance": 0,
+                "idDataAttribute": 140,
+                "code": "dc",
+                "dbusServiceType": "system",
+                "dbusPath": "/Dc/System/Power",
+                "idDeviceType": 6
+              }
+            ],
+            "timestamp": 1796664652,
+            "idDataAttribute": null,
+            "code": "consumption",
+            "description": "Consumption",
+            "textValue": null,
+            "formattedValue": "118 W"
+          },
+          {
+            "rawValue": 119.26,
+            "formatWithUnit": "%.0F W",
+            "consistsOfAttributeCodes": [
+              "P",
+              "P2",
+              "P3",
+              "Pi",
+              "Pi2",
+              "Pi3",
+              "Pdc",
+              "Pj",
+              "Pj2",
+              "Pj3"
+            ],
+            "dataAttributes": [
+              {
+                "instance": 0,
+                "idDataAttribute": 113,
+                "code": "Pdc",
+                "dbusServiceType": "system",
+                "dbusPath": "/Dc/Pv/Power",
+                "idDeviceType": 6
+              }
+            ],
+            "timestamp": 1796664652,
+            "idDataAttribute": null,
+            "code": "solar_yield",
+            "description": "Solar_yield",
+            "textValue": null,
+            "formattedValue": "119 W"
+          },
+          {
+            "rawValue": null,
+            "formatWithUnit": "",
+            "consistsOfAttributeCodes": [
+              "g1",
+              "g2",
+              "g3"
+            ],
+            "dataAttributes": [],
+            "timestamp": null,
+            "code": "from_to_grid",
+            "description": "From_to_grid",
+            "textValue": null,
+            "formattedValue": "",
+            "idDataAttribute": null
+          },
+          {
+            "rawValue": null,
+            "formatWithUnit": "",
+            "consistsOfAttributeCodes": [
+              "gs1",
+              "gs2",
+              "gs3"
+            ],
+            "dataAttributes": [],
+            "timestamp": null,
+            "code": "generator",
+            "description": "Generator",
+            "textValue": null,
+            "formattedValue": "",
+            "idDataAttribute": null
+          },
+          {
+            "rawValue": null,
+            "formatWithUnit": "",
+            "consistsOfAttributeCodes": [
+              "Pi",
+              "Pi2",
+              "Pi3"
+            ],
+            "dataAttributes": [],
+            "timestamp": null,
+            "code": "ac_in",
+            "description": "Ac_in",
+            "textValue": null,
+            "formattedValue": "",
+            "idDataAttribute": null
+          },
+          {
+            "rawValue": null,
+            "formatWithUnit": "",
+            "consistsOfAttributeCodes": [
+              "P",
+              "P2",
+              "P3"
+            ],
+            "dataAttributes": [],
+            "timestamp": null,
+            "code": "ac_out",
+            "description": "Ac_out",
+            "textValue": null,
+            "formattedValue": "",
+            "idDataAttribute": null
+          },
+          {
+            "idDataAttribute": 79,
+            "code": "s",
+            "description": "Switch Position",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 1,
+            "textValue": "On",
+            "instance": 257,
+            "timestamp": 1796664652,
+            "dbusServiceType": "vebus",
+            "dbusPath": "/Mode",
+            "rawValue": 3,
+            "formattedValue": "On",
+            "instances": {
+              "257": {
+                "rawValue": 3,
+                "formattedValue": "On",
+                "textValue": "On",
+                "timestamp": 1796664652
+              }
+            },
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Charger Only",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Inverter Only",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "On",
+                "valueEnum": 3
+              },
+              {
+                "nameEnum": "Off",
+                "valueEnum": 4
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 123,
+            "code": "ASoc",
+            "description": "Low state-of-charge alarm",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 2,
+            "textValue": "No alarm",
+            "instance": 288,
+            "timestamp": 1796664652,
+            "dbusServiceType": "battery",
+            "dbusPath": "/Alarms/LowSoc",
+            "rawValue": 0,
+            "formattedValue": "No alarm",
+            "instances": {
+              "288": {
+                "rawValue": 0,
+                "formattedValue": "No alarm",
+                "textValue": "No alarm",
+                "timestamp": 1796664652
+              }
+            },
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "No alarm",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Warning",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Alarm",
+                "valueEnum": 2
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 329,
+            "code": "tf",
+            "description": "Tank fluid type",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 5,
+            "textValue": "Fuel",
+            "instance": 21,
+            "timestamp": 1796266489,
+            "dbusServiceType": "tank",
+            "dbusPath": "/FluidType",
+            "rawValue": 0,
+            "formattedValue": "Fuel",
+            "instances": {
+              "20": {
+                "rawValue": 1,
+                "formattedValue": "Fresh water",
+                "textValue": "Fresh water",
+                "timestamp": 1796266489
+              },
+              "21": {
+                "rawValue": 0,
+                "formattedValue": "Fuel",
+                "textValue": "Fuel",
+                "timestamp": 1796266489
+              }
+            },
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Fuel",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Fresh water",
+                "valueEnum": 1
+              },
+              {
+                "nameEnum": "Waste water",
+                "valueEnum": 2
+              },
+              {
+                "nameEnum": "Live well",
+                "valueEnum": 3
+              },
+              {
+                "nameEnum": "Oil",
+                "valueEnum": 4
+              },
+              {
+                "nameEnum": "Black water (sewage)",
+                "valueEnum": 5
+              },
+              {
+                "nameEnum": "Gasoline",
+                "valueEnum": 6
+              },
+              {
+                "nameEnum": "Diesel",
+                "valueEnum": 7
+              },
+              {
+                "nameEnum": "LPG",
+                "valueEnum": 8
+              },
+              {
+                "nameEnum": "LNG",
+                "valueEnum": 9
+              },
+              {
+                "nameEnum": "Hydraulic oil",
+                "valueEnum": 10
+              },
+              {
+                "nameEnum": "Raw water",
+                "valueEnum": 11
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 330,
+            "code": "tl",
+            "description": "Tank level",
+            "formatWithUnit": "%.0F %%",
+            "dataType": "float",
+            "idDeviceType": 5,
+            "timestamp": 1796664652,
+            "dbusServiceType": "tank",
+            "dbusPath": "/Level",
+            "instances": {
+              "20": {
+                "rawValue": 79,
+                "formattedValue": "79 %",
+                "textValue": null,
+                "timestamp": 1796664652
+              },
+              "21": {
+                "rawValue": 60,
+                "formattedValue": "60 %",
+                "textValue": null,
+                "timestamp": 1796664652
+              }
+            }
+          },
+          {
+            "idDataAttribute": 559,
+            "code": "Agl",
+            "description": "Grid alarm",
+            "formatWithUnit": "%s",
+            "dataType": "enum",
+            "idDeviceType": 6,
+            "textValue": "Grid ok",
+            "instance": 257,
+            "timestamp": 1796664652,
+            "dbusServiceType": "system",
+            "dbusPath": "/Ac/Alarms/GridLost",
+            "rawValue": 0,
+            "formattedValue": "Grid ok",
+            "instances": {
+              "0": {
+                "rawValue": 0,
+                "formattedValue": "Grid ok",
+                "textValue": "Grid ok",
+                "timestamp": 1676342646
+              },
+              "257": {
+                "rawValue": 0,
+                "formattedValue": "Grid ok",
+                "textValue": "Grid ok",
+                "timestamp": 1796664652
+              }
+            },
+            "dataAttributeEnumValues": [
+              {
+                "nameEnum": "Grid ok",
+                "valueEnum": 0
+              },
+              {
+                "nameEnum": "Grid lost",
+                "valueEnum": 2
+              }
+            ]
+          },
+          {
+            "idDataAttribute": 638,
+            "code": "tcn",
+            "description": "Tank custom name",
+            "formatWithUnit": "%s",
+            "dataType": "string",
+            "idDeviceType": 5,
+            "timestamp": 1796266489,
+            "dbusServiceType": "tank",
+            "dbusPath": "/CustomName",
+            "instances": {
+              "20": {
+                "rawValue": "Fresh water tank",
+                "formattedValue": "Fresh water tank",
+                "textValue": null,
+                "timestamp": 1796266489
+              },
+              "21": {
+                "rawValue": "Diesel tank",
+                "formattedValue": "Diesel tank",
+                "textValue": null,
+                "timestamp": 1796266489
+              }
+            }
+          },
+          {
+            "code": "soc_status",
+            "description": "SOC Status",
+            "rawValue": 75,
+            "formattedValue": "Idle",
+            "textValue": "Idle",
+            "idDataAttribute": null
+          }
+        ],
+        "demo_mode": false,
+        "mqtt_webhost": "webmqtt47.victronenergy.com",
+        "mqtt_host": "mqtt47.victronenergy.com",
+        "high_workload": false,
+        "prices_unavailable": false,
+        "currency": {
+          "idCurrency": 1,
+          "code": "EUR",
+          "name": "Euro",
+          "sign": "€"
+        },
+        "current_alarms": [],
+        "num_alarms": 0,
+        "last_location_timestamp": false,
+        "avatar_url": null,
+        "nodered_running": false,
+        "premium_features": [],
+        "guiHash": "e158f52215f1b4a75303d3fd465661f86ebf8fa9c9605695e37c116b4ab37a27",
+        "GUIv": 1
+      }
+    ]
+  }
+}

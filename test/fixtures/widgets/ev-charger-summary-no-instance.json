@@ -1,0 +1,64 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/widgets/EvChargerSummary with the demo token",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "data": {
+        "hasOldData": false,
+        "secondsAgo": {
+          "value": 0,
+          "valueFormattedWithUnit": "0s"
+        }
+      },
+      "meta": {
+        "815": {
+          "code": "evmi",
+          "description": "Max current",
+          "formatValueOnly": "%.0F",
+          "formatWithUnit": "%.0F A",
+          "axisGroup": null
+        },
+        "821": {
+          "code": "evt",
+          "description": "Charging time",
+          "formatValueOnly": "%d",
+          "formatWithUnit": "%d",
+          "axisGroup": null
+        },
+        "822": {
+          "code": "evi",
+          "description": "Current",
+          "formatValueOnly": "%.1F",
+          "formatWithUnit": "%.1F A",
+          "axisGroup": null
+        },
+        "823": {
+          "code": "evm",
+          "description": "Mode",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "824": {
+          "code": "evs",
+          "description": "Status",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        }
+      },
+      "attributeOrder": [
+        824,
+        821,
+        823,
+        822,
+        815
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/users/22/groups-overview with the public demo token (VRM_DEMO=1), captured by B1-A through the server's own VrmHttp core",
+    "capturedAt": "2026-12-07",
+    "notes": "HTTP 403 body, identical for groups-overview, accesstokens, installation users, installation-data-attributes, tags and get-site-id with the demo token."
+  },
+  "status": 403,
+  "body": {
+    "success": false,
+    "errors": "You don't have sufficient rights to perform this action.",
+    "error_code": "forbidden"
+  }
+}

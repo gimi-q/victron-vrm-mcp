@@ -1,0 +1,35 @@
+# Expected failures for the MCP conformance subset (test/conformance/run.sh).
+# Suite: @modelcontextprotocol/conformance 0.2.0-alpha.12, server mode, against the stateless HTTP
+# transport (MCP_TRANSPORT=http). Every entry names one check, never a whole scenario, so the other
+# checks in the same scenario stay enforced. The runner fails on a new failure and on a stale entry.
+#
+# Why each check is expected to fail: these scenarios drive fixture tools, prompts and resources
+# that the reference "everything" test server ships (test_error_handling, test_simple_prompt,
+# test://static-text and so on). A production server does not ship them, and adding them would put
+# fake tools in front of real users and models. Each check below fails at its first step with
+# "<fixture> not found"; nothing in our own behaviour was evaluated. The parts of each feature that
+# do not depend on fixtures (tools-list, tools-name-format, resources-list, prompts-list,
+# sep-2164 resource-not-found, dns-rebinding-protection, server-initialize, server-stateless
+# discover/_meta/version/headers/subscriptions) pass, and wire-schema-valid passes on every scenario.
+server:
+  # Calls the fixture tool test_error_handling. Our tool-error path (isError with structuredContent
+  # error envelope) is covered by test/error-matrix.test.ts and test/fault-injection.test.ts.
+  - tools-call-error:tools-call-error
+  # Reads the fixture resource test://static-text. Our resource reads are tested in src/mcp/resources.test.ts.
+  - resources-read-text:resources-read-text
+  # Reads the fixture template test://template/123/data.
+  - resources-templates-read:resources-templates-read
+  # Gets the fixture prompt test_simple_prompt.
+  - prompts-get-simple:prompts-get-simple
+  # Gets the fixture prompt test_prompt_with_arguments.
+  - prompts-get-with-args:prompts-get-with-args
+  # 2026-07-28 only. Needs the fixture tool test_missing_capability; we never ask the client for
+  # sampling, elicitation or roots, so there is no capability for the server to require.
+  - server-stateless:sep-2575-server-rejects-undeclared-capability
+  - server-stateless:sep-2575-missing-capability-http-400
+  # 2026-07-28 only. Needs the fixture tool test_streaming_elicitation; we never send requests to
+  # the client.
+  - server-stateless:sep-2575-http-server-no-independent-requests-on-stream
+  # 2026-07-28 only. Needs the fixture tool test_logging_tool. Our tools log to stderr, not to the
+  # client, so there is no client log stream to check.
+  - server-stateless:sep-2575-server-no-log-without-loglevel
