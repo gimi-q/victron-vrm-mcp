@@ -1,0 +1,10 @@
+# Only package.json, package-lock.json, tsconfig*.json, src/, LICENSE and README.md are needed.
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src/**
+!LICENSE
+!README.md
+src/**/*.test.ts

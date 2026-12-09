@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "victron-vrm-mcp",
+  "display_name": "VRM reader for Victron VRM (unofficial)",
+  "version": "1.0.0-alpha.0",
+  "description": "Unofficial, read-only access to your Victron VRM installations. Not affiliated with or endorsed by Victron Energy.",
+  "long_description": "Read-only Model Context Protocol server for the Victron VRM cloud API: installations, live status, energy statistics, alarms and diagnostics. It never changes anything in VRM. Your VRM access token stays on your machine and is only sent to the official VRM API hosts. Leave the token empty and turn on demo mode to try it with the public VRM demo account. Unofficial project, not affiliated with or endorsed by Victron Energy.",
+  "author": {
+    "name": "Gimi Q",
+    "url": "https://github.com/gimi-q"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gimi-q/victron-vrm-mcp"
+  },
+  "homepage": "https://github.com/gimi-q/victron-vrm-mcp",
+  "documentation": "https://github.com/gimi-q/victron-vrm-mcp#readme",
+  "support": "https://github.com/gimi-q/victron-vrm-mcp/issues",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/bin.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/bin.js"],
+      "env": {
+        "VRM_TOKEN": "${user_config.vrm_token}",
+        "VRM_DEMO": "${user_config.demo}",
+        "VRM_TOOLSETS": "${user_config.toolsets}",
+        "VRM_ALLOWED_SITES": "${user_config.allowed_sites}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "keywords": ["victron", "vrm", "solar", "battery", "energy", "mcp"],
+  "license": "MIT",
+  "privacy_policies": [
+    "https://github.com/gimi-q/victron-vrm-mcp/blob/main/docs/PRIVACY.md",
+    "https://www.victronenergy.com/privacy-policy"
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  },
+  "user_config": {
+    "vrm_token": {
+      "type": "string",
+      "title": "VRM access token",
+      "description": "Create one in the VRM portal: Preferences > Integrations > Access tokens. Leave empty to use demo mode.",
+      "sensitive": true,
+      "required": false
+    },
+    "demo": {
+      "type": "boolean",
+      "title": "Demo mode",
+      "description": "Use the public VRM demo account instead of your token.",
+      "default": false,
+      "required": false
+    },
+    "toolsets": {
+      "type": "string",
+      "title": "Toolsets",
+      "description": "Comma-separated toolsets to expose. Default core,composites; all adds every non-opt-in toolset.",
+      "default": "core,composites",
+      "required": false
+    },
+    "allowed_sites": {
+      "type": "string",
+      "title": "Allowed sites",
+      "description": "Comma-separated VRM site ids the server may read. Empty means every site the token can see.",
+      "default": "",
+      "required": false
+    }
+  }
+}
