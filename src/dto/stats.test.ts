@@ -1,6 +1,7 @@
 import { fc, test as propTest } from "@fast-check/vitest";
 import { describe, expect, it } from "vitest";
 import { loadFixture } from "../../test/support/fixtures.js";
+import { localIsoIn } from "../../test/support/zone.js";
 import { PRESETS } from "../time.js";
 import { VrmError } from "../vrm/errors.js";
 import { OverallStatsResponse, StatsResponse } from "../vrm/endpoints/stats.js";
@@ -368,7 +369,7 @@ describe("toStatsDto", () => {
     expect(bs).toMatchObject({ instance: null, downsampled: false, min: 99.7, max: 99.9 });
     expect(bs.points).toHaveLength(24);
     expect(bs.points[0]).toEqual({
-      ts: "2026-12-06T18:25:26+01:00",
+      ts: localIsoIn("Africa/Casablanca", Date.UTC(2026, 11, 6, 17, 25, 26)),
       value: 99.822,
       min: 99.7,
       max: 99.9

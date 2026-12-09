@@ -1,6 +1,7 @@
 import { fc, test as propTest } from "@fast-check/vitest";
 import { describe, expect, it } from "vitest";
 import { loadFixture } from "../../test/support/fixtures.js";
+import { expectedBasis, localIsoIn } from "../../test/support/zone.js";
 import { parseReportCsv } from "../csv/report.js";
 import { splitAttachments } from "../registry-attachments.js";
 import { VrmError } from "../vrm/errors.js";
@@ -115,7 +116,7 @@ describe("toTableDto", () => {
     expect(table).toMatchObject({
       timeZone: "Africa/Casablanca",
       timeZoneLabel: "Africa/Casablanca (+00:00)",
-      timeBasis: "offset",
+      timeBasis: expectedBasis("Africa/Casablanca", 0, Date.UTC(2026, 11, 4, 17, 45)),
       totalRows: 16,
       rowsReturned: 0,
       truncated: false,
@@ -274,7 +275,7 @@ describe("toProductionReportDto", () => {
         gensetRunHours: 0,
         gensetRunHoursEstimated: true,
         runHours: 0,
-        lastSeen: "2026-12-07T18:24:52+01:00",
+        lastSeen: localIsoIn("Africa/Casablanca", 1796664292000),
         firmwareVersion: "v3.86"
       }
     ]);

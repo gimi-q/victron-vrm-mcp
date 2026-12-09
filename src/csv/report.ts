@@ -19,7 +19,7 @@
  *     back) is the first pass, unless that is not later than the row before: then the second;
  *   "offset": the written offset, when there is no usable zone or the two disagree. VRM formats
  *     the file with its own zone rules: on 2026-12-07 it labelled Africa/Casablanca "+00:00" and
- *     wrote UTC wall times, while current IANA data says +01:00, so the written offset wins;
+ *     wrote UTC wall times, while tzdata before 2026 says +01:00, so the written offset wins;
  *   "utc": no zone label at all.
  * - The last header row holds units when it has at least two header rows and every non-empty
  *   cell is short and has no spaces (kWh, W, %, hPa, m3). The row above the names, if any, is the

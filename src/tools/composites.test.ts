@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { ERROR_CASES } from "../../test/support-c/call-tool.js";
 import { ENV, INSTALLATIONS_PATH, ME, call, callOk } from "../../test/support-g/call.js";
 import { loadFixture } from "../../test/support/fixtures.js";
+import { localIsoIn, wallInZone } from "../../test/support/zone.js";
 import { registrationHost } from "../../test/support/host.js";
 import { register } from "./composites.js";
 import type { FakeReply, FakeVrm } from "../../test/support/fake-vrm.js";
@@ -375,15 +376,22 @@ describe("vrm_site_health_check", () => {
 });
 
 describe("vrm_get_energy_summary", () => {
-  const STATS_KWH = (fake: FakeVrm, reply: FakeReply = { json: KWH.body }) => {
+  const STATS_KWH = (fake: FakeVrm, reply: FakeReply = { json: KWH.body }, sites: unknown = SITES.body) => {
     fake.on("GET", "/users/me", { json: ME.body });
-    fake.on("GET", INSTALLATIONS_PATH, { json: SITES.body });
+    fake.on("GET", INSTALLATIONS_PATH, { json: sites });
     fake.on("GET", STATS, reply);
   };
-  // 2026-12-09T15:00:00Z is a Wednesday; Casablanca is UTC+1 in December, so local midnight is
-  // 23:00Z the day before.
+  // Preset arithmetic runs in Amsterdam, UTC+1 in December under every tzdata release, so local
+  // midnight is 23:00Z the day before and a UTC fallback could not pass.
+  const IN_AMSTERDAM = (fake: FakeVrm) => {
+    const body = SITES.body as { records: Record<string, unknown>[] };
+    const records = body.records.map((record) => ({ ...record, timezone: "Europe/Amsterdam" }));
+    STATS_KWH(fake, undefined, { ...body, records });
+  };
+  // A Wednesday.
   const WEDNESDAY = Date.UTC(2026, 11, 9, 15);
   const HOUR = 3_600_000;
+  const CASABLANCA = "Africa/Casablanca";
 
   it("totals the demo site's kWh flows for today in its zone (contract, demo-live)", async () => {
     const { structured, server } = await callOk("vrm_get_energy_summary", { idSite: SITE }, STATS_KWH, {
@@ -392,9 +400,9 @@ describe("vrm_get_energy_summary", () => {
     expect(structured.data).toEqual({
       idSite: SITE,
       preset: "today",
-      start: "2026-12-09T00:00:00+01:00",
-      end: "2026-12-09T16:00:00+01:00",
-      timeZone: "Africa/Casablanca",
+      start: localIsoIn(CASABLANCA, wallInZone(CASABLANCA, 2026, 12, 9)),
+      end: localIsoIn(CASABLANCA, WEDNESDAY),
+      timeZone: CASABLANCA,
       totals: [
         { name: "consumption", kWh: 0.018 },
         { name: "gridImport", kWh: 0.018 },
@@ -406,18 +414,19 @@ describe("vrm_get_energy_summary", () => {
     expect(Object.fromEntries(server.fake.requestsTo(STATS)[0]?.query ?? [])).toEqual({
       type: "kwh",
       interval: "days",
-      start: String((Date.UTC(2026, 11, 9) - HOUR) / 1000),
+      start: String(wallInZone(CASABLANCA, 2026, 12, 9) / 1000),
       end: String(WEDNESDAY / 1000)
     });
   });
 
   it.each([
+    ["today", Date.UTC(2026, 11, 9) - HOUR, WEDNESDAY],
     ["yesterday", Date.UTC(2026, 11, 8) - HOUR, Date.UTC(2026, 11, 9) - HOUR],
     ["thisWeek", Date.UTC(2026, 11, 7) - HOUR, WEDNESDAY],
     ["thisMonth", Date.UTC(2026, 11, 1) - HOUR, WEDNESDAY],
     ["last30d", Date.UTC(2026, 10, 10) - HOUR, WEDNESDAY]
   ])("resolves %s in the site's zone", async (preset, startMs, endMs) => {
-    const { server, structured } = await callOk("vrm_get_energy_summary", { idSite: SITE, preset }, STATS_KWH, {
+    const { server, structured } = await callOk("vrm_get_energy_summary", { idSite: SITE, preset }, IN_AMSTERDAM, {
       at: WEDNESDAY
     });
     const query = server.fake.requestsTo(STATS)[0]?.query;

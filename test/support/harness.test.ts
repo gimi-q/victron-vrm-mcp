@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FAKE_BASE_URLS, FakeVrm } from "./fake-vrm.js";
 import { FixtureSchema, listFixtures, loadFixture } from "./fixtures.js";
 import { ManualClock } from "./clock.js";
+import { expectedBasis, localIsoIn, wallInZone, zoneOffset } from "./zone.js";
 
 describe("fixtures", () => {
   it("every fixture file has valid provenance", () => {
@@ -77,5 +78,19 @@ describe("ManualClock", () => {
     expect(clock.now()).toBe(300);
     expect(clock.sleeps).toEqual([250]);
     await expect(clock.sleep(1, AbortSignal.abort(new Error("x")))).rejects.toThrow("x");
+  });
+});
+
+describe("zone helpers", () => {
+  it("read offsets, local ISO and wall times from the runtime's tzdata", () => {
+    expect(zoneOffset("UTC", 0)).toBe(0);
+    expect(zoneOffset("Europe/Amsterdam", Date.UTC(2026, 11, 7))).toBe(60);
+    expect(zoneOffset("America/St_Johns", Date.UTC(2026, 0, 1))).toBe(-210);
+    expect(localIsoIn("America/St_Johns", Date.UTC(2026, 0, 1, 12))).toBe("2026-01-01T08:30:00-03:30");
+    expect(localIsoIn("Asia/Kolkata", Date.UTC(2026, 0, 1))).toBe("2026-01-01T05:30:00+05:30");
+    expect(wallInZone("Europe/Amsterdam", 2026, 12, 1)).toBe(Date.UTC(2026, 10, 30, 23));
+    expect(wallInZone("Europe/Amsterdam", 2026, 7, 1, 12)).toBe(Date.UTC(2026, 6, 1, 10));
+    expect(expectedBasis("Europe/Amsterdam", 60, Date.UTC(2026, 11, 7))).toBe("zone");
+    expect(expectedBasis("Europe/Amsterdam", 0, Date.UTC(2026, 11, 7))).toBe("offset");
   });
 });

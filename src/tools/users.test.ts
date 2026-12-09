@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { connectHttp } from "../../test/support/clients.js";
 import { assertMatchesOutputSchema } from "../../test/support/contract.js";
 import { loadFixture } from "../../test/support/fixtures.js";
+import { localIsoIn } from "../../test/support/zone.js";
 import { registrationHost } from "../../test/support/host.js";
 import { TEST_TOKEN, testServer } from "../../test/support/server.js";
 import { register } from "./users.js";
@@ -171,7 +172,7 @@ describe("vrm_list_installations", () => {
       timezone: "Africa/Casablanca",
       owner: true,
       accessLevel: 0,
-      lastSeen: "2026-12-07T18:25:52+01:00",
+      lastSeen: localIsoIn("Africa/Casablanca", Date.UTC(2026, 11, 7, 17, 25, 52)),
       activeAlarms: 0,
       tags: ["No alarm", "demo", "Out for Hire"]
     });
