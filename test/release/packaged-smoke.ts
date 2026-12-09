@@ -17,9 +17,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { structuredOf } from "../support/tool-error.js";
 
 const ROOT = join(import.meta.dirname, "..", "..");
+
+/** structuredContent, or for an isError result the `{ error }` of its JSON text block. Inlined:
+ * plain `node` runs this file, so it cannot import the repository's .ts sources. */
+function structuredOf(result: { structuredContent?: unknown; isError?: unknown; content?: unknown }): unknown {
+  if (result.structuredContent !== undefined) return result.structuredContent;
+  if (result.isError !== true || !Array.isArray(result.content)) return undefined;
+  for (const block of result.content as { type?: string; text?: string }[]) {
+    if (block.type === "text" && block.text?.startsWith('{"error":') === true) return JSON.parse(block.text) as unknown;
+  }
+  return undefined;
+}
 const live = process.argv.includes("--live");
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { name: string; version: string };
 const work = mkdtempSync(join(tmpdir(), "vrm-packaged-"));
