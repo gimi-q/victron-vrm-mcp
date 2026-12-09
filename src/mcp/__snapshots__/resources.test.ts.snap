@@ -1,0 +1,74 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`resource definitions > pins the listed metadata 1`] = `
+[
+  {
+    "annotations": {
+      "audience": [
+        "assistant",
+      ],
+      "priority": 0.6,
+    },
+    "cacheHint": {
+      "cacheScope": "private",
+      "ttlMs": 1800000,
+    },
+    "description": "Catalogue of VRM data attributes: id, code, description, unit and data type, sorted by id. Use it to decode codes in stats, diagnostics and alarms. Read from VRM and cached for 30 minutes.",
+    "fromVrm": true,
+    "name": "attribute-codes",
+    "title": "VRM data attribute codes",
+    "uri": "vrm://reference/attribute-codes",
+  },
+  {
+    "annotations": {
+      "audience": [
+        "assistant",
+      ],
+      "priority": 0.5,
+    },
+    "cacheHint": {
+      "cacheScope": "public",
+      "ttlMs": 3600000,
+    },
+    "description": "The stats types, intervals (with the longest range VRM allows for each) and time presets that vrm_get_stats and vrm_get_overall_stats accept.",
+    "fromVrm": false,
+    "name": "stats-reference",
+    "title": "Stats types, intervals and presets",
+    "uri": "vrm://reference/stats",
+  },
+  {
+    "annotations": {
+      "audience": [
+        "assistant",
+      ],
+      "priority": 0.4,
+    },
+    "cacheHint": {
+      "cacheScope": "public",
+      "ttlMs": 3600000,
+    },
+    "description": "Every error code a tool can return, whether a retry can help, the default hint and the suggested next tool, plus how resources and prompts report errors.",
+    "fromVrm": false,
+    "name": "error-codes",
+    "title": "Error codes",
+    "uri": "vrm://reference/errors",
+  },
+  {
+    "annotations": {
+      "audience": [
+        "assistant",
+      ],
+      "priority": 0.3,
+    },
+    "cacheHint": {
+      "cacheScope": "public",
+      "ttlMs": 3600000,
+    },
+    "description": "The toolsets of this server, the tools in each and which are enabled here, with how the operator enables more.",
+    "fromVrm": false,
+    "name": "toolsets",
+    "title": "Toolsets and tools",
+    "uri": "vrm://reference/toolsets",
+  },
+]
+`;

@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`errorReference > documents the structured error fields and the JSON-RPC codes 1`] = `
+{
+  "protocolErrors": [
+    {
+      "jsonRpcCode": -32602,
+      "when": "resources/read, prompts/get or completion/complete with a bad argument, a site outside VRM_ALLOWED_SITES or an unknown resource. error.data holds code, retryable and hint.",
+    },
+    {
+      "jsonRpcCode": -32603,
+      "when": "resources/read or prompts/get failed on the VRM side or in this server. error.data holds code, retryable, retryAfterSeconds and hint.",
+    },
+  ],
+  "toolErrors": {
+    "fields": {
+      "code": "One of the codes below.",
+      "hint": "What to do next. A tool may override the default hint below.",
+      "httpStatus": "HTTP status VRM answered with (optional).",
+      "message": "One-line summary.",
+      "nextTool": "A tool that helps, when it is enabled on this server (optional).",
+      "retryAfterSeconds": "Seconds to wait before retrying (optional).",
+      "retryable": "Whether the same call can succeed later.",
+      "vrmErrorCode": "VRM's own error_code (optional).",
+      "why": "The cause, in VRM's words when available (optional).",
+    },
+    "where": "A failed tool call has isError true, a readable text block and a second text block with {"error": {...}} as JSON; it has no structuredContent.",
+  },
+}
+`;
