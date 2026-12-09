@@ -1,0 +1,37 @@
+{
+  "name": "victron-vrm-mcp",
+  "version": "1.0.0-alpha.0",
+  "description": "Unofficial read-only access to Victron VRM energy data. Not affiliated with or endorsed by Victron Energy.",
+  "mcpServers": {
+    "vrm": {
+      "command": "npx",
+      "args": ["-y", "@gimi-q/victron-vrm-mcp"]
+    }
+  },
+  "settings": [
+    {
+      "name": "VRM access token",
+      "description": "VRM access token (VRM portal > Preferences > Integrations > Access tokens). Leave empty and set demo mode to try the public demo account.",
+      "envVar": "VRM_TOKEN",
+      "sensitive": true
+    },
+    {
+      "name": "Demo mode",
+      "description": "Set to 1 to use the public VRM demo account instead of a token.",
+      "envVar": "VRM_DEMO",
+      "sensitive": false
+    },
+    {
+      "name": "Toolsets",
+      "description": "Comma-separated toolsets to expose (default core,composites; all adds every non-opt-in toolset).",
+      "envVar": "VRM_TOOLSETS",
+      "sensitive": false
+    },
+    {
+      "name": "Allowed sites",
+      "description": "Comma-separated VRM site ids the server may read; empty means every site the token can see.",
+      "envVar": "VRM_ALLOWED_SITES",
+      "sensitive": false
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "$comment": "Pinned copies of the official specs this project builds against. Downloaded once, never edited. scripts/coverage-matrix.ts reads the API specs and test/packaging.test.ts reads the registry schema; test/spec-pin.test.ts checks every sha256; .github/workflows/live-smoke.yml re-downloads them and opens an issue on drift. To re-pin: download again, update sha256 and fetchedAt, run npm run docs:generate and review the diff of docs/API-COVERAGE.md.",
+  "fetchedAt": "2026-12-07",
+  "files": [
+    {
+      "path": "spec/reports-api/openapi.yaml",
+      "source": "reports-api",
+      "url": "https://vrm-reports-api.victronenergy.com/docs/openapi-spec",
+      "sha256": "9130ac4baab1616ef24f49ad3b40711e1c0f1582f8839a2c97e0daa08fd83e0e"
+    },
+    {
+      "path": "spec/schemas/server.schema.json",
+      "source": "mcp-registry",
+      "url": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+      "sha256": "3fba09590c99f61735d234822279f4223fab9e300c0a81e81c91ab62a4114de0"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Admin/docs/InstallationDataAttributesCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Admin/docs/InstallationDataAttributesCommand.yaml",
+      "sha256": "b93b555792fc4ca688a79a90dc2643a2f808f8462fb1c04aa50da45bfa1e05d2"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/AlarmLogCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/AlarmLogCommand.yaml",
+      "sha256": "24af6412f245cc67950b1ae91485f3be3e97af0e1b10815e49bde30d7883cf43"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/AlarmsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/AlarmsCommand.yaml",
+      "sha256": "4b499570f2d9e17f1c83e576b47d9e202c1d50bb963d39b2f332618e2e42af0e"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/BulkTagsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/BulkTagsCommand.yaml",
+      "sha256": "f245eb2349c200db8244afd7a955f180e8a660867645014f2678c5d288c00246"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/ClearAlarmCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/ClearAlarmCommand.yaml",
+      "sha256": "8c3f55ac667848570666de4c804e3fe122b3ed39d905f1068da02d860d782a7f"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/CustomWidgetCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/CustomWidgetCommand.yaml",
+      "sha256": "aa265a36d07f371294eefd808be8632065b7128fa42e6f0491b2d3c4016fe95a"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/DataDownloadCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/DataDownloadCommand.yaml",
+      "sha256": "0c2ea2047af798fb8fcff560bb82f4e33c22993e047b7aac09b426789d860e30"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/DiagnosticsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/DiagnosticsCommand.yaml",
+      "sha256": "a0266b809a47023190b5cec9eeef94b219ee6c14b0bc31c539de4a9be71b6596"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/DynamicESSCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/DynamicESSCommand.yaml",
+      "sha256": "d414376e28affdb4b4debbdc5621d26276ba33c7c192611baedbc23b68ef8de5"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/DynamicEssSettingsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/DynamicEssSettingsCommand.yaml",
+      "sha256": "05d06a558502c3c26aa180d5ffb1501e796e7a06c4ab255a8897985e03627592"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/FavoriteCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/FavoriteCommand.yaml",
+      "sha256": "fec435623f4ae3945cff3912d6abf0b445c99ac5921ccfed7a56123404c52ec3"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/GPSDownloadCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/GPSDownloadCommand.yaml",
+      "sha256": "1907a603509a52fb0cfe0683f45d0b56bd4a1d93fc7e926cd57a5ed4852dca0f"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/InviteCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/InviteCommand.yaml",
+      "sha256": "e42dcf15daa18ac98dd41e4f30ee7fe1447a47e7b10447bb3193fe5f23bcbda1"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/InviteRightsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/InviteRightsCommand.yaml",
+      "sha256": "74f7e073f926989d9d261318bc4fda843fe520626980a20a88aa38d807e1b859"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/LinkUserGroupsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/LinkUserGroupsCommand.yaml",
+      "sha256": "2c845aa4c88dc4c5d2590ae5e46352d996298fa4ebb72a837803861a316ada7e"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/OverallStatsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/OverallStatsCommand.yaml",
+      "sha256": "008ab698d525d13304f6fa8bcd45576de08df1179300472da483560f273b5ec3"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/PhotoUploadCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/PhotoUploadCommand.yaml",
+      "sha256": "bde5c2724523285b740f6c59e61353ac67f3e8db069f228f9e62c0b99444eccf"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/ResetForecastsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/ResetForecastsCommand.yaml",
+      "sha256": "1ded3b6dc1f11e1af3d140291b5ec511ccf52402ea7c4859b2d05fc753da0f36"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/SettingsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/SettingsCommand.yaml",
+      "sha256": "b2b9f651ee2b05228aca0ff503473d11983201726d63fb55946c1f93b372ff55"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/StatsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/StatsCommand.yaml",
+      "sha256": "0a88ebdc9d8e7018874e9ed6d21f6b1d4d63b3255e85a8b8891db2e7cb6d5fe1"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/SystemOverviewCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/SystemOverviewCommand.yaml",
+      "sha256": "f6136560ff89f80997ede79c90b04f9426a413025c53b49bb6d48a230ee7bdb3"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/TagsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/TagsCommand.yaml",
+      "sha256": "28cf2f0b92ea7a8572bf4b619d3187e45e3a5f078afdc5ed7bbaed08c09e910a"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/TransferCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/TransferCommand.yaml",
+      "sha256": "0033fcdd107786c6e11e5e90d18c573f92d899fb63bb38710cf8b0d112a7fe46"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/UnlinkCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/UnlinkCommand.yaml",
+      "sha256": "8116889d0f208cb931d71b05aba6bd28f219add073b82c8f3ff51d6c48cc6dae"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/UnlinkUserCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/UnlinkUserCommand.yaml",
+      "sha256": "cc15c51c3eaf8b631b5ffad00e2c0f4897427314adbee94f268d15eb9f2685b1"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/UserGroupAccessLevelCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/UserGroupAccessLevelCommand.yaml",
+      "sha256": "39cd15f4b39d2e9b81f926ab42458df3901e8e3477b7527b00a74bc8aa726243"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/UserRightsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/UserRightsCommand.yaml",
+      "sha256": "7a7058c3ee7bfde54ca7d8a9fe166075164d62ab7ceaedadfaca3f42345c2c3c"
+    },
+    {
+      "path": "spec/vrm-api/Commands/Installation/docs/UsersCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/Installation/docs/UsersCommand.yaml",
+      "sha256": "ce8771fab8224f8ae5f7ceecb1765d253ffd72844e606e4abe361ebce65f954a"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/AccessTokenCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/AccessTokenCommand.yaml",
+      "sha256": "811d99713c809e15720ecd5b5dde798a44fd63aeaf4ebba52001b3aa0fe1e7a2"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/AddSiteCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/AddSiteCommand.yaml",
+      "sha256": "d351ff50656b1fe1a44fc4ceaacaf3afc79b77af3f3a821e993f3b2e8439e4dc"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/AvatarDeleteCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/AvatarDeleteCommand.yaml",
+      "sha256": "b36e3453b2a907bfca4e2de4e8fd07614fb033a00a3ba2d008527db92d2a2d42"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/AvatarUploadCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/AvatarUploadCommand.yaml",
+      "sha256": "7d45984a61893cf7c2f512905370c5ea6407da9827074b6f40dc14e8f7aaa9bb"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/DeleteAccessTokenCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/DeleteAccessTokenCommand.yaml",
+      "sha256": "d5d1c385f825803343d8104493bd79fb4af32c75eeae1b3d52635a912ac4bee5"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/GetSiteIdCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/GetSiteIdCommand.yaml",
+      "sha256": "4ec87e6a500cf2476cc930d2d1e204710f75a73d2566a525fb2b64a46086ca89"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/GroupsOverviewCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/GroupsOverviewCommand.yaml",
+      "sha256": "6bd160e00c387b35d0ca0e6f5619250a909c63510124b6111309676be4fc31a6"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/InfoMeCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/InfoMeCommand.yaml",
+      "sha256": "092a34f512cd6e3f3109f5078d6a45c2e02e15d3138c21853e458b5ee90c428b"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/InstallationsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/InstallationsCommand.yaml",
+      "sha256": "da2469935dd073069fb70d00ecbe673a7c7e6b4ff8bb60d1dac6ba871e8fc127"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/InvitesCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/InvitesCommand.yaml",
+      "sha256": "1742aeb6073960e65fc3be5680777f8d53787e02174645116f7923b4b256d177"
+    },
+    {
+      "path": "spec/vrm-api/Commands/User/docs/SearchCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/User/docs/SearchCommand.yaml",
+      "sha256": "ac009ecd91b2d061c68c9021319ae767d6663a6e9cc29f66e3690a5d6ee8a159"
+    },
+    {
+      "path": "spec/vrm-api/Commands/docs/CustomEvScheduleCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/docs/CustomEvScheduleCommand.yaml",
+      "sha256": "e50134562d61c2a1ac57577a0322e4f233f0278bec255fef6c62db497bb8938e"
+    },
+    {
+      "path": "spec/vrm-api/Commands/docs/DataAttributesCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/docs/DataAttributesCommand.yaml",
+      "sha256": "ed261453ec91ab9dc6b794d785155c41b5f0f7fdbc944540f4b2104a77382b9c"
+    },
+    {
+      "path": "spec/vrm-api/Commands/docs/InstallationOverviewDownloadCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/docs/InstallationOverviewDownloadCommand.yaml",
+      "sha256": "61679f9999f02e2d020fc8e49b44d586bac1f86a44eae437ebd9b6076afcf996"
+    },
+    {
+      "path": "spec/vrm-api/Commands/docs/LogoutEverywhereCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/docs/LogoutEverywhereCommand.yaml",
+      "sha256": "ec72480c91b82b4337a30733bf2dddff5eb9db84782b56277a55c48ee8843951"
+    },
+    {
+      "path": "spec/vrm-api/Commands/docs/VehicleDynamicEssSettingsCommand.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/Commands/docs/VehicleDynamicEssSettingsCommand.yaml",
+      "sha256": "9f6e0c100af7a8d6d5fa3972d08089a4d9e01e03acca09de725261128e16e836"
+    },
+    {
+      "path": "spec/vrm-api/docs/components.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/docs/components.yaml",
+      "sha256": "b88287afd54004301efaddf3305cd4e77d2b46e8aad630b11d8b1d1220c7701f"
+    },
+    {
+      "path": "spec/vrm-api/docs/openapi.yaml",
+      "source": "vrm-api",
+      "url": "https://vrm-api-docs.victronenergy.com/docs/docs/openapi.yaml",
+      "sha256": "48b5e90786d59abd6467124710c9799d9576ffa9f51490c3d2eb5473cdf12a5a"
+    }
+  ]
+}

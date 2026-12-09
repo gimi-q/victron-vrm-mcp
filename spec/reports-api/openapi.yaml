@@ -1,0 +1,428 @@
+openapi: 3.0.3
+info:
+  title: VRM Reports API
+  description: API for generating VRM data reports. See the [VRM-API](https://vrm-api-docs.victronenergy.com/#authentication) docs for more info about e.g. authentication.
+  version: 1.0.0
+
+servers:
+  - url: https://vrm-reports-api.victronenergy.com
+
+tags:
+  - name: Reports
+    description: Report generation endpoints
+  - name: Health
+    description: Service health checks
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service health status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /download:
+    get:
+      tags:
+        - Reports
+      summary: Download data report
+      operationId: getDataDownload
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: idSite
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: VRM site ID to export.
+        - name: startTime
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: Start of the time range (Unix seconds).
+        - name: endTime
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: End of the time range (Unix seconds).
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [log, kwh]
+            default: log
+          description: Report data type.
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [csv, xls, xlsx]
+          description: Export format.
+      responses:
+        '200':
+          description: Report file.
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '202':
+          description: Report scheduled for asynchronous generation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Invalid query parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '403':
+          description: Authentication or access failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /production-report:
+    post:
+      tags:
+        - Reports
+      summary: Generate production report
+      operationId: createProductionReport
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: report_format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [json, xlsx]
+          description: Optional report format override.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductionReportRequest'
+      responses:
+        '200':
+          description: Report output.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductionReportResponse'
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Invalid request body or parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Authentication or access failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /alarms-report:
+    post:
+      tags:
+        - Reports
+      summary: Generate alarms report
+      operationId: createAlarmsReport
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: report_format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [json, csv, xlsx]
+          description: Optional report format override.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlarmsReportRequest'
+      responses:
+        '200':
+          description: Report output.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlarmsReportResponse'
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Invalid request body or parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Authentication or access failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-Authorization
+
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+        timeseries:
+          type: boolean
+        database:
+          type: boolean
+      required: [status, timeseries, database]
+
+    ProductionReportRequest:
+      type: object
+      properties:
+        start:
+          type: integer
+          format: int64
+          description: Start of the time range (Unix seconds).
+          example: 1700000000
+        end:
+          type: integer
+          format: int64
+          description: End of the time range (Unix seconds).
+          example: 1700086400
+        timezone:
+          type: string
+          description: IANA time zone, defaults to UTC.
+        siteIds:
+          type: array
+          items:
+            type: integer
+          description: Site IDs to include.
+        report_format:
+          type: string
+          enum: [json, xlsx]
+      additionalProperties: false
+
+    ProductionReportResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductionReportRecord'
+      required: [status, data]
+
+    ProductionReportRecord:
+      type: object
+      properties:
+        siteId:
+          type: integer
+        siteName:
+          type: string
+        solarYield:
+          type: number
+          format: float
+        gridYield:
+          type: number
+          format: float
+        generatorYield:
+          type: number
+          format: float
+        solarConsumption:
+          type: number
+          format: float
+        gridConsumption:
+          type: number
+          format: float
+        generatorConsumption:
+          type: number
+          format: float
+        batteryConsumption:
+          type: number
+          format: float
+        batteryCharge:
+          type: number
+          format: float
+        batteryDischarge:
+          type: number
+          format: float
+        gensetRunHours:
+          type: number
+          format: float
+        gensetRunHoursFallback:
+          type: boolean
+        runHours:
+          type: number
+          format: float
+        lastSeen:
+          type: integer
+          format: int64
+        firmwareVersion:
+          type: string
+        gasd:
+          type: number
+          format: float
+        gasr:
+          type: string
+        gasi:
+          type: number
+          format: float
+        totalConsumption:
+          type: number
+          format: float
+        totalYield:
+          type: number
+          format: float
+
+    AlarmsReportRequest:
+      type: object
+      properties:
+        start:
+          type: integer
+          format: int64
+          description: Start of the time range (Unix seconds).
+          example: 1700000000
+        end:
+          type: integer
+          format: int64
+          description: End of the time range (Unix seconds).
+          example: 1700086400
+        pageSize:
+          type: integer
+          format: int32
+          example: 100
+        pageNumber:
+          type: integer
+          format: int32
+          example: 1
+        siteIds:
+          type: array
+          items:
+            type: integer
+          description: Site IDs to include.
+        timezone:
+          type: string
+          description: IANA time zone, defaults to UTC.
+        report_format:
+          type: string
+          enum: [json, csv, xlsx]
+      additionalProperties: false
+
+    AlarmsReportResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AlarmRecord'
+      required: [status, data]
+
+    AlarmRecord:
+      type: object
+      description: Alarm record fields depend on SQL query output.
+      additionalProperties: true
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        errors:
+          type: array
+          items:
+            type: string
+        error_code:
+          type: string
+      required: [success, errors, error_code]
+
+    ValidationErrorResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+        error:
+          type: string
+        error_code:
+          type: string
+        details:
+          type: array
+          items:
+            type: string
+      required: [status, error, error_code]

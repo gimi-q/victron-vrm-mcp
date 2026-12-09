@@ -1,0 +1,15 @@
+# lychee link checker. Offline mode: only local links (files and anchors) are checked, so CI does
+# not depend on third-party sites being up. Run with `npm run docs:links` (lychee 0.24).
+offline = true
+include_fragments = "full"
+no_progress = true
+# Regular expressions over paths.
+exclude_path = [
+  "(^|/)node_modules/",
+  "(^|/)dist/",
+  "(^|/)coverage/",
+  "(^|/)reports/",
+  "(^|/)spec/(vrm-api|reports-api|schemas)/",
+  "(^|/)\\.stryker-tmp/",
+  "(^|/)test/__toolsnaps__/",
+]

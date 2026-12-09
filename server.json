@@ -1,0 +1,56 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gimi-q/victron-vrm-mcp",
+  "title": "VRM reader for Victron VRM (unofficial)",
+  "description": "Unofficial read-only access to Victron VRM energy data. Not affiliated with Victron Energy.",
+  "version": "1.0.0-alpha.0",
+  "websiteUrl": "https://github.com/gimi-q/victron-vrm-mcp#readme",
+  "repository": {
+    "url": "https://github.com/gimi-q/victron-vrm-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@gimi-q/victron-vrm-mcp",
+      "version": "1.0.0-alpha.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "VRM_TOKEN",
+          "description": "VRM access token (VRM portal > Preferences > Integrations > Access tokens). Optional with VRM_DEMO=1.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "VRM_DEMO",
+          "description": "Set to 1 to use the public VRM demo account instead of a token.",
+          "format": "boolean",
+          "default": "false",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "VRM_TOOLSETS",
+          "description": "Comma-separated toolsets to expose; all adds every non-opt-in toolset.",
+          "format": "string",
+          "default": "core,composites",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "VRM_ALLOWED_SITES",
+          "description": "Comma-separated VRM site ids the server may read; unset means every site the token can see.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

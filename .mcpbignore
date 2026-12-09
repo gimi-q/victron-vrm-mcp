@@ -1,0 +1,35 @@
+# Files left out of the .mcpb bundle (mcpb pack runs after npm prune --omit=dev).
+/.git/
+/.github/
+/.stryker-tmp/
+/coverage/
+/reports/
+/src/
+/test/
+/spec/
+/docs/
+/scripts/
+*.tgz
+*.mcpb
+/sbom.cdx.json
+/server.json
+/glama.json
+/gemini-extension.json
+/llms-install.md
+/Dockerfile
+/wrangler.toml
+/.dockerignore
+/*.config.*
+/tsconfig*.json
+/eslint.config.js
+/.dependency-cruiser.cjs
+/knip.json
+/commitlint.config.mjs
+/lychee.toml
+.env
+.env.*
+# Root dotfiles and docs other than the README and the license.
+/.*
+/*.md
+!/README.md
+/package-lock.json
