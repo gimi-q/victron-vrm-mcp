@@ -1,0 +1,190 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/widgets/{name} for every allowlisted name, with the demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Synthesised summary of live probe results (one row per widget); not a single VRM response body."
+  },
+  "status": 200,
+  "body": {
+    "verifiedAt": "2026-12-07",
+    "idSite": 151734,
+    "results": [
+      {
+        "widget": "Graph",
+        "query": {
+          "attributeCodes[]": [
+            "SOC"
+          ],
+          "instance": 288
+        },
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "VeBusState",
+        "query": {
+          "instance": 257
+        },
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "InverterChargerState",
+        "query": {
+          "instance": 257
+        },
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "ChargerRelayState",
+        "query": {},
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "SolarChargerRelayState",
+        "query": {
+          "instance": 256
+        },
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "GatewayRelayState",
+        "query": {},
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "GatewayRelayTwoState",
+        "query": {},
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "Status",
+        "query": {
+          "instance": 257
+        },
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "VeBusWarningsAndAlarms",
+        "query": {
+          "instance": 257
+        },
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "InverterChargerWarningsAndAlarms",
+        "query": {
+          "instance": 257
+        },
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "BatterySummary",
+        "query": {
+          "instance": 288
+        },
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "SolarChargerSummary",
+        "query": {
+          "instance": 256
+        },
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "EvChargerSummary",
+        "query": {},
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "GlobalLinkSummary",
+        "query": {},
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "MotorSummary",
+        "query": {},
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "PVInverterStatus",
+        "query": {},
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "TankSummary",
+        "query": {
+          "instance": 20
+        },
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "TempSummaryAndGraph",
+        "query": {
+          "instance": 24
+        },
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "DCMeter",
+        "query": {
+          "instance": 40
+        },
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "BMSDiagnostics",
+        "query": {},
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "LithiumBMS",
+        "query": {},
+        "status": 200,
+        "hasValues": false
+      },
+      {
+        "widget": "HistoricData",
+        "query": {
+          "instance": 288
+        },
+        "status": 200,
+        "hasValues": true
+      },
+      {
+        "widget": "IOExtenderInOut",
+        "query": {},
+        "status": 200,
+        "hasValues": false
+      }
+    ],
+    "removed": [
+      {
+        "widget": "MeteorologicalSensor",
+        "status": 404,
+        "error": "Child \"MeteorologicalSensor\" not found.",
+        "source": "r2-api evidence/probes/widget_meteo.json, 2026-12-07"
+      }
+    ]
+  }
+}

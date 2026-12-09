@@ -1,0 +1,15 @@
+{
+  "default": 4043,
+  "all": 19972,
+  "core": 2777,
+  "composites": 1267,
+  "stats": 1601,
+  "alarms": 1218,
+  "diagnostics": 1698,
+  "dess": 2653,
+  "reports": 2718,
+  "fleet": 1299,
+  "widgets": 1243,
+  "location": 1085,
+  "admin-readonly": 2418
+}

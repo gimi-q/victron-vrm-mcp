@@ -1,0 +1,135 @@
+{
+  "name": "vrm_list_groups",
+  "title": "List teams and installation groups",
+  "description": "List the teams and installation groups a VRM user belongs to, with the user's role (owner, admin), member counts and the site ids each one covers. Use it to see how a fleet is organised or which sites a team reaches. Not available when VRM_ALLOWED_SITES is set. Ids are integers; one VRM request, cached for up to 2 minutes.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idUser": {
+        "description": "From vrm_get_user_me; default: the token's user",
+        "type": "integer",
+        "exclusiveMinimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idUser": {
+            "type": "integer"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "team",
+                    "installation_group",
+                    "microgrid"
+                  ]
+                },
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin",
+                    "member"
+                  ]
+                },
+                "siteIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "memberCount": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "viaTeamIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Teams giving access to this group"
+                }
+              },
+              "required": [
+                "kind",
+                "id",
+                "name",
+                "role",
+                "siteIds",
+                "memberCount",
+                "viaTeamIds"
+              ]
+            }
+          }
+        },
+        "required": [
+          "idUser",
+          "groups"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

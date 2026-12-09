@@ -1,0 +1,29 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/stats?type=kwh&interval=days&start=1796059526&end=1796664326 with the demo token",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "Gc": [
+        [
+          1796232326000,
+          0.01820443570613861
+        ]
+      ],
+      "kwh": [
+        [
+          1796232326000,
+          0.01820443570613861
+        ]
+      ]
+    },
+    "totals": {
+      "Gc": 0.01820443570613861,
+      "kwh": 0.01820443570613861
+    }
+  }
+}

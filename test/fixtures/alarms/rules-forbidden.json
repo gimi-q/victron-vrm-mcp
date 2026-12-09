@@ -1,0 +1,14 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/installations/151734/alarms with the public demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Verbatim (research probe probes/alarms.json). The demo user cannot read alarm rules."
+  },
+  "status": 403,
+  "body": {
+    "success": false,
+    "errors": "You don't have sufficient rights to perform this action.",
+    "error_code": "forbidden"
+  }
+}

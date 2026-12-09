@@ -1,0 +1,181 @@
+{
+  "name": "vrm_list_installations",
+  "title": "List my installations",
+  "description": "List the VRM installations (sites) this token can read: idSite, name, portal id, time zone, ownership and access level (0 monitoring, 1 full control, 2 technician). Start here to find the idSite other tools need. extended=true adds last-seen time, active alarm count and tag names (larger output). Ids are integers; 1 or 2 VRM requests, cached for up to 2 minutes.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idUser": {
+        "description": "From vrm_get_user_me; default: the token's user",
+        "type": "integer",
+        "exclusiveMinimum": 0
+      },
+      "idSite": {
+        "description": "Return only this idSite",
+        "type": "integer",
+        "exclusiveMinimum": 0
+      },
+      "extended": {
+        "default": false,
+        "description": "Add last seen, active alarms and tags",
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idUser": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "installations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idSite": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "identifier": {
+                  "description": "Portal id of the GX device",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "timezone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "owner": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "accessLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "0 monitoring, 1 full control, 2 technician"
+                },
+                "lastSeen": {
+                  "description": "Last data received, in the site's timezone",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activeAlarms": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tags": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "idSite",
+                "name",
+                "identifier",
+                "timezone",
+                "owner",
+                "accessLevel",
+                "lastSeen",
+                "activeAlarms",
+                "tags"
+              ]
+            }
+          }
+        },
+        "required": [
+          "idUser",
+          "count",
+          "installations"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

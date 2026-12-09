@@ -1,0 +1,51 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "evidence/frags/Commands_Installation_docs_UsersCommand.yaml in the VRM API v2 spec fetched 2026-12-07 (https://vrm-api-docs.victronenergy.com, docs/docs/openapi.yaml)",
+    "capturedAt": "2026-12-07",
+    "notes": "Every property example from the spec, one record per array. The demo token gets 403 on this route."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "users": [
+      {
+        "idUser": 1234,
+        "name": "Andrew",
+        "email": "andrew@example.com",
+        "accessLevel": 1
+      }
+    ],
+    "invites": [
+      {
+        "idInvite": 42,
+        "email": "newuser@example.com",
+        "name": "New User",
+        "accessLevel": 0,
+        "created": 1698415280
+      }
+    ],
+    "pending": [
+      {
+        "idUser": 5678,
+        "name": "Pending User",
+        "email": "pending@example.com"
+      }
+    ],
+    "userGroups": [
+      {
+        "idUserGroup": 10,
+        "name": "Operations Team",
+        "accessLevel": 0
+      }
+    ],
+    "siteGroups": [
+      {
+        "idSiteGroup": 3,
+        "name": "Fleet A",
+        "idOwner": 1234,
+        "adminName": "Andrew"
+      }
+    ]
+  }
+}

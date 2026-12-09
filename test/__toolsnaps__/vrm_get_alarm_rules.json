@@ -1,0 +1,221 @@
+{
+  "name": "vrm_get_alarm_rules",
+  "title": "Get configured alarm rules",
+  "description": "Get a site's configured alarm rules: attribute, low/high thresholds and hysteresis in its unit, notify delay in seconds. Settings, not events (see vrm_get_alarm_log). Needs admin rights.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      }
+    },
+    "required": [
+      "idSite"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idDataAttribute": {
+                  "type": "integer"
+                },
+                "code": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "device": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "instance": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "notifyAfterS": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lowAlarm": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lowAlarmHysteresis": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "highAlarm": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "highAlarmHysteresis": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "enumValues": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Enum rules only"
+                }
+              },
+              "required": [
+                "idDataAttribute",
+                "code",
+                "description",
+                "unit",
+                "device",
+                "instance",
+                "enabled",
+                "notifyAfterS",
+                "lowAlarm",
+                "lowAlarmHysteresis",
+                "highAlarm",
+                "highAlarmHysteresis",
+                "enumValues"
+              ]
+            }
+          },
+          "notifiedUserCount": {
+            "type": "integer"
+          },
+          "locationWithheld": {
+            "type": "integer",
+            "description": "Rules hidden by VRM_LOCATION_PRECISION: GPS or unidentified attributes"
+          }
+        },
+        "required": [
+          "idSite",
+          "rules",
+          "notifiedUserCount",
+          "locationWithheld"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

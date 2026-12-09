@@ -1,0 +1,710 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/widgets/BatterySummary?instance=288 with the demo token",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "data": {
+        "47": {
+          "code": "V",
+          "idDataAttribute": 47,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "13.39",
+          "valueFloat": 13.39,
+          "valueInt": null,
+          "dataType": "float",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Dc/0/Voltage",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": null,
+          "nameEnum": null,
+          "isValid": 1,
+          "isKeyIdDataAttribute": 1,
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F V",
+          "dataAttributeName": "Voltage",
+          "rawValue": "13.39",
+          "formattedValue": "13.39 V",
+          "valueFormattedValueOnly": "13.39",
+          "valueFormattedWithUnit": "13.39 V",
+          "hasOldData": false
+        },
+        "49": {
+          "code": "I",
+          "idDataAttribute": 49,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "-1.6",
+          "valueFloat": -1.6,
+          "valueInt": null,
+          "dataType": "float",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Dc/0/Current",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": null,
+          "nameEnum": null,
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F A",
+          "dataAttributeName": "Current",
+          "rawValue": "-1.6",
+          "formattedValue": "-1.60 A",
+          "valueFormattedValueOnly": "-1.60",
+          "valueFormattedWithUnit": "-1.60 A",
+          "hasOldData": false
+        },
+        "50": {
+          "code": "CE",
+          "idDataAttribute": 50,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "-0.5",
+          "valueFloat": -0.5,
+          "valueInt": null,
+          "dataType": "float",
+          "dbusServiceType": "battery",
+          "dbusPath": "/ConsumedAmphours",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": null,
+          "nameEnum": null,
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F Ah",
+          "dataAttributeName": "Consumed Amphours",
+          "rawValue": "-0.5",
+          "formattedValue": "-0.50 Ah",
+          "valueFormattedValueOnly": "-0.50",
+          "valueFormattedWithUnit": "-0.50 Ah",
+          "hasOldData": false
+        },
+        "51": {
+          "code": "SOC",
+          "idDataAttribute": 51,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "99.8",
+          "valueFloat": 99.8,
+          "valueInt": null,
+          "dataType": "float",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Soc",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": null,
+          "nameEnum": null,
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%.1F",
+          "formatWithUnit": "%.1F %%",
+          "dataAttributeName": "State of charge",
+          "rawValue": "99.8",
+          "formattedValue": "99.8 %",
+          "valueFormattedValueOnly": "99.8",
+          "valueFormattedWithUnit": "99.8 %",
+          "hasOldData": false
+        },
+        "52": {
+          "code": "TTG",
+          "idDataAttribute": 52,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "80.65",
+          "valueFloat": 80.65,
+          "valueInt": null,
+          "dataType": "float",
+          "dbusServiceType": "battery",
+          "dbusPath": "/TimeToGo",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": null,
+          "nameEnum": null,
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F h",
+          "dataAttributeName": "Time to go",
+          "rawValue": "80.65",
+          "formattedValue": "80.65 h",
+          "valueFormattedValueOnly": "80.65",
+          "valueFormattedWithUnit": "80.65 h",
+          "hasOldData": false
+        },
+        "54": {
+          "code": "Relay",
+          "idDataAttribute": 54,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "Open",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Relay/0/State",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "Open",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "Relay status",
+          "rawValue": "Open",
+          "formattedValue": "Open",
+          "valueFormattedValueOnly": "Open",
+          "valueFormattedWithUnit": "Open",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "Open",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Closed",
+              "valueEnum": 1
+            }
+          ]
+        },
+        "119": {
+          "code": "AL",
+          "idDataAttribute": 119,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "No alarm",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Alarms/LowVoltage",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "No alarm",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "Low voltage alarm",
+          "rawValue": "No alarm",
+          "formattedValue": "No alarm",
+          "valueFormattedValueOnly": "No alarm",
+          "valueFormattedWithUnit": "No alarm",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "No alarm",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Warning",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Alarm",
+              "valueEnum": 2
+            }
+          ]
+        },
+        "120": {
+          "code": "AH",
+          "idDataAttribute": 120,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "No alarm",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Alarms/HighVoltage",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "No alarm",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "High voltage alarm",
+          "rawValue": "No alarm",
+          "formattedValue": "No alarm",
+          "valueFormattedValueOnly": "No alarm",
+          "valueFormattedWithUnit": "No alarm",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "No alarm",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Warning",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Alarm",
+              "valueEnum": 2
+            }
+          ]
+        },
+        "121": {
+          "code": "ALS",
+          "idDataAttribute": 121,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "No alarm",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Alarms/LowStarterVoltage",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "No alarm",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "Low starter-voltage alarm",
+          "rawValue": "No alarm",
+          "formattedValue": "No alarm",
+          "valueFormattedValueOnly": "No alarm",
+          "valueFormattedWithUnit": "No alarm",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "No alarm",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Warning",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Alarm",
+              "valueEnum": 2
+            }
+          ]
+        },
+        "122": {
+          "code": "AHS",
+          "idDataAttribute": 122,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "No alarm",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Alarms/HighStarterVoltage",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "No alarm",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "High starter-voltage alarm",
+          "rawValue": "No alarm",
+          "formattedValue": "No alarm",
+          "valueFormattedValueOnly": "No alarm",
+          "valueFormattedWithUnit": "No alarm",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "No alarm",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Warning",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Alarm",
+              "valueEnum": 2
+            }
+          ]
+        },
+        "123": {
+          "code": "ASoc",
+          "idDataAttribute": 123,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "No alarm",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Alarms/LowSoc",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "No alarm",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "Low state-of-charge alarm",
+          "rawValue": "No alarm",
+          "formattedValue": "No alarm",
+          "valueFormattedValueOnly": "No alarm",
+          "valueFormattedWithUnit": "No alarm",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "No alarm",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Warning",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Alarm",
+              "valueEnum": 2
+            }
+          ]
+        },
+        "124": {
+          "code": "ALT",
+          "idDataAttribute": 124,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "No alarm",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Alarms/LowTemperature",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "No alarm",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "Low battery temperature alarm",
+          "rawValue": "No alarm",
+          "formattedValue": "No alarm",
+          "valueFormattedValueOnly": "No alarm",
+          "valueFormattedWithUnit": "No alarm",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "No alarm",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Warning",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Alarm",
+              "valueEnum": 2
+            }
+          ]
+        },
+        "125": {
+          "code": "AHT",
+          "idDataAttribute": 125,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "No alarm",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Alarms/HighTemperature",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "No alarm",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "High battery temperature alarm",
+          "rawValue": "No alarm",
+          "formattedValue": "No alarm",
+          "valueFormattedValueOnly": "No alarm",
+          "valueFormattedWithUnit": "No alarm",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "No alarm",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Warning",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Alarm",
+              "valueEnum": 2
+            }
+          ]
+        },
+        "126": {
+          "code": "AM",
+          "idDataAttribute": 126,
+          "secondsAgo": 26,
+          "secondsToNextLog": 60,
+          "value": "No alarm",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "battery",
+          "dbusPath": "/Alarms/MidVoltage",
+          "instance": 288,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "No alarm",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "Mid-voltage alarm",
+          "rawValue": "No alarm",
+          "formattedValue": "No alarm",
+          "valueFormattedValueOnly": "No alarm",
+          "valueFormattedWithUnit": "No alarm",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "No alarm",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Warning",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Alarm",
+              "valueEnum": 2
+            }
+          ]
+        },
+        "hasOldData": false,
+        "secondsAgo": {
+          "value": 26,
+          "valueFormattedWithUnit": "0.0072222222222222h, 0.43333333333333m and 26s"
+        }
+      },
+      "meta": {
+        "47": {
+          "code": "V",
+          "description": "Voltage",
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F V",
+          "axisGroup": "Battery Voltage"
+        },
+        "48": {
+          "code": "VS",
+          "description": "Starter battery voltage",
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F V",
+          "axisGroup": null
+        },
+        "49": {
+          "code": "I",
+          "description": "Current",
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F A",
+          "axisGroup": "Battery Current"
+        },
+        "50": {
+          "code": "CE",
+          "description": "Consumed Amphours",
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F Ah",
+          "axisGroup": null
+        },
+        "51": {
+          "code": "SOC",
+          "description": "State of charge",
+          "formatValueOnly": "%.1F",
+          "formatWithUnit": "%.1F %%",
+          "axisGroup": "Percentage"
+        },
+        "52": {
+          "code": "TTG",
+          "description": "Time to go",
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F h",
+          "axisGroup": null
+        },
+        "54": {
+          "code": "Relay",
+          "description": "Relay status",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "115": {
+          "code": "BT",
+          "description": "Battery temperature",
+          "formatValueOnly": "%.0F",
+          "formatWithUnit": "%.0F °C",
+          "axisGroup": null
+        },
+        "116": {
+          "code": "VM",
+          "description": "Mid-point voltage of the battery bank",
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F V",
+          "axisGroup": "Battery Voltage"
+        },
+        "117": {
+          "code": "VMD",
+          "description": "Mid-point deviation of the battery bank",
+          "formatValueOnly": "%.1F",
+          "formatWithUnit": "%.1F %%",
+          "axisGroup": "Percentage"
+        },
+        "119": {
+          "code": "AL",
+          "description": "Low voltage alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "120": {
+          "code": "AH",
+          "description": "High voltage alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "121": {
+          "code": "ALS",
+          "description": "Low starter-voltage alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "122": {
+          "code": "AHS",
+          "description": "High starter-voltage alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "123": {
+          "code": "ASoc",
+          "description": "Low state-of-charge alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "124": {
+          "code": "ALT",
+          "description": "Low battery temperature alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "125": {
+          "code": "AHT",
+          "description": "High battery temperature alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "126": {
+          "code": "AM",
+          "description": "Mid-voltage alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "155": {
+          "code": "ALF",
+          "description": "Low fused-voltage alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "156": {
+          "code": "AHF",
+          "description": "High fused-voltage alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "157": {
+          "code": "AFB",
+          "description": "Fuse blown alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "158": {
+          "code": "AHIT",
+          "description": "High internal-temperature alarm",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "173": {
+          "code": "mcV",
+          "description": "Minimum cell voltage",
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F V",
+          "axisGroup": null
+        },
+        "174": {
+          "code": "McV",
+          "description": "Maximum cell voltage",
+          "formatValueOnly": "%.2F",
+          "formatWithUnit": "%.2F V",
+          "axisGroup": null
+        },
+        "182": {
+          "code": "eRelay",
+          "description": "IO; external relay",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        }
+      },
+      "attributeOrder": [
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        155,
+        156,
+        157,
+        158,
+        47,
+        49,
+        50,
+        51,
+        52,
+        48,
+        115,
+        116,
+        117,
+        54,
+        182,
+        173,
+        174
+      ]
+    }
+  }
+}

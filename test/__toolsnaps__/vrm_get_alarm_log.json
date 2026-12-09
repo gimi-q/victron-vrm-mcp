@@ -1,0 +1,276 @@
+{
+  "name": "vrm_get_alarm_log",
+  "title": "Get alarm history",
+  "description": "Get a site's alarm and fault history: what, which device, started and cleared (local ISO times). Active first, then newest. start/end in Unix seconds; count max 1000; follow paging.nextPage. No events is an empty list.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      },
+      "start": {
+        "description": "From, Unix s",
+        "type": "integer",
+        "exclusiveMinimum": 0
+      },
+      "end": {
+        "description": "To, Unix s; needs start",
+        "type": "integer",
+        "exclusiveMinimum": 0
+      },
+      "page": {
+        "default": 1,
+        "description": "From 1",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      },
+      "count": {
+        "default": 100,
+        "description": "Page size",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "timeZone": {
+        "description": "Site IANA zone; default UTC",
+        "type": "string",
+        "maxLength": 64
+      }
+    },
+    "required": [
+      "idSite"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "activeCount": {
+            "type": "integer"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idAlarm": {
+                  "type": "integer"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "device": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "deviceName": {
+                  "description": "Custom name",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "instance": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "value": {
+                  "description": "Triggering enum value",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "idDataAttribute": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "started": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cleared": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "durationS": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "To cleared, or to now if active"
+                }
+              },
+              "required": [
+                "idAlarm",
+                "description",
+                "device",
+                "deviceName",
+                "instance",
+                "type",
+                "value",
+                "idDataAttribute",
+                "active",
+                "started",
+                "cleared",
+                "durationS"
+              ]
+            }
+          },
+          "paging": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "total": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "All pages"
+              },
+              "nextPage": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "page",
+              "count",
+              "total",
+              "nextPage"
+            ]
+          }
+        },
+        "required": [
+          "idSite",
+          "timeZone",
+          "activeCount",
+          "events",
+          "paging"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

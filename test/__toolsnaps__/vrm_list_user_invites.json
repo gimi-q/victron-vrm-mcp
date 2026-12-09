@@ -1,0 +1,160 @@
+{
+  "name": "vrm_list_user_invites",
+  "title": "List pending invites and requests",
+  "description": "List pending invites to installation groups and teams, requests to join a team or a site awaiting approval, and the count of pending site transfers, for one VRM user. Invite keys are never returned; names are masked and invite messages withheld unless VRM_EXPOSE_PII=1. Times are ISO 8601 UTC, ids integers; one VRM request, cached for up to 1 minute.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idUser": {
+        "description": "From vrm_get_user_me; default: the token's user",
+        "type": "integer",
+        "exclusiveMinimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idUser": {
+            "type": "integer"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "site_group_invite",
+                    "team_invite",
+                    "team_join_request",
+                    "site_access_request"
+                  ]
+                },
+                "id": {
+                  "type": "integer",
+                  "description": "idSiteGroup, idUserGroup or idSite, per kind"
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "person": {
+                  "description": "Inviter or requester",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "idUser": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Requester id"
+                },
+                "message": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "at": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "id",
+                "name",
+                "person",
+                "idUser",
+                "message",
+                "at"
+              ]
+            }
+          },
+          "incomingTransfers": {
+            "type": "integer"
+          },
+          "transferOutcomes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "idUser",
+          "timeZone",
+          "items",
+          "incomingTransfers",
+          "transferOutcomes"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

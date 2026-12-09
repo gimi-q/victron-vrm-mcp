@@ -1,0 +1,71 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/installations/151734/alarm-log?page=2&count=5 with the public demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Verbatim."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": [
+      {
+        "idAlarm": 241395187,
+        "idSite": 151734,
+        "instance": 0,
+        "type": "alarm monitor",
+        "description": "AC-Input",
+        "started": 1643118784,
+        "cleared": 1643118804,
+        "idDataAttribute": 471,
+        "isActive": 0,
+        "device": "System overview",
+        "customName": null,
+        "nameEnum": "Not available"
+      },
+      {
+        "idAlarm": 241394948,
+        "idSite": 151734,
+        "instance": 0,
+        "type": "alarm monitor",
+        "description": "AC-Input",
+        "started": 1643118722,
+        "cleared": 1643118742,
+        "idDataAttribute": 471,
+        "isActive": 0,
+        "device": "System overview",
+        "customName": null,
+        "nameEnum": "Not available"
+      },
+      {
+        "idAlarm": 241388129,
+        "idSite": 151734,
+        "instance": 0,
+        "type": "alarm monitor",
+        "description": "AC-Input",
+        "started": 1643117017,
+        "cleared": 1643117034,
+        "idDataAttribute": 471,
+        "isActive": 0,
+        "device": "System overview",
+        "customName": null,
+        "nameEnum": "Not available"
+      },
+      {
+        "idAlarm": 241387919,
+        "idSite": 151734,
+        "instance": 0,
+        "type": "alarm monitor",
+        "description": "AC-Input",
+        "started": 1643116960,
+        "cleared": 1643117004,
+        "idDataAttribute": 471,
+        "isActive": 0,
+        "device": "System overview",
+        "customName": null,
+        "nameEnum": "Not available"
+      }
+    ],
+    "num_records": 9
+  }
+}

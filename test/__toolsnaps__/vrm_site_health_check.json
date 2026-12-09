@@ -1,0 +1,126 @@
+{
+  "name": "vrm_site_health_check",
+  "title": "Check a site's health",
+  "description": "Check one site for problems: a verdict (worst of ok, unknown, warn, fail) over three checks, connection (data within 1 hour ok, 24 hours late, else offline), active alarms (texts from the alarm log) and devices silent for over 1 hour, plus device firmware versions. A check VRM refuses is unknown. 4 VRM requests.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      }
+    },
+    "required": [
+      "idSite"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warn",
+              "fail",
+              "unknown"
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "check": {
+                  "type": "string",
+                  "enum": [
+                    "connection",
+                    "alarms",
+                    "devices"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "warn",
+                    "fail",
+                    "unknown"
+                  ]
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "check",
+                "status",
+                "detail"
+              ]
+            }
+          },
+          "activeAlarms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "firmware": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "idSite",
+          "verdict",
+          "checks",
+          "activeAlarms",
+          "firmware"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

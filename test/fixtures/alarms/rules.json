@@ -1,0 +1,105 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "Official OpenAPI fragment Commands_Installation_docs_AlarmsCommand.yaml (GET /installations/{idSite}/alarms) component examples",
+    "capturedAt": "2026-12-07",
+    "notes": "Assembled from the spec's FloatAlarm, Device, User and Attribute examples plus the documented enum-alarm POST example. The second device and user, and the attribute codes and formats, are illustrative additions in the documented shape."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "rateLimited": false,
+    "alarms": [
+      {
+        "AlarmEnabled": 1,
+        "NotifyAfterSeconds": 60,
+        "highAlarm": 2.0,
+        "highAlarmHysteresis": 2.0,
+        "idDataAttribute": 630,
+        "instance": 0,
+        "lowAlarm": 0.0,
+        "lowAlarmHysteresis": 0.2,
+        "idDataAttributeLimit": 76571
+      },
+      {
+        "instance": 0,
+        "idDataAttribute": 185,
+        "enumValues": [
+          0
+        ],
+        "notifyAfterSeconds": 3600,
+        "alarmEnabled": 1
+      }
+    ],
+    "devices": [
+      {
+        "idSite": 32223,
+        "instance": 0,
+        "lastConnection": 1682696559,
+        "secondsAgo": 27,
+        "isValid": 1,
+        "idDeviceType": 0,
+        "deviceName": "Gateway",
+        "productIdAsReceived": 2,
+        "productName": "Color Control GX",
+        "customProductName": "Color Control GX",
+        "firmwareVersion": "v3.00~29",
+        "connection": "",
+        "customName": null,
+        "identifier": "000000a0a000"
+      },
+      {
+        "idSite": 32223,
+        "instance": 0,
+        "idDeviceType": 33,
+        "deviceName": "Solar Charger",
+        "customName": "Roof MPPT"
+      }
+    ],
+    "users": [
+      {
+        "idUser": 174862,
+        "idSite": 32223,
+        "accessLevel": 0,
+        "receivesAlarmNotifications": 0,
+        "receivesReports": 0,
+        "email": "user@email.com",
+        "name": "John Doe",
+        "avatar_url": "https://www.gravatar.com/avatar/09821a2342asdf098234asdf8jhg3459?s=80&d=404&r=g",
+        "muted": false
+      },
+      {
+        "idUser": 174863,
+        "idSite": 32223,
+        "accessLevel": 1,
+        "receivesAlarmNotifications": 1,
+        "receivesReports": 0,
+        "email": "jane@example.com",
+        "name": "Jane Roe",
+        "muted": false
+      }
+    ],
+    "attributes": [
+      {
+        "idDataAttribute": 630,
+        "code": "bv",
+        "description": "Battery voltage",
+        "targetTable": "logData",
+        "idDeviceType": 0,
+        "formatWithUnit": "%.2F V",
+        "dataType": "float",
+        "enumValues": []
+      },
+      {
+        "idDataAttribute": 185,
+        "code": "bPOR",
+        "description": "Off reason",
+        "targetTable": "logData",
+        "idDeviceType": 33,
+        "formatWithUnit": "%s",
+        "dataType": "enum",
+        "enumValues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/stats?type=generator-runtime&interval=days&start=1796405126&end=1796664326 with the demo token",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "Tga": false
+    },
+    "totals": {
+      "Tga": false
+    }
+  }
+}

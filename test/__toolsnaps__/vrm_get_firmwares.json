@@ -1,0 +1,193 @@
+{
+  "name": "vrm_get_firmwares",
+  "title": "Get firmware library",
+  "description": "List firmware files VRM offers per Victron product id (version, minimum version, file, md5). VRM requires feedChannel and victronConnectVersion. limit max 500, page with offset.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "feedChannel": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "description": "e.g. release"
+      },
+      "victronConnectVersion": {
+        "type": "string",
+        "pattern": "^\\d+(\\.\\d+){0,3}$",
+        "description": "e.g. 6.10"
+      },
+      "productId": {
+        "description": "e.g. 0xA320",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 16
+      },
+      "limit": {
+        "default": 50,
+        "description": "Max 500",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+      },
+      "offset": {
+        "default": 0,
+        "description": "Items to skip",
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "feedChannel",
+      "victronConnectVersion"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "matched": {
+            "type": "integer"
+          },
+          "firmwares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idProduct": {
+                  "type": "string"
+                },
+                "version": {
+                  "description": "e.g. 3.21; 'build xx' = non-release",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "firmwareVersion": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Raw VRM value"
+                },
+                "minVersion": {
+                  "description": "Lowest version that can update",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fileName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "md5sum": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "idRelease": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "idProduct",
+                "version",
+                "firmwareVersion",
+                "minVersion",
+                "fileName",
+                "md5sum",
+                "idRelease"
+              ]
+            }
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "matched",
+          "firmwares",
+          "nextOffset"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "name": "vrm_get_user_me",
+  "title": "Get my VRM account",
+  "description": "Get the VRM account that owns the configured access token: user id (idUser), name, country, access level and the id of the token in use. Use idUser with vrm_list_installations. The email is masked unless VRM_EXPOSE_PII=1. Ids are integers; one VRM request, cached for up to 5 minutes.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idUser": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Pass as idUser to installation tools"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "description": "Masked (d***@example.com) unless VRM_EXPOSE_PII=1",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessLevel": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "idAccessToken": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Token in use; null for demo or Bearer logins"
+          }
+        },
+        "required": [
+          "idUser",
+          "name",
+          "email",
+          "country",
+          "accessLevel",
+          "idAccessToken"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

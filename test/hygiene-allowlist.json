@@ -1,0 +1,4 @@
+{
+  "$comment": "Exceptions to test/hygiene.test.ts. Each entry needs a file, the exact pattern it allows and a justification of at least 20 characters. Entries that no longer match anything fail the test.",
+  "entries": []
+}

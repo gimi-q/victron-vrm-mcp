@@ -1,0 +1,254 @@
+{
+  "name": "vrm_get_vehicle_dess_settings",
+  "title": "Get EV Dynamic ESS settings",
+  "description": "Get one EV's Dynamic ESS settings: target SoC (%), default ready-by (local HH:MM), optimal charging, charge rate (kW) and capacity (kWh) overrides. idVehicle comes from vrm_get_dynamic_ess.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      },
+      "idVehicle": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "From vrm_get_dynamic_ess"
+      },
+      "timeZone": {
+        "description": "Site IANA zone; default UTC",
+        "type": "string",
+        "maxLength": 64
+      }
+    },
+    "required": [
+      "idSite",
+      "idVehicle"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "vehicle": {
+            "type": "object",
+            "properties": {
+              "idVehicle": {
+                "type": "string"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "instance": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pluggedIn": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "socPercent": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "targetSocPercent": {
+                "description": "In force now",
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "defaultTargetSocPercent": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "targetSocEditable": {
+                "description": "False if set in the car app",
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "handOffTime": {
+                "description": "Default ready-by, local HH:MM",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "handOffAt": {
+                "description": "Ready-by in force now",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "customSchedule": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "optimalCharging": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "batteryCapacityKwh": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxChargeRateKw": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minChargeRateKw": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "idVehicle",
+              "name",
+              "instance",
+              "pluggedIn",
+              "socPercent",
+              "targetSocPercent",
+              "defaultTargetSocPercent",
+              "targetSocEditable",
+              "handOffTime",
+              "handOffAt",
+              "customSchedule",
+              "optimalCharging",
+              "batteryCapacityKwh",
+              "maxChargeRateKw",
+              "minChargeRateKw"
+            ]
+          }
+        },
+        "required": [
+          "idSite",
+          "timeZone",
+          "vehicle"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/users/me with the public demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Response body verbatim from evidence/probes/users_me.json (research batch R2)."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "user": {
+      "id": 22,
+      "name": "Demo User",
+      "email": "demo@victronenergy.com",
+      "country": "The Netherlands",
+      "idAccessToken": null,
+      "accessLevel": 0
+    }
+  }
+}

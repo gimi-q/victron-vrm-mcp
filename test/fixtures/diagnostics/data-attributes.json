@@ -1,0 +1,35 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "Official OpenAPI fragment Commands_docs_DataAttributesCommand.yaml (GET /data-attributes) response schema",
+    "capturedAt": "2026-12-07",
+    "notes": "Object keyed by idDataAttribute as the spec documents; values illustrative. The demo user gets 403 here."
+  },
+  "status": 200,
+  "body": {
+    "1": {
+      "code": "IV1",
+      "dataType": "float",
+      "description": "Input voltage phase 1",
+      "formatWithUnit": "%.0F V"
+    },
+    "51": {
+      "code": "bs",
+      "dataType": "float",
+      "description": "State of charge",
+      "formatWithUnit": "%.1F %%"
+    },
+    "85": {
+      "code": "ScS",
+      "dataType": "enum",
+      "description": "Charge state",
+      "formatWithUnit": "%s"
+    },
+    "630": {
+      "code": "bv",
+      "dataType": "float",
+      "description": "Battery voltage",
+      "formatWithUnit": "%.2F V"
+    }
+  }
+}

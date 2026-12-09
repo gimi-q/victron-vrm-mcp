@@ -1,0 +1,25 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/stats?type=dc_inputs with the demo token (research probe evidence/probes/stats_dcinputs.json)",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "alV": false,
+      "alI": false,
+      "dsV": false,
+      "dsI": false,
+      "fcp": false
+    },
+    "totals": {
+      "alV": false,
+      "alI": false,
+      "dsV": false,
+      "dsI": false,
+      "fcp": false
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "name": "vrm_get_site_location",
+  "title": "Get a site's position",
+  "description": "Get the last GPS position VRM has for one installation, as latitude and longitude in degrees (WGS84). Use it for where a site or boat is now. Coordinates follow VRM_LOCATION_PRECISION: none (default) returns no coordinates, city rounds to about 1 km, exact returns VRM's values. Needs idUser and idSite (integers); one VRM request, cached for up to 2 minutes.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idUser": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "idUser from vrm_get_user_me"
+      },
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      }
+    },
+    "required": [
+      "idUser",
+      "idSite"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "none",
+              "city",
+              "exact"
+            ]
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ts": {
+            "description": "Time of the GPS fix",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "description": "Why coordinates are hidden, rounded or missing",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "idSite",
+          "timeZone",
+          "name",
+          "precision",
+          "latitude",
+          "longitude",
+          "ts",
+          "note"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

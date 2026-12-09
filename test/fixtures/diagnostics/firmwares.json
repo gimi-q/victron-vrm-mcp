@@ -1,0 +1,54 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/firmwares?feedChannel=release&victronConnectVersion=6.10 with the public demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "First 4 of 467 records, otherwise verbatim except downloadUrl, whose expiring S3 presigned query string was removed."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "firmwares": [
+      {
+        "idProduct": "0xA320",
+        "firmwareVersion": 205311,
+        "minVersion": "3.00",
+        "minVersionSettings": "3.21",
+        "downloadUrl": "https://vrm-uploads.s3.eu-central-1.amazonaws.com/FirmwareLibrary/(presigned query removed)",
+        "md5sum": "9fed5963c850572cccb1d0093f99411d",
+        "fileName": "bsc_ip22_nrf51_rev1.app.release.bup",
+        "idRelease": 337
+      },
+      {
+        "idProduct": "0xA321",
+        "firmwareVersion": 205311,
+        "minVersion": "3.00",
+        "minVersionSettings": "3.21",
+        "downloadUrl": "https://vrm-uploads.s3.eu-central-1.amazonaws.com/FirmwareLibrary/(presigned query removed)",
+        "md5sum": "9fed5963c850572cccb1d0093f99411d",
+        "fileName": "bsc_ip22_nrf51_rev1.app.release.bup",
+        "idRelease": 337
+      },
+      {
+        "idProduct": "0xA322",
+        "firmwareVersion": 205311,
+        "minVersion": "3.00",
+        "minVersionSettings": "3.21",
+        "downloadUrl": "https://vrm-uploads.s3.eu-central-1.amazonaws.com/FirmwareLibrary/(presigned query removed)",
+        "md5sum": "9fed5963c850572cccb1d0093f99411d",
+        "fileName": "bsc_ip22_nrf51_rev1.app.release.bup",
+        "idRelease": 337
+      },
+      {
+        "idProduct": "0xA323",
+        "firmwareVersion": 205311,
+        "minVersion": "3.00",
+        "minVersionSettings": "3.21",
+        "downloadUrl": "https://vrm-uploads.s3.eu-central-1.amazonaws.com/FirmwareLibrary/(presigned query removed)",
+        "md5sum": "9fed5963c850572cccb1d0093f99411d",
+        "fileName": "bsc_ip22_nrf51_rev1.app.release.bup",
+        "idRelease": 337
+      }
+    ]
+  }
+}

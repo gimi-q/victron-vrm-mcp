@@ -1,0 +1,36 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "POST reports /production-report with siteIds=[151734], 7 days, timezone Africa/Casablanca, demo token",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "siteId": 151734,
+        "siteName": "35ft Yacht",
+        "solarYield": 0,
+        "gridYield": 0.01820443570613861,
+        "generatorYield": 0,
+        "solarConsumption": 0,
+        "gridConsumption": 0.01820443570613861,
+        "generatorConsumption": 0,
+        "batteryConsumption": 0,
+        "batteryCharge": 0,
+        "batteryDischarge": 0,
+        "gensetRunHours": 0,
+        "gensetRunHoursFallback": true,
+        "runHours": 0,
+        "lastSeen": 1796664292,
+        "firmwareVersion": "v3.86",
+        "gasd": 0,
+        "gasr": "",
+        "gasi": 0,
+        "totalConsumption": 0.01820443570613861,
+        "totalYield": 0.01820443570613861
+      }
+    ],
+    "status": true
+  }
+}

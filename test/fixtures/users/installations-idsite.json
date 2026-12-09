@@ -1,0 +1,48 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/users/22/installations?idSite=151734 with the public demo token (VRM_DEMO=1), captured by B1-A through the server's own VrmHttp core",
+    "capturedAt": "2026-12-07",
+    "notes": "Body verbatim: the idSite filter returns one record."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": [
+      {
+        "idSite": 151734,
+        "name": "35ft Yacht",
+        "pvMax": 0,
+        "identifier": "d41243cd7c66",
+        "timezone": "Africa/Casablanca",
+        "phonenumber": null,
+        "notes": null,
+        "owner": true,
+        "is_admin": false,
+        "geofence": null,
+        "geofenceEnabled": false,
+        "realtimeUpdates": true,
+        "restrictNodeRed": false,
+        "hasMains": 0,
+        "hasGenerator": 0,
+        "noDataAlarmTimeout": null,
+        "alarmMonitoring": 1,
+        "invalidVRMAuthTokenUsedInLogRequest": 0,
+        "invalidMqttPasswordSentAt": 0,
+        "syscreated": 1643115186,
+        "inverterChargerControl": 0,
+        "isPaygo": 0,
+        "paygoCurrency": null,
+        "paygoTotalAmount": null,
+        "idCurrency": 1,
+        "currencyCode": "EUR",
+        "currencySign": "\u20ac",
+        "currencyName": "Euro",
+        "isSystem": 0,
+        "favorite": 1,
+        "shared": false,
+        "device_icon": "grid"
+      }
+    ]
+  }
+}

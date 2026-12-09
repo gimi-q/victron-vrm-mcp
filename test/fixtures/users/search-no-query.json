@@ -1,0 +1,14 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/users/22/search (no query) with the public demo token (VRM_DEMO=1), captured by B1-A through the server's own VrmHttp core",
+    "capturedAt": "2026-12-07",
+    "notes": "Status and errors text as returned live (HTTP 400); error_code taken from the spec's 400 example, since the core keeps only the message."
+  },
+  "status": 400,
+  "body": {
+    "success": false,
+    "error_code": "empty_search",
+    "errors": "No search string has been provided."
+  }
+}

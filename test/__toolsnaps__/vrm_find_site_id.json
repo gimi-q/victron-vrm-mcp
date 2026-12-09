@@ -1,0 +1,72 @@
+{
+  "name": "vrm_find_site_id",
+  "title": "Find a site id from its portal id",
+  "description": "Find the integer idSite of an installation from its VRM portal id (installation identifier, e.g. c0619ab1a2b3). Admins can look up any site. Not available with VRM_ALLOWED_SITES. One VRM request.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "identifier": {
+        "type": "string",
+        "pattern": "^[\\w-]{1,64}$",
+        "description": "Portal id"
+      }
+    },
+    "required": [
+      "identifier"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string"
+          },
+          "idSite": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "identifier",
+          "idSite"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

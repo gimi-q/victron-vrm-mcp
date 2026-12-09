@@ -1,0 +1,33 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "Official OpenAPI fragment Commands_docs_VehicleDynamicEssSettingsCommand.yaml (GET vehicle-dess-settings) VehicleDessSettingsResponse schema",
+    "capturedAt": "2026-12-07",
+    "notes": "Constructed to the documented schema; customMinChargeRate 6.9 is the documented default, other values illustrative. The demo user gets 403 here."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "idVehicle": "veh-1",
+      "idSite": 32223,
+      "targetSOC": 80,
+      "handOffTime": "07:00",
+      "optimalChargingEnabled": true,
+      "chargeNowTriggeredAt": 1796636000,
+      "customMaxChargeRate": 11,
+      "customBatteryCapacity": null,
+      "customMinChargeRate": 6.9,
+      "defaults": {
+        "targetSOC": 80,
+        "handOffTime": "07:00"
+      },
+      "effective": {
+        "targetSoc": 80,
+        "isTargetSocEditable": true
+      },
+      "targetSoc": 80,
+      "isTargetSocEditable": true
+    }
+  }
+}

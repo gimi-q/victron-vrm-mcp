@@ -1,0 +1,16 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET https://vrmapi.victronenergy.com/v2/installations/151734/dynamic-ess-settings with the public demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "Verbatim. HTTP 200 with success:false for a site without Dynamic ESS."
+  },
+  "status": 200,
+  "body": {
+    "success": false,
+    "errors": [
+      "No settings found for this site"
+    ],
+    "vehicle_data": []
+  }
+}

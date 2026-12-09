@@ -1,0 +1,353 @@
+{
+  "name": "vrm_get_widget",
+  "title": "Get a VRM dashboard widget",
+  "description": "Get one VRM dashboard widget for a device on an installation, normalised to records (attribute code, description, formatted value, raw value, unit, time) or, for Graph, time series. Use it for device detail the summary tools lack. Widgets: Graph (needs attributeCodes, accepts start/end); state history: VeBusState, InverterChargerState, ChargerRelayState, SolarChargerRelayState, GatewayRelayState, GatewayRelayTwoState, VeBusWarningsAndAlarms, InverterChargerWarningsAndAlarms; current values: Status, BatterySummary, SolarChargerSummary, EvChargerSummary, GlobalLinkSummary, MotorSummary, PVInverterStatus, TankSummary, TempSummaryAndGraph, DCMeter, BMSDiagnostics, LithiumBMS, HistoricData, IOExtenderInOut. Pass the device instance (integer) from the system overview, else most widgets return no values. Times are Unix seconds; Graph returns max 2000 points per series (default 300); state widgets the latest 50 intervals. GPS attributes follow VRM_LOCATION_PRECISION. One VRM request, cached 30 s.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      },
+      "widget": {
+        "type": "string",
+        "enum": [
+          "Graph",
+          "VeBusState",
+          "InverterChargerState",
+          "ChargerRelayState",
+          "SolarChargerRelayState",
+          "GatewayRelayState",
+          "GatewayRelayTwoState",
+          "Status",
+          "VeBusWarningsAndAlarms",
+          "InverterChargerWarningsAndAlarms",
+          "BatterySummary",
+          "SolarChargerSummary",
+          "EvChargerSummary",
+          "GlobalLinkSummary",
+          "MotorSummary",
+          "PVInverterStatus",
+          "TankSummary",
+          "TempSummaryAndGraph",
+          "DCMeter",
+          "BMSDiagnostics",
+          "LithiumBMS",
+          "HistoricData",
+          "IOExtenderInOut"
+        ],
+        "description": "Widget name"
+      },
+      "instance": {
+        "description": "Device instance from vrm_get_system_overview",
+        "type": "integer",
+        "minimum": 0
+      },
+      "start": {
+        "description": "Unix seconds (ms accepted); Graph and state widgets",
+        "type": "integer",
+        "exclusiveMinimum": 0
+      },
+      "end": {
+        "description": "Unix seconds (ms accepted); Graph and state widgets",
+        "type": "integer",
+        "exclusiveMinimum": 0
+      },
+      "attributeCodes": {
+        "description": "Codes to plot, e.g. SOC, V",
+        "minItems": 1,
+        "maxItems": 10,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]{1,32}$"
+        }
+      },
+      "maxPoints": {
+        "description": "Graph: points per series; state widgets: latest intervals per attribute",
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 2000
+      },
+      "includeRaw": {
+        "description": "Also return the untouched VRM payload if it fits half the output budget; needs VRM_LOCATION_PRECISION=exact",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "idSite",
+      "widget"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "widget": {
+            "type": "string"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idDataAttribute": {
+                  "type": "integer"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "formattedValue": {
+                  "description": "With unit; state label for states",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rawValue": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "description": "Unit of rawValue",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ts": {
+                  "description": "Interval start for states",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endTs": {
+                  "description": "State interval end; null for current values",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "idDataAttribute",
+                "code",
+                "description",
+                "formattedValue",
+                "rawValue",
+                "unit",
+                "ts",
+                "endTs"
+              ]
+            },
+            "description": "Empty for Graph"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idDataAttribute": {
+                  "type": "integer"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pointsTotal": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Before downsampling"
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ts": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "description": "null for a gap",
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ts",
+                      "value"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "idDataAttribute",
+                "code",
+                "description",
+                "unit",
+                "pointsTotal",
+                "points"
+              ]
+            },
+            "description": "Graph only"
+          },
+          "downsampled": {
+            "type": "boolean",
+            "description": "A series downsampled or a state history cut"
+          },
+          "note": {
+            "description": "Why empty or partial",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "idSite",
+          "timeZone",
+          "widget",
+          "instance",
+          "records",
+          "series",
+          "downsampled",
+          "note",
+          "raw"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "evidence/frags/Commands_User_docs_AccessTokenCommand.yaml in the VRM API v2 spec fetched 2026-12-07 (https://vrm-api-docs.victronenergy.com, docs/docs/openapi.yaml)",
+    "capturedAt": "2026-12-07",
+    "notes": "Shape and types from the spec schema (ids and timestamps are strings); the spec has no example values, so the names, ids and dates are invented. The demo token gets 403 on this route."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "tokens": [
+      {
+        "name": "Home Assistant",
+        "idAccessToken": "1001",
+        "createdOn": "1735689600",
+        "scope": "all",
+        "expires": null
+      },
+      {
+        "name": "MCP server",
+        "idAccessToken": "1002",
+        "createdOn": "1764547200",
+        "scope": "all",
+        "expires": "1796083200"
+      }
+    ]
+  }
+}

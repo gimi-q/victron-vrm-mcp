@@ -1,0 +1,51 @@
+{
+  "provenance": {
+    "kind": "spec-example",
+    "source": "evidence/frags/Commands_Admin_docs_InstallationDataAttributesCommand.yaml in the VRM API v2 spec fetched 2026-12-07 (https://vrm-api-docs.victronenergy.com, docs/docs/openapi.yaml)",
+    "capturedAt": "2026-12-07",
+    "notes": "Shape from the spec schema (records with idSite, description, lastTimestamp and value_<code> keys; attributes; num_records). The spec has no example values: sites and attribute ids/formats are the demo's (from users/installations-extended.json); values are invented. The demo token gets 403 on this route."
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": [
+      {
+        "idSite": 151734,
+        "description": "35ft Yacht",
+        "lastTimestamp": 1796664352,
+        "value_bs": 87.5,
+        "value_lt": 44.7155,
+        "value_lg": -2.10938
+      },
+      {
+        "idSite": 219742,
+        "description": "ESS System",
+        "lastTimestamp": 1796664300,
+        "value_bs": "52.0",
+        "value_lt": null,
+        "value_lg": null
+      }
+    ],
+    "attributes": [
+      {
+        "idDataAttribute": 144,
+        "code": "bs",
+        "dataType": "float",
+        "formatWithUnit": "%.1F %%"
+      },
+      {
+        "idDataAttribute": 4,
+        "code": "lt",
+        "dataType": "float",
+        "formatWithUnit": "%.5F LAT"
+      },
+      {
+        "idDataAttribute": 5,
+        "code": "lg",
+        "dataType": "float",
+        "formatWithUnit": "%.5F LNG"
+      }
+    ],
+    "num_records": 2
+  }
+}

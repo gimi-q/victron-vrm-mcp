@@ -1,0 +1,304 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET /v2/installations/151734/widgets/TankSummary?instance=20 with the demo token",
+    "capturedAt": "2026-12-07"
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "records": {
+      "data": {
+        "328": {
+          "code": "tc",
+          "idDataAttribute": 328,
+          "secondsAgo": 398190,
+          "secondsToNextLog": 60,
+          "value": "130",
+          "valueFloat": 0.13,
+          "valueInt": null,
+          "dataType": "float",
+          "dbusServiceType": "tank",
+          "dbusPath": "/Capacity",
+          "instance": 20,
+          "valueString": null,
+          "valueEnum": null,
+          "nameEnum": null,
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%.3F",
+          "formatWithUnit": "%.0F L",
+          "dataAttributeName": "Tank capacity",
+          "rawValue": "130",
+          "formattedValue": "130 L",
+          "valueFormattedValueOnly": "130.000",
+          "valueFormattedWithUnit": "130 L",
+          "hasOldData": false
+        },
+        "329": {
+          "code": "tf",
+          "idDataAttribute": 329,
+          "secondsAgo": 398190,
+          "secondsToNextLog": 60,
+          "value": "Fresh water",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "tank",
+          "dbusPath": "/FluidType",
+          "instance": 20,
+          "valueString": null,
+          "valueEnum": 1,
+          "nameEnum": "Fresh water",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "Tank fluid type",
+          "rawValue": "Fresh water",
+          "formattedValue": "Fresh water",
+          "valueFormattedValueOnly": "Fresh water",
+          "valueFormattedWithUnit": "Fresh water",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "Fuel",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Fresh water",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Waste water",
+              "valueEnum": 2
+            },
+            {
+              "nameEnum": "Live well",
+              "valueEnum": 3
+            },
+            {
+              "nameEnum": "Oil",
+              "valueEnum": 4
+            },
+            {
+              "nameEnum": "Black water (sewage)",
+              "valueEnum": 5
+            },
+            {
+              "nameEnum": "Gasoline",
+              "valueEnum": 6
+            },
+            {
+              "nameEnum": "Diesel",
+              "valueEnum": 7
+            },
+            {
+              "nameEnum": "LPG",
+              "valueEnum": 8
+            },
+            {
+              "nameEnum": "LNG",
+              "valueEnum": 9
+            },
+            {
+              "nameEnum": "Hydraulic oil",
+              "valueEnum": 10
+            },
+            {
+              "nameEnum": "Raw water",
+              "valueEnum": 11
+            }
+          ]
+        },
+        "330": {
+          "code": "tl",
+          "idDataAttribute": 330,
+          "secondsAgo": 27,
+          "secondsToNextLog": 60,
+          "value": "79",
+          "valueFloat": 79,
+          "valueInt": null,
+          "dataType": "float",
+          "dbusServiceType": "tank",
+          "dbusPath": "/Level",
+          "instance": 20,
+          "valueString": null,
+          "valueEnum": null,
+          "nameEnum": null,
+          "isValid": 1,
+          "isKeyIdDataAttribute": 1,
+          "formatValueOnly": "%.0F",
+          "formatWithUnit": "%.0F %%",
+          "dataAttributeName": "Tank level",
+          "rawValue": "79",
+          "formattedValue": "79 %",
+          "valueFormattedValueOnly": "79",
+          "valueFormattedWithUnit": "79 %",
+          "hasOldData": false
+        },
+        "331": {
+          "code": "tr",
+          "idDataAttribute": 331,
+          "secondsAgo": 27,
+          "secondsToNextLog": 60,
+          "value": "103",
+          "valueFloat": 0.103,
+          "valueInt": null,
+          "dataType": "float",
+          "dbusServiceType": "tank",
+          "dbusPath": "/Remaining",
+          "instance": 20,
+          "valueString": null,
+          "valueEnum": null,
+          "nameEnum": null,
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%.3F",
+          "formatWithUnit": "%.0F L",
+          "dataAttributeName": "Tank remaining fluid",
+          "rawValue": "103",
+          "formattedValue": "103 L",
+          "valueFormattedValueOnly": "103.000",
+          "valueFormattedWithUnit": "103 L",
+          "hasOldData": false
+        },
+        "443": {
+          "code": "ts",
+          "idDataAttribute": 443,
+          "secondsAgo": 27,
+          "secondsToNextLog": 60,
+          "value": "OK",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "enum",
+          "dbusServiceType": "tank",
+          "dbusPath": "/Status",
+          "instance": 20,
+          "valueString": null,
+          "valueEnum": 0,
+          "nameEnum": "OK",
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "Tank status",
+          "rawValue": "OK",
+          "formattedValue": "OK",
+          "valueFormattedValueOnly": "OK",
+          "valueFormattedWithUnit": "OK",
+          "hasOldData": false,
+          "dataAttributeEnumValues": [
+            {
+              "nameEnum": "OK",
+              "valueEnum": 0
+            },
+            {
+              "nameEnum": "Open circuit",
+              "valueEnum": 1
+            },
+            {
+              "nameEnum": "Short circuited",
+              "valueEnum": 2
+            },
+            {
+              "nameEnum": "Reverse Polarity",
+              "valueEnum": 3
+            },
+            {
+              "nameEnum": "Unknown",
+              "valueEnum": 4
+            },
+            {
+              "nameEnum": "Error",
+              "valueEnum": 5
+            }
+          ]
+        },
+        "638": {
+          "code": "tcn",
+          "idDataAttribute": 638,
+          "secondsAgo": 398190,
+          "secondsToNextLog": 60,
+          "value": "Fresh water tank",
+          "valueFloat": null,
+          "valueInt": null,
+          "dataType": "string",
+          "dbusServiceType": "tank",
+          "dbusPath": "/CustomName",
+          "instance": 20,
+          "valueString": "Fresh water tank",
+          "valueEnum": null,
+          "nameEnum": null,
+          "isValid": 1,
+          "isKeyIdDataAttribute": 0,
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "dataAttributeName": "Tank custom name",
+          "rawValue": "Fresh water tank",
+          "formattedValue": "Fresh water tank",
+          "valueFormattedValueOnly": "Fresh water tank",
+          "valueFormattedWithUnit": "Fresh water tank",
+          "hasOldData": false
+        },
+        "hasOldData": false,
+        "secondsAgo": {
+          "value": 398190,
+          "valueFormattedWithUnit": "4d, 14.608333333333h, 36.5m and 30s"
+        }
+      },
+      "meta": {
+        "328": {
+          "code": "tc",
+          "description": "Tank capacity",
+          "formatValueOnly": "%.3F",
+          "formatWithUnit": "%.3F M3",
+          "axisGroup": null
+        },
+        "329": {
+          "code": "tf",
+          "description": "Tank fluid type",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "330": {
+          "code": "tl",
+          "description": "Tank level",
+          "formatValueOnly": "%.0F",
+          "formatWithUnit": "%.0F %%",
+          "axisGroup": null
+        },
+        "331": {
+          "code": "tr",
+          "description": "Tank remaining fluid",
+          "formatValueOnly": "%.3F",
+          "formatWithUnit": "%.3F M3",
+          "axisGroup": null
+        },
+        "443": {
+          "code": "ts",
+          "description": "Tank status",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        },
+        "638": {
+          "code": "tcn",
+          "description": "Tank custom name",
+          "formatValueOnly": "%s",
+          "formatWithUnit": "%s",
+          "axisGroup": null
+        }
+      },
+      "attributeOrder": [
+        328,
+        329,
+        330,
+        331,
+        443,
+        638
+      ]
+    }
+  }
+}

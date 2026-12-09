@@ -1,0 +1,161 @@
+{
+  "name": "vrm_get_overall_stats",
+  "title": "Get site totals by period",
+  "description": "Get one site's totals for today, this week, this month and this year as VRM defines those periods, with each attribute code's share in integer percent. type selects the set (venus, live_feed, consumption, solar_yield, kwh, generator, generator-runtime, or custom with attributeCodes). Totals are in each code's VRM unit; type=kwh totals are kWh. Use vrm_get_stats for a custom range. One VRM request, cached for 1 minute.",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      },
+      "type": {
+        "default": "kwh",
+        "description": "Set of codes; custom needs attributeCodes",
+        "type": "string",
+        "enum": [
+          "venus",
+          "live_feed",
+          "consumption",
+          "solar_yield",
+          "kwh",
+          "generator",
+          "generator-runtime",
+          "custom"
+        ]
+      },
+      "attributeCodes": {
+        "minItems": 1,
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]{1,64}$"
+        },
+        "description": "e.g. bs, Pdc; required for type=custom"
+      }
+    },
+    "required": [
+      "idSite"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "period": {
+                  "type": "string",
+                  "enum": [
+                    "today",
+                    "week",
+                    "month",
+                    "year"
+                  ]
+                },
+                "totals": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "total": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "percent": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "total",
+                      "percent"
+                    ]
+                  },
+                  "description": "total in the code's VRM unit; percent is VRM's integer share"
+                }
+              },
+              "required": [
+                "period",
+                "totals"
+              ]
+            }
+          },
+          "locationWithheld": {
+            "type": "integer",
+            "description": "GPS codes hidden by VRM_LOCATION_PRECISION"
+          }
+        },
+        "required": [
+          "idSite",
+          "type",
+          "periods",
+          "locationWithheld"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

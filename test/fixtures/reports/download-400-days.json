@@ -1,0 +1,15 @@
+{
+  "provenance": {
+    "kind": "demo-live",
+    "source": "GET reports /download over 400 days with the demo token",
+    "capturedAt": "2026-12-07",
+    "notes": "HTTP 400 and the message were captured live through the core, which keeps only the message; the envelope around it follows the spec ErrorResponse schema and error_code is omitted because it was not recorded."
+  },
+  "status": 400,
+  "body": {
+    "success": false,
+    "errors": [
+      "The selected period is longer than the maximum of 365 days. Please select a shorter period."
+    ]
+  }
+}
