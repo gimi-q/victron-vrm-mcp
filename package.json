@@ -1,36 +1,11 @@
 {
-  "name": "victron-vrm-mcp",
-  "version": "0.1.0",
+  "name": "@gimi-q/victron-vrm-mcp",
+  "version": "1.0.0-alpha.0",
+  "description": "Read-only Model Context Protocol server for the Victron VRM cloud API: installations, live status, stats, alarms and diagnostics for Victron energy systems.",
+  "mcpName": "io.github.gimi-q/victron-vrm-mcp",
   "type": "module",
-  "main": "./dist/index.js",
-  "bin": {
-    "vrm-mcp": "./dist/index.js"
-  },
-  "directories": {
-    "doc": "docs"
-  },
-  "scripts": {
-    "build": "tsc",
-    "dev": "tsx watch src/index.ts",
-    "start": "node dist/index.js",
-    "test": "vitest",
-    "test:ui": "vitest --ui",
-    "typecheck": "tsc --noEmit"
-  },
-  "keywords": [
-    "victron",
-    "vrm",
-    "mcp",
-    "model-context-protocol",
-    "energy",
-    "solar",
-    "battery",
-    "typescript",
-    "cli"
-  ],
-  "author": "Gimi <gimiandtara@gmail.com>",
   "license": "MIT",
-  "description": "A Model Context Protocol (MCP) server providing read-only access to Victron VRM API v2 with all 41 GET endpoints implemented.",
+  "author": "Gimi Q",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gimi-q/victron-vrm-mcp.git"
@@ -39,21 +14,83 @@
     "url": "https://github.com/gimi-q/victron-vrm-mcp/issues"
   },
   "homepage": "https://github.com/gimi-q/victron-vrm-mcp#readme",
-  "devDependencies": {
-    "@types/dotenv": "^6.1.1",
-    "@types/node": "^24.3.0",
-    "@vitest/coverage-v8": "^3.2.4",
-    "@vitest/ui": "^3.2.4",
-    "tsx": "^4.20.4",
-    "typescript": "^5.9.2",
-    "vitest": "^3.2.4"
+  "keywords": [
+    "victron",
+    "vrm",
+    "mcp",
+    "model-context-protocol",
+    "energy",
+    "solar",
+    "battery"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "vrm-mcp": "dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/__snapshots__",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings=0 && prettier --check . && npm run depcruise && npm run knip && npm run docs:check",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:mutation": "stryker run",
+    "bench": "vitest run --config vitest.bench.config.ts",
+    "test:mutation:incremental": "stryker run --incremental",
+    "inspect": "npm run build && inspector --cli -e VRM_TOKEN=dummy node dist/bin.js --method tools/list --strict",
+    "knip": "knip",
+    "depcruise": "depcruise src --config .dependency-cruiser.cjs",
+    "docs:check": "markdownlint-cli2",
+    "canary:widgets": "npm run build && node scripts/widget-canary.ts",
+    "lint:commits": "commitlint --from 7c8e07a --to HEAD",
+    "docs:generate": "UPDATE_DOCS=1 vitest run test/docs-generated.test.ts",
+    "docs:links": "lychee --offline --no-progress --config lychee.toml ."
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.17.3",
-    "dotenv": "^17.2.1",
-    "zod": "^3.25.76"
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
   },
-  "engines": {
-    "node": ">=18.0.0"
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint/js": "10.0.1",
+    "@fast-check/vitest": "0.6.1",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/inspector": "2.18.0",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@types/node": "22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "ajv": "8.20.0",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "fast-check": "4.11.0",
+    "knip": "6.53.0",
+    "markdownlint-cli2": "0.24.2",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   }
 }

@@ -1,10 +1,11 @@
 node_modules/
 dist/
+coverage/
+/reports/
+.stryker-tmp/
 *.log
 .env
-.env.local
+.env.*
 .DS_Store
-coverage/
 .vscode/
 .idea/
-docs/
