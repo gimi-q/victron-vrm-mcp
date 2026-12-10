@@ -122,6 +122,10 @@ const findRule = (state: AlarmRulesResponse, key: RuleKey): AlarmRule | undefine
 
 const listText = (values: readonly (number | string)[]): string => values.map(String).join(",");
 
+/** Enum trigger values must be integers (or integer text); anything else cannot be sent back safely. */
+const isIntegerValue = (value: number | string): boolean =>
+  typeof value === "number" ? Number.isInteger(value) : /^-?\d+$/.test(value);
+
 export function observeRule(state: AlarmRulesResponse, key: RuleKey): Values {
   const rule = findRule(state, key);
   if (rule === undefined) {
@@ -154,9 +158,12 @@ function describeRule(state: AlarmRulesResponse, key: RuleKey) {
   const deviceName = blank(device?.customName) ?? blank(device?.deviceName);
   return {
     attribute,
-    text: `${showValue(name)}${unit === null ? "" : ` (${unit})`}${deviceName === null ? "" : ` of ${showValue(deviceName)}`}, instance ${key.instance}`
+    // The unit comes from VRM like the names: quoted and capped, so it cannot add summary lines.
+    text: `${showValue(name)}${unit === null ? "" : ` (unit ${showValue(unit, undefined, UNIT_MAX)})`}${deviceName === null ? "" : ` of ${showValue(deviceName)}`}, instance ${key.instance}`
   };
 }
+
+const UNIT_MAX = 16;
 
 function refuse(what: string, why: string, hint: string): VrmError {
   return new VrmError("bad_request", { what, why, hint: `Nothing was written. ${hint}` });
@@ -206,6 +213,14 @@ function ruleValues(current: Values, settings: RuleSettings, isEnum: boolean): V
       "Pass the enum values that should trigger it."
     );
   }
+  const unknown = (["enabled", "notifyAfterSeconds"] as const).filter((field) => next[field] === null);
+  if (unknown.length > 0) {
+    throw refuse(
+      "VRM did not say how this rule is set",
+      `${unknown.join(", ")} missing from the current rule, and every update must send ${unknown.length > 1 ? "them" : "it"}`,
+      `Pass ${unknown.join(" and ")} explicitly.`
+    );
+  }
   if (!isEnum && next.lowAlarm === null && next.highAlarm === null) {
     throw refuse(
       "A numeric alarm needs a threshold",
@@ -216,23 +231,32 @@ function ruleValues(current: Values, settings: RuleSettings, isEnum: boolean): V
   return next;
 }
 
-/** The request body in the casing VRM expects for the rule's kind (spec: AlarmsCommand.yaml). */
-export function ruleBody(key: RuleKey, values: Values, isEnum: boolean): Record<string, unknown> {
-  const enabled = values.enabled === false ? 0 : 1;
+/**
+ * The request body in the casing VRM expects for the rule's kind (spec: AlarmsCommand.yaml).
+ * Every field comes from `values`, which ruleValues checked, so nothing is invented; enum values
+ * not being changed are sent back exactly as VRM returned them.
+ */
+export function ruleBody(
+  key: RuleKey,
+  values: Values,
+  isEnum: boolean,
+  enumValues: readonly (number | string)[]
+): Record<string, unknown> {
+  const enabled = values.enabled === true ? 1 : 0;
   if (isEnum) {
     return {
       idDataAttribute: key.idDataAttribute,
       instance: key.instance,
       alarmEnabled: enabled,
-      notifyAfterSeconds: values.notifyAfterSeconds ?? 0,
-      enumValues: String(values.enumValues).split(",").map(Number)
+      notifyAfterSeconds: values.notifyAfterSeconds,
+      enumValues
     };
   }
   return {
     idDataAttribute: key.idDataAttribute,
     instance: key.instance,
     AlarmEnabled: enabled,
-    NotifyAfterSeconds: values.notifyAfterSeconds ?? 0,
+    NotifyAfterSeconds: values.notifyAfterSeconds,
     ...Object.fromEntries(THRESHOLDS.filter((field) => values[field] !== null).map((field) => [field, values[field]]))
   };
 }
@@ -269,15 +293,24 @@ function rulePlan(
     );
   }
   const isEnum = verb === "update" ? current.enumValues !== null : attribute?.dataType === "enum";
+  const kept = findRule(state, key)?.enumValues ?? [];
+  if (!kept.every(isIntegerValue)) {
+    throw refuse(
+      "This rule's enum values are not numbers",
+      `VRM returned ${JSON.stringify(kept).slice(0, 60)}`,
+      "Change this rule in the VRM portal."
+    );
+  }
   const settings: RuleSettings = verb === "create" ? { enabled: true, ...args } : args;
   const desired = ruleValues(current, settings, isEnum);
+  const enumValues = settings.enumValues ?? kept;
   return {
     action: `${verb} the alarm rule on ${text}`,
     desired,
     request:
       verb === "create"
-        ? { route: "write.alarmRuleAdd", body: ruleBody(key, desired, isEnum) }
-        : { route: "write.alarmRuleEdit", body: ruleBody(key, desired, isEnum) }
+        ? { route: "write.alarmRuleAdd", body: ruleBody(key, desired, isEnum, enumValues) }
+        : { route: "write.alarmRuleEdit", body: ruleBody(key, desired, isEnum, enumValues) }
   };
 }
 

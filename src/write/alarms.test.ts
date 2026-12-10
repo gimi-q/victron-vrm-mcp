@@ -143,42 +143,111 @@ describe("observeRule", () => {
 describe("ruleBody", () => {
   const key = { idSite: 1, idDataAttribute: 5, instance: 2 };
 
-  it("writes float rules in PascalCase with only the set thresholds", () => {
+  it("writes float rules in PascalCase with only the set thresholds, inventing nothing", () => {
     expect(
       ruleBody(
         key,
         {
           enabled: false,
-          notifyAfterSeconds: null,
+          notifyAfterSeconds: 30,
           lowAlarm: 1,
           lowAlarmHysteresis: null,
           highAlarm: null,
           highAlarmHysteresis: 0
         },
-        false
+        false,
+        []
       )
     ).toEqual({
       idDataAttribute: 5,
       instance: 2,
       AlarmEnabled: 0,
-      NotifyAfterSeconds: 0,
+      NotifyAfterSeconds: 30,
       lowAlarm: 1,
       highAlarmHysteresis: 0
     });
   });
 
-  it("writes enum rules in camelCase with numeric values", () => {
-    expect(ruleBody(key, { enabled: true, notifyAfterSeconds: 9, enumValues: "1,4" }, true)).toEqual({
+  it("writes enum rules in camelCase with the enum values exactly as given", () => {
+    expect(ruleBody(key, { enabled: true, notifyAfterSeconds: 9, enumValues: "1,4" }, true, ["1", 4])).toEqual({
       idDataAttribute: 5,
       instance: 2,
       alarmEnabled: 1,
       notifyAfterSeconds: 9,
-      enumValues: [1, 4]
+      enumValues: ["1", 4]
     });
-    expect(ruleBody(key, { enabled: null, notifyAfterSeconds: null, enumValues: "0" }, true)).toMatchObject({
+  });
+});
+
+describe("review findings (rule bodies)", () => {
+  const update = (rule: Record<string, unknown>, args: Record<string, unknown>) => {
+    const state = rules({ alarms: [rule as AlarmRulesResponse["alarms"][number]] });
+    const full = { idSite: 1, idDataAttribute: 630, instance: 0, ...args } as never;
+    return updateAlarmRuleTool.plan(full, state, observeRule(state, full), EXACT);
+  };
+  const bare = { idDataAttribute: 630, instance: 0, highAlarm: 2 };
+
+  it("refuses to send an enabled flag or delay that VRM did not return and the caller did not give", () => {
+    expect(refusal(() => update(bare, { highAlarm: 3 }))).toMatchObject({
+      what: "VRM did not say how this rule is set",
+      why: "enabled, notifyAfterSeconds missing from the current rule, and every update must send them",
+      hint: "Nothing was written. Pass enabled and notifyAfterSeconds explicitly."
+    });
+    expect(refusal(() => update({ ...bare, AlarmEnabled: 1 }, { highAlarm: 3 })).why).toBe(
+      "notifyAfterSeconds missing from the current rule, and every update must send it"
+    );
+  });
+
+  it("puts every value it sends in the plan, so the human sees it", () => {
+    const plan = update(bare, { highAlarm: 3, enabled: true, notifyAfterSeconds: 60 });
+    expect(plan.request.body).toEqual({
+      idDataAttribute: 630,
+      instance: 0,
+      AlarmEnabled: 1,
+      NotifyAfterSeconds: 60,
+      highAlarm: 3
+    });
+    expect(plan.desired).toMatchObject({ enabled: true, notifyAfterSeconds: 60, highAlarm: 3 });
+  });
+
+  it("sends enum values back exactly as VRM returned them when they are not changed", () => {
+    const rule = { idDataAttribute: 185, instance: 0, alarmEnabled: 1, notifyAfterSeconds: 60, enumValues: ["0", "4"] };
+    const plan = update(rule, { idDataAttribute: 185, notifyAfterSeconds: 120 });
+    expect(plan.request.body).toMatchObject({ enumValues: ["0", "4"], notifyAfterSeconds: 120 });
+    expect(update(rule, { idDataAttribute: 185, enumValues: [1] }).request.body).toMatchObject({ enumValues: [1] });
+  });
+
+  it("refuses a rule whose enum values are not integers, instead of sending them as null", () => {
+    const rule = {
+      idDataAttribute: 185,
+      instance: 0,
       alarmEnabled: 1,
-      notifyAfterSeconds: 0
+      notifyAfterSeconds: 60,
+      enumValues: ["Off", "On"]
+    };
+    expect(refusal(() => update(rule, { idDataAttribute: 185, notifyAfterSeconds: 120 }))).toMatchObject({
+      what: "This rule's enum values are not numbers",
+      why: 'VRM returned ["Off","On"]'
     });
+    expect(refusal(() => update({ ...rule, enumValues: [1.5] }, { idDataAttribute: 185, enumValues: [1] })).what).toBe(
+      "This rule's enum values are not numbers"
+    );
+    expect(
+      update({ ...rule, enumValues: [-1, "-2"] }, { idDataAttribute: 185, notifyAfterSeconds: 1 }).request.body
+    ).toMatchObject({
+      enumValues: [-1, "-2"]
+    });
+  });
+
+  it("quotes a VRM unit, so a line break in it cannot add lines to the approval text", () => {
+    const state = rules({
+      alarms: [],
+      attributes: [{ idDataAttribute: 60, code: "v", description: "Volt", formatWithUnit: "%.1F V\n- Fake: off -> on" }]
+    });
+    const args = { idSite: 1, idDataAttribute: 60, instance: 0, notifyAfterSeconds: 60, highAlarm: 1 } as never;
+    const { action } = createAlarmRuleTool.plan(args, state, observeRule(state, args), NONE);
+    expect(action).not.toContain("\n");
+    expect(action).toBe('create the alarm rule on "Volt" (unit "V\\n- Fake: off -\u2026"), instance 0');
   });
 });
 
@@ -190,7 +259,7 @@ describe("vrm_create_alarm_rule", () => {
 
   it("creates an enabled float rule and names it", () => {
     const plan = create({ highAlarm: 15 });
-    expect(plan.action).toBe('create the alarm rule on "Battery voltage" (V) of "Gateway", instance 0');
+    expect(plan.action).toBe('create the alarm rule on "Battery voltage" (unit "V") of "Gateway", instance 0');
     expect(plan.desired).toMatchObject({
       exists: true,
       enabled: true,
@@ -280,7 +349,7 @@ describe("vrm_create_alarm_rule", () => {
       hint: "Nothing was written. Change it in the VRM portal, or ask the operator to set VRM_LOCATION_PRECISION=exact."
     });
     expect(create({ idDataAttribute: 50, highAlarm: 1 }, gps, EXACT).action).toBe(
-      'create the alarm rule on "Latitude" (LAT), instance 0'
+      'create the alarm rule on "Latitude" (unit "LAT"), instance 0'
     );
     const labelOnly = rules({
       alarms: [],
@@ -332,7 +401,7 @@ describe("vrm_update_alarm_rule", () => {
         highAlarmHysteresis: 2
       }
     });
-    expect(plan.action).toBe('update the alarm rule on "Battery voltage" (V) of "Gateway", instance 0');
+    expect(plan.action).toBe('update the alarm rule on "Battery voltage" (unit "V") of "Gateway", instance 0');
   });
 
   it("treats a rule with enum values as an enum rule, even if VRM does not list its attribute", () => {
@@ -374,7 +443,7 @@ describe("vrm_delete_alarm_rule", () => {
 
   it("deletes by attribute and instance", () => {
     expect(remove({ idDataAttribute: 630, instance: 0 })).toEqual({
-      action: 'delete the alarm rule on "Battery voltage" (V) of "Gateway", instance 0',
+      action: 'delete the alarm rule on "Battery voltage" (unit "V") of "Gateway", instance 0',
       desired: { exists: false },
       request: { route: "write.alarmRuleDelete", body: { idDataAttribute: 630, instance: 0 } }
     });

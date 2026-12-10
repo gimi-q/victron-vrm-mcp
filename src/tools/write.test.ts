@@ -107,7 +107,7 @@ describe("contract: every write tool asks, sends once and reads back", () => {
       lowAlarm: 11.8,
       highAlarm: 14.6
     });
-    expect(call.prompts[0]?.message).toContain('create the alarm rule on "Battery voltage" (V), instance 1');
+    expect(call.prompts[0]?.message).toContain('create the alarm rule on "Battery voltage" (unit "V"), instance 1');
     expect(call.prompts[0]?.message).toContain("- Notify after: (not set) -> 120 s");
   });
 
