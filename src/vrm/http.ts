@@ -130,6 +130,11 @@ export interface VrmRuntime {
     readonly issued: string[];
   };
   readonly bucket: BucketOptions;
+  /**
+   * Bumped when a write starts and ends. A read that was in flight across a write may carry the
+   * state from before it, so its response is not cached (it is still returned to its caller).
+   */
+  readonly writes: { generation: number };
 }
 
 export interface RuntimeOptions {
@@ -145,7 +150,8 @@ export function createVrmRuntime(options: RuntimeOptions = {}): VrmRuntime {
     breaker: options.breaker ?? DEFAULT_BREAKER,
     cache: new TtlCache(options.cache ?? DEFAULT_CACHE),
     demo: { token: undefined, pending: undefined, issued: [] },
-    bucket: options.bucket ?? VRM_BUCKET
+    bucket: options.bucket ?? VRM_BUCKET,
+    writes: { generation: 0 }
   };
 }
 
@@ -393,6 +399,7 @@ export class VrmHttp implements VrmClient, VrmWriter {
       });
     }
     const url = this.buildUrl(routeId, def, { route: routeId, params: { idSite: request.idSite }, body: request.body });
+    this.runtime.writes.generation += 1;
     try {
       return await this.authorisedRequest(routeId, def, url, {
         route: routeId,
@@ -400,6 +407,7 @@ export class VrmHttp implements VrmClient, VrmWriter {
         signal: request.signal
       });
     } finally {
+      this.runtime.writes.generation += 1;
       await this.invalidateSite(request.idSite);
     }
   }
@@ -473,15 +481,19 @@ export class VrmHttp implements VrmClient, VrmWriter {
       // not fail the others; the caller still stops waiting via raceAbort below.
       signal: def.method === "GET" ? undefined : request.signal
     };
+    const generation = this.runtime.writes.generation;
     const run = async (): Promise<VrmResponse> => {
       // The back-off between retries belongs to the shared run, like the request itself: it must
       // not end when the first caller cancels (attempt.signal is undefined for shared GETs).
       const response = await this.withRetries(attempt, attempt.signal);
-      if (cacheable) cache.set(key, response, response.asOf, ttl, response.bytes);
+      if (cacheable && this.runtime.writes.generation === generation) {
+        cache.set(key, response, response.asOf, ttl, response.bytes);
+      }
       return response;
     };
     try {
-      const shared = def.method === "GET" ? cache.singleflight(key, run) : run();
+      // An explicit ttlMs of 0 asks for VRM as it is now, so it never joins a request already in flight.
+      const shared = def.method === "GET" && request.ttlMs !== 0 ? cache.singleflight(key, run) : run();
       return (await raceAbort(shared, request.signal)) as VrmResponse<T>;
     } catch (error) {
       const stale = cacheable && isVrmError(error) && error.retryable ? cache.stale(key, this.clock.now()) : undefined;

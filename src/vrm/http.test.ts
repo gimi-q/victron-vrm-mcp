@@ -1824,3 +1824,58 @@ describe("write routes (ADR-012)", () => {
     expect(runtime.cache.size).toBe(5);
   });
 });
+
+describe("reads racing a write (review finding 4)", () => {
+  const tags = (user: string[]) => ({ json: { success: true, tags: { user } } });
+
+  function gate() {
+    let open: () => void = () => undefined;
+    const opened = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    return { opened, open };
+  }
+
+  it("does not cache a read that was in flight while a write landed", async () => {
+    const http = client({ writeSites: [1] });
+    const held = gate();
+    fake
+      .on("GET", "/installations/1/tags", async () => {
+        await held.opened;
+        return tags([]);
+      })
+      .on("PUT", "/installations/1/tags", { json: { success: true } });
+    const before = http.request({ route: "installations.tags", params: { idSite: 1 } });
+    await http.executeWrite({ route: "write.tagAdd", idSite: 1, body: { tag: "a", source: "user" } });
+    held.open();
+    expect((await before).data).toEqual({ success: true, tags: { user: [] } });
+    expect(runtime.cache.size).toBe(0);
+    expect(runtime.writes.generation).toBe(2);
+    fake.on("GET", "/installations/1/tags", tags(["a"]));
+    expect((await http.request({ route: "installations.tags", params: { idSite: 1 } })).data).toEqual({
+      success: true,
+      tags: { user: ["a"] }
+    });
+    expect(runtime.cache.size).toBe(1);
+  });
+
+  it("a read with ttlMs 0 never joins a read already in flight", async () => {
+    const http = client();
+    const held = gate();
+    fake.on(
+      "GET",
+      "/installations/1/tags",
+      async () => {
+        await held.opened;
+        return tags(["old"]);
+      },
+      tags(["new"])
+    );
+    const shared = http.request({ route: "installations.tags", params: { idSite: 1 } });
+    const fresh = await http.request({ route: "installations.tags", params: { idSite: 1 }, ttlMs: 0 });
+    held.open();
+    await shared;
+    expect(fake.requestsTo("/installations/1/tags")).toHaveLength(2);
+    expect(fresh.data).toEqual({ success: true, tags: { user: ["new"] } });
+  });
+});
