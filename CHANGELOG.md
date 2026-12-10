@@ -4,6 +4,20 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 Unofficial project, not affiliated with or endorsed by Victron Energy.
 
+## Unreleased
+
+### Added
+
+- Opt-in write tier ([ADR-012](docs/adr/ADR-012-write-tier.md)), off by default and invisible until `VRM_WRITE=1` and `VRM_WRITE_SITES` are set. Ten tools in the new `write` toolset: `vrm_clear_alarm`, `vrm_create_alarm_rule`, `vrm_update_alarm_rule`, `vrm_delete_alarm_rule`, `vrm_add_installation_tag`, `vrm_remove_installation_tag`, `vrm_set_favorite`, `vrm_reset_forecasts`, `vrm_update_site_settings` and `vrm_update_dynamic_ess_settings` (high risk).
+- Every write is shown to a person as a server-written "before -> after" summary and sent only after they approve it through MCP elicitation (a 2026-07-28 round trip, or `elicitation/create` on 2025-era stdio). It is sent once, never retried, read back and verified, and audited on stderr and optionally in `VRM_AUDIT_LOG`. `dry_run: true` previews without asking. Clients without elicitation are refused unless the operator sets `VRM_WRITE_APPROVAL=host`.
+- Settings: `VRM_WRITE`, `VRM_WRITE_SITES`, `VRM_WRITE_APPROVAL`, `VRM_WRITE_MAX_PER_HOUR` (default 20) and `VRM_AUDIT_LOG`. `vrm-mcp doctor` reports the write setting.
+- Error code `approval_required` for a write that could not be approved.
+
+### Changed
+
+- Read-only by default instead of read-only only (ADR-004 revised by ADR-012). With `VRM_WRITE` off, tools/list and behaviour are unchanged.
+- The hosted Worker refuses to start with `VRM_WRITE` or `VRM_WRITE_SITES` set.
+
 ## 1.0.0 - Unreleased
 
 A rewrite of every tool on a new core. Tool names, inputs and results changed; [MIGRATION-0.x-to-1.0.md](docs/MIGRATION-0.x-to-1.0.md) maps each 0.x tool to its replacement.

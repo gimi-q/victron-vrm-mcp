@@ -10,7 +10,15 @@
 import { DEFAULTS, LIMITS } from "../src/config.js";
 import { ALL_KEYWORD, DEFAULT_TOOLSETS, TOOLSET_NAMES } from "../src/toolsets.js";
 
-export const GROUPS = ["VRM access", "Tools", "Privacy", "Limits and caching", "Logging", "HTTP transport"] as const;
+export const GROUPS = [
+  "VRM access",
+  "Tools",
+  "Write tier",
+  "Privacy",
+  "Limits and caching",
+  "Logging",
+  "HTTP transport"
+] as const;
 export type Group = (typeof GROUPS)[number];
 
 export interface Reference {
@@ -55,7 +63,36 @@ export const REFERENCE: Readonly<Record<string, Reference>> = {
   VRM_READ_ONLY: {
     group: "Tools",
     description:
-      "Read-only mode: a tool whose annotations do not say `readOnlyHint: true` is never exposed. v1.0 ships read-only tools only, so `false` has no effect and logs a warning (ADR-004)."
+      "Read-only mode: a tool whose annotations do not say `readOnlyHint: true` is never exposed. It is on unless the write tier is enabled with `VRM_WRITE` and `VRM_WRITE_SITES`; `false` alone has no effect and logs a warning, and `true` together with `VRM_WRITE=1` is refused (ADR-004, ADR-012)."
+  },
+  VRM_WRITE: {
+    group: "Write tier",
+    description:
+      "Enables the opt-in write tools (toolset `write`, ADR-012). Needs `VRM_WRITE_SITES`. Each write is shown to a human as a plain-language change and sent only after they approve it (MCP elicitation), never retried, read back and audited. Refused together with `VRM_DEMO` or `MCP_HTTP_CREDENTIAL_MODE=per-request`; the hosted Worker never writes."
+  },
+  VRM_WRITE_SITES: {
+    group: "Write tier",
+    description:
+      "Comma-separated installation ids (idSite) the write tools may change. No wildcard. Must be a subset of `VRM_ALLOWED_SITES` when that is set. A write to any other site is refused before anything is read.",
+    values: "positive integer site ids",
+    defaultText: "unset (no writes)"
+  },
+  VRM_WRITE_APPROVAL: {
+    group: "Write tier",
+    description:
+      "Who approves a write. `elicitation`: the server asks the human through the MCP client and refuses clients that cannot ask. `host`: the server relies on the MCP host's own tool-call prompt (the write tools carry `destructiveHint`); weaker, logs a warning."
+  },
+  VRM_WRITE_MAX_PER_HOUR: {
+    group: "Write tier",
+    description:
+      "Writes this process sends in any rolling hour, across all clients. Further writes are refused with `rate_limited` (`write_budget`) until the oldest leaves the window. Dry runs do not count."
+  },
+  VRM_AUDIT_LOG: {
+    group: "Write tier",
+    description:
+      "File the write audit lines are appended to (created owner-only), one JSON line per approved, declined, refused or failed write. The same lines always go to stderr at `warn`. A path that cannot be opened stops the server at startup.",
+    values: "file path",
+    defaultText: "unset (stderr only)"
   },
   VRM_ALLOWED_SITES: {
     group: "Privacy",
@@ -156,6 +193,7 @@ export const RULES: readonly string[] = [
   `\`MCP_TRANSPORT=http\` on a non-loopback \`MCP_HTTP_HOST\` without \`MCP_HTTP_AUTH_TOKEN\` is refused. A set \`MCP_HTTP_AUTH_TOKEN\` shorter than ${LIMITS.authTokenMinLength} characters is refused. \`VRM_TOKEN\` and \`MCP_HTTP_AUTH_TOKEN\` containing whitespace, \`"\` or \`\\\` are refused (JSON escapes those characters, which would hide the secret from log redaction).`,
   "With `MCP_TRANSPORT=http` and `operator` credentials, a non-loopback host in `MCP_HTTP_ALLOWED_HOSTS` without `MCP_HTTP_AUTH_TOKEN` is refused, because a proxy would hand the operator's VRM account to anyone; `MCP_HTTP_ALLOW_UNAUTHENTICATED=1` turns the refusal into a warning.",
   "With `MCP_TRANSPORT=http`, `MCP_HTTP_CREDENTIAL_MODE=per-request` is refused on a non-loopback `MCP_HTTP_HOST`, or with a non-loopback `MCP_HTTP_ALLOWED_HOSTS` entry, without `MCP_HTTP_BEHIND_TLS=1`, and together with `VRM_DEMO`. `VRM_TOKEN` is then unused for HTTP requests (warning).",
-  "Warnings (logged, not fatal): `VRM_TOKEN_KIND=Bearer`; `VRM_DEMO` together with `VRM_TOKEN` (the token is ignored); `VRM_READ_ONLY=false`; `VRM_TOOLS` together with a non-default `VRM_TOOLSETS` (the toolsets are ignored).",
+  "`VRM_WRITE=1` without `VRM_WRITE_SITES`, with a write site outside `VRM_ALLOWED_SITES`, with `VRM_DEMO`, with `MCP_HTTP_CREDENTIAL_MODE=per-request` (HTTP), or with `VRM_READ_ONLY=true` is refused.",
+  "Warnings (logged, not fatal): `VRM_TOKEN_KIND=Bearer`; `VRM_DEMO` together with `VRM_TOKEN` (the token is ignored); `VRM_READ_ONLY=false`; `VRM_TOOLS` together with a non-default `VRM_TOOLSETS` (the toolsets are ignored); write settings or the `write` toolset without `VRM_WRITE=1`; `VRM_WRITE_APPROVAL=host`.",
   "`vrm-mcp doctor` prints the effective configuration with secrets shown as `<redacted>`."
 ];

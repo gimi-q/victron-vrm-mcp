@@ -10,6 +10,9 @@
  *
  * Tool entries:
  * - new tools: an object literal with `name: "vrm_..."` and a `handler` property (defineTool)
+ * - write tools: an object literal with `name: "vrm_..."` and a `plan` property (WriteToolDef,
+ *   src/write/gate.ts); the whole literal is walked, since its read, plan and verify are separate
+ *   functions and the gate that sends the planned request is opaque like the request core
  * - legacy tools: a property `vrm_...: (client, args) => ...` (the legacy handler table), used
  *   only for names that have no new-style definition
  *
@@ -37,6 +40,7 @@ export interface RouteLike {
   readonly method: string;
   readonly path: string;
   readonly internal?: boolean;
+  readonly write?: boolean;
 }
 
 export type RouteTable = Readonly<Record<string, RouteLike>>;
@@ -60,7 +64,7 @@ const TOOL_NAME = /^vrm_[a-z0-9_]+$/;
 
 /** Files whose declarations are never followed (see the module comment). */
 export function isOpaque(file: string): boolean {
-  return /^src\/vrm\/[^/]+\.ts$/.test(file) || file === "src/registry.ts";
+  return /^src\/vrm\/[^/]+\.ts$/.test(file) || file === "src/registry.ts" || file === "src/write/gate.ts";
 }
 
 const toPosix = (path: string) => path.split(sep).join("/");
@@ -126,17 +130,19 @@ export function followTarget(declaration: ts.Declaration): ts.Node | undefined {
 /** The name of a property; "" for a computed name, the only kind without text. */
 const propertyName = (node: ts.PropertyName): string => (node as { readonly text?: string }).text ?? "";
 
-function nameAndHandler(node: ts.ObjectLiteralExpression): { name: string; handler: ts.Expression } | undefined {
+function nameAndHandler(node: ts.ObjectLiteralExpression): { name: string; handler: ts.Node } | undefined {
   const properties = new Map(
     node.properties
-      .filter(ts.isPropertyAssignment)
-      .map((property) => [propertyName(property.name), property.initializer])
+      .filter((property) => ts.isPropertyAssignment(property) || ts.isMethodDeclaration(property))
+      .map((property) => [propertyName(property.name), property])
   );
   const name = properties.get("name");
+  const value = name !== undefined && ts.isPropertyAssignment(name) ? name.initializer : undefined;
+  if (value === undefined || !ts.isStringLiteral(value) || !TOOL_NAME.test(value.text)) return undefined;
   const handler = properties.get("handler");
-  return name !== undefined && ts.isStringLiteral(name) && TOOL_NAME.test(name.text) && handler !== undefined
-    ? { name: name.text, handler }
-    : undefined;
+  if (handler !== undefined && ts.isPropertyAssignment(handler))
+    return { name: value.text, handler: handler.initializer };
+  return properties.has("plan") ? { name: value.text, handler: node } : undefined;
 }
 
 /** Every new-style tool definition and legacy handler entry in the program's src/ files. */

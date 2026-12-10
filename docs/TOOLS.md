@@ -4,25 +4,28 @@
 
 Unofficial project, not affiliated with or endorsed by Victron Energy.
 
-The server has 34 tools in 11 toolsets. With no configuration it exposes the 10 tools of the default toolsets; `VRM_TOOLSETS` and `VRM_TOOLS` choose others (see [CONFIGURATION.md](CONFIGURATION.md)). `vrm-mcp tools --all` prints the same list for your configuration.
+The server has 44 tools in 12 toolsets. With no configuration it exposes the 10 tools of the default toolsets; `VRM_TOOLSETS` and `VRM_TOOLS` choose others (see [CONFIGURATION.md](CONFIGURATION.md)). `vrm-mcp tools --all` prints the same list for your configuration.
 
 Every result is `{ data, meta }`. `meta` says whether the answer came from the demo account, when VRM produced it, and whether it was cached or stale. Errors are tool results with `isError: true`, a readable text block and a JSON text block `{"error": ...}` (code, HTTP status, retryable, seconds to wait, hint, next tool); they carry no `structuredContent`.
 
+The `write` toolset is listed only when `VRM_WRITE=1` and `VRM_WRITE_SITES` are set. Each write shows a human the exact change and runs only after they approve it; `dry_run: true` previews it without asking. See [ADR-012](adr/ADR-012-write-tier.md).
+
 ## Toolsets
 
-| Toolset          | Default | Opt-in | Tools                                                                                                                                                                        | Contents                                                       |
-| ---------------- | ------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `core`           | yes     | no     | `vrm_capabilities`, `vrm_find_site_id`, `vrm_get_installation_tags`, `vrm_get_system_overview`, `vrm_get_user_me`, `vrm_list_installations`, `vrm_search_user_installations` | Account, installation list and site overview.                  |
-| `composites`     | yes     | no     | `vrm_get_energy_summary`, `vrm_get_live_status`, `vrm_site_health_check`                                                                                                     | Answer-shaped tools that combine several VRM calls.            |
-| `stats`          | no      | no     | `vrm_get_overall_stats`, `vrm_get_stats`                                                                                                                                     | Time series and energy totals.                                 |
-| `alarms`         | no      | no     | `vrm_get_alarm_log`, `vrm_get_alarm_rules`                                                                                                                                   | Alarm rules and the alarm/fault history.                       |
-| `diagnostics`    | no      | no     | `vrm_get_data_attributes`, `vrm_get_diagnostics`, `vrm_get_firmwares`                                                                                                        | Device diagnostics, data attributes and firmware.              |
-| `dess`           | no      | no     | `vrm_get_dynamic_ess`, `vrm_get_dynamic_ess_settings`, `vrm_get_reset_forecasts`, `vrm_get_vehicle_dess_settings`                                                            | Dynamic ESS schedules, settings and forecasts.                 |
-| `reports`        | no      | no     | `vrm_download_report`, `vrm_get_alarms_report`, `vrm_get_production_report`                                                                                                  | VRM Reports API downloads and reports.                         |
-| `fleet`          | no      | no     | `vrm_fleet_alarm_summary`, `vrm_fleet_soc_overview`                                                                                                                          | Multi-site and fleet-level views.                              |
-| `widgets`        | no      | yes    | `vrm_get_widget`                                                                                                                                                             | Raw VRM dashboard widgets (large, opt-in).                     |
-| `location`       | no      | yes    | `vrm_get_gps_track`, `vrm_get_site_location`                                                                                                                                 | GPS tracks and site location (personal data, opt-in).          |
-| `admin-readonly` | no      | yes    | `vrm_list_access_tokens`, `vrm_list_groups`, `vrm_list_installation_users`, `vrm_list_user_invites`, `vrm_search_installations_by_attribute`                                 | Site users, invites and access tokens (personal data, opt-in). |
+| Toolset          | Default | Opt-in | Tools                                                                                                                                                                                                                                                             | Contents                                                                                      |
+| ---------------- | ------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `core`           | yes     | no     | `vrm_capabilities`, `vrm_find_site_id`, `vrm_get_installation_tags`, `vrm_get_system_overview`, `vrm_get_user_me`, `vrm_list_installations`, `vrm_search_user_installations`                                                                                      | Account, installation list and site overview.                                                 |
+| `composites`     | yes     | no     | `vrm_get_energy_summary`, `vrm_get_live_status`, `vrm_site_health_check`                                                                                                                                                                                          | Answer-shaped tools that combine several VRM calls.                                           |
+| `stats`          | no      | no     | `vrm_get_overall_stats`, `vrm_get_stats`                                                                                                                                                                                                                          | Time series and energy totals.                                                                |
+| `alarms`         | no      | no     | `vrm_get_alarm_log`, `vrm_get_alarm_rules`                                                                                                                                                                                                                        | Alarm rules and the alarm/fault history.                                                      |
+| `diagnostics`    | no      | no     | `vrm_get_data_attributes`, `vrm_get_diagnostics`, `vrm_get_firmwares`                                                                                                                                                                                             | Device diagnostics, data attributes and firmware.                                             |
+| `dess`           | no      | no     | `vrm_get_dynamic_ess`, `vrm_get_dynamic_ess_settings`, `vrm_get_reset_forecasts`, `vrm_get_vehicle_dess_settings`                                                                                                                                                 | Dynamic ESS schedules, settings and forecasts.                                                |
+| `reports`        | no      | no     | `vrm_download_report`, `vrm_get_alarms_report`, `vrm_get_production_report`                                                                                                                                                                                       | VRM Reports API downloads and reports.                                                        |
+| `fleet`          | no      | no     | `vrm_fleet_alarm_summary`, `vrm_fleet_soc_overview`                                                                                                                                                                                                               | Multi-site and fleet-level views.                                                             |
+| `widgets`        | no      | yes    | `vrm_get_widget`                                                                                                                                                                                                                                                  | Raw VRM dashboard widgets (large, opt-in).                                                    |
+| `location`       | no      | yes    | `vrm_get_gps_track`, `vrm_get_site_location`                                                                                                                                                                                                                      | GPS tracks and site location (personal data, opt-in).                                         |
+| `admin-readonly` | no      | yes    | `vrm_list_access_tokens`, `vrm_list_groups`, `vrm_list_installation_users`, `vrm_list_user_invites`, `vrm_search_installations_by_attribute`                                                                                                                      | Site users, invites and access tokens (personal data, opt-in).                                |
+| `write`          | no      | yes    | `vrm_add_installation_tag`, `vrm_clear_alarm`, `vrm_create_alarm_rule`, `vrm_delete_alarm_rule`, `vrm_remove_installation_tag`, `vrm_reset_forecasts`, `vrm_set_favorite`, `vrm_update_alarm_rule`, `vrm_update_dynamic_ess_settings`, `vrm_update_site_settings` | Changes to alarms, tags, settings and Dynamic ESS, each approved by a human (VRM_WRITE only). |
 
 ## Checked against live data
 
@@ -464,3 +467,153 @@ Annotations: `readOnlyHint`, `idempotentHint`, `openWorldHint`. Result: `{ data,
 | `query` | string, 1 to 500 chars | yes                | Conditions on attribute codes, e.g. bs>=50,au=(1,2) (max 5) |
 | `page`  | integer, at least 1    | no (default `1`)   | Result page                                                 |
 | `count` | integer, 1 to 1000     | no (default `100`) | Sites per page                                              |
+
+## `write`
+
+### `vrm_add_installation_tag`
+
+**Add a tag to a site.** Add a user tag to a site (up to 64 chars), as the VRM portal's tag field does. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `idempotentHint`, `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input     | Type                  | Required             | Description                               |
+| --------- | --------------------- | -------------------- | ----------------------------------------- |
+| `idSite`  | integer, over 0       | yes                  | From vrm_list_installations               |
+| `tag`     | string, 1 to 64 chars | yes                  | User tag, 1 to 64 chars                   |
+| `dry_run` | boolean               | no (default `false`) | Preview only: nothing is asked or written |
+
+### `vrm_clear_alarm`
+
+**Clear an active alarm.** Clear an active alarm so VRM marks it as cleared by the user. idAlarm comes from vrm_get_alarm_log. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `destructiveHint`, `idempotentHint`, `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input     | Type            | Required             | Description                               |
+| --------- | --------------- | -------------------- | ----------------------------------------- |
+| `idSite`  | integer, over 0 | yes                  | From vrm_list_installations               |
+| `idAlarm` | integer, over 0 | yes                  | From vrm_get_alarm_log                    |
+| `dry_run` | boolean         | no (default `false`) | Preview only: nothing is asked or written |
+
+### `vrm_create_alarm_rule`
+
+**Create an alarm rule.** Create an alarm rule on a site's data attribute and device instance: low/high thresholds for numeric attributes, or enumValues for enum ones. notifyAfterSeconds in s (max 86400); thresholds in the attribute's unit. Needs admin rights. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input                 | Type                              | Required             | Description                                 |
+| --------------------- | --------------------------------- | -------------------- | ------------------------------------------- |
+| `idSite`              | integer, over 0                   | yes                  | From vrm_list_installations                 |
+| `idDataAttribute`     | integer, over 0                   | yes                  | Data attribute id, from vrm_get_alarm_rules |
+| `instance`            | integer, 0 to 100000              | yes                  | Device instance, from vrm_get_alarm_rules   |
+| `notifyAfterSeconds`  | integer, 0 to 86400               | yes                  | Delay before notifying, s (max 86400)       |
+| `enabled`             | boolean                           | no                   | Notify when triggered                       |
+| `lowAlarm`            | number, -1000000000 to 1000000000 | no                   | Low threshold, attribute unit               |
+| `lowAlarmHysteresis`  | number, 0 to 1000000000           | no                   | Hysteresis, attribute unit                  |
+| `highAlarm`           | number, -1000000000 to 1000000000 | no                   | High threshold, attribute unit              |
+| `highAlarmHysteresis` | number, 0 to 1000000000           | no                   | Hysteresis, attribute unit                  |
+| `enumValues`          | list of integer, 1 to 50 items    | no                   | Enum attributes: values that trigger        |
+| `dry_run`             | boolean                           | no (default `false`) | Preview only: nothing is asked or written   |
+
+### `vrm_delete_alarm_rule`
+
+**Delete an alarm rule.** Delete an alarm rule from a site's data attribute and device instance (ids from vrm_get_alarm_rules), so it no longer notifies anyone. Needs admin rights. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `destructiveHint`, `idempotentHint`, `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input             | Type                 | Required             | Description                                 |
+| ----------------- | -------------------- | -------------------- | ------------------------------------------- |
+| `idSite`          | integer, over 0      | yes                  | From vrm_list_installations                 |
+| `idDataAttribute` | integer, over 0      | yes                  | Data attribute id, from vrm_get_alarm_rules |
+| `instance`        | integer, 0 to 100000 | yes                  | Device instance, from vrm_get_alarm_rules   |
+| `dry_run`         | boolean              | no (default `false`) | Preview only: nothing is asked or written   |
+
+### `vrm_remove_installation_tag`
+
+**Remove a tag from a site.** Remove a user tag from a site (up to 64 chars); team, group and automatic tags are not touched. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `destructiveHint`, `idempotentHint`, `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input     | Type                  | Required             | Description                               |
+| --------- | --------------------- | -------------------- | ----------------------------------------- |
+| `idSite`  | integer, over 0       | yes                  | From vrm_list_installations               |
+| `tag`     | string, 1 to 64 chars | yes                  | User tag, 1 to 64 chars                   |
+| `dry_run` | boolean               | no (default `false`) | Preview only: nothing is asked or written |
+
+### `vrm_reset_forecasts`
+
+**Reset a site's forecasts.** Reset the solar or consumption forecast of a site: VRM ignores the history before now and forecasts as for a new site (less accurate for days to weeks). Not undoable. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `destructiveHint`, `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input       | Type                   | Required             | Description                               |
+| ----------- | ---------------------- | -------------------- | ----------------------------------------- |
+| `idSite`    | integer, over 0        | yes                  | From vrm_list_installations               |
+| `resetType` | `solar`, `consumption` | yes                  | Which forecast                            |
+| `dry_run`   | boolean                | no (default `false`) | Preview only: nothing is asked or written |
+
+### `vrm_set_favorite`
+
+**Mark a site as favourite.** Set or clear the favourite mark of a site for this VRM user. VRM has no read for the mark, so the result is never verified. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `idempotentHint`, `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input      | Type            | Required             | Description                               |
+| ---------- | --------------- | -------------------- | ----------------------------------------- |
+| `idSite`   | integer, over 0 | yes                  | From vrm_list_installations               |
+| `favorite` | boolean         | yes                  | true marks, false unmarks                 |
+| `dry_run`  | boolean         | no (default `false`) | Preview only: nothing is asked or written |
+
+### `vrm_update_alarm_rule`
+
+**Update an alarm rule.** Update an existing alarm rule; fields left out keep their value. notifyAfterSeconds in s (max 86400); thresholds in the attribute's unit. Needs admin rights. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `destructiveHint`, `idempotentHint`, `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input                 | Type                              | Required             | Description                                 |
+| --------------------- | --------------------------------- | -------------------- | ------------------------------------------- |
+| `idSite`              | integer, over 0                   | yes                  | From vrm_list_installations                 |
+| `idDataAttribute`     | integer, over 0                   | yes                  | Data attribute id, from vrm_get_alarm_rules |
+| `instance`            | integer, 0 to 100000              | yes                  | Device instance, from vrm_get_alarm_rules   |
+| `notifyAfterSeconds`  | integer, 0 to 86400               | no                   | Delay before notifying, s (max 86400)       |
+| `enabled`             | boolean                           | no                   | Notify when triggered                       |
+| `lowAlarm`            | number, -1000000000 to 1000000000 | no                   | Low threshold, attribute unit               |
+| `lowAlarmHysteresis`  | number, 0 to 1000000000           | no                   | Hysteresis, attribute unit                  |
+| `highAlarm`           | number, -1000000000 to 1000000000 | no                   | High threshold, attribute unit              |
+| `highAlarmHysteresis` | number, 0 to 1000000000           | no                   | Hysteresis, attribute unit                  |
+| `enumValues`          | list of integer, 1 to 50 items    | no                   | Enum attributes: values that trigger        |
+| `dry_run`             | boolean                           | no (default `false`) | Preview only: nothing is asked or written   |
+
+### `vrm_update_dynamic_ess_settings`
+
+**Update Dynamic ESS settings (high risk).** Update a site's Dynamic ESS configuration: on/off, grid charge/discharge restriction, selling to the grid, power limits (kW), battery capacity (kWh) and cycle cost. HIGH RISK: changes how the battery and grid are used; the approval lists the effects. Fields left out keep their value. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `destructiveHint`, `idempotentHint`, `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input                    | Type                                   | Required             | Description                               |
+| ------------------------ | -------------------------------------- | -------------------- | ----------------------------------------- |
+| `idSite`                 | integer, over 0                        | yes                  | From vrm_list_installations               |
+| `isOn`                   | boolean                                | no                   | Dynamic ESS on or off                     |
+| `batteryFlowRestriction` | `unrestricted`, `noExport`, `noImport` | no                   | Grid charging/discharging limit           |
+| `gridSell`               | boolean                                | no                   | May sell to the grid                      |
+| `chargePower`            | number, 0 to 1000                      | no                   | Max battery charge, kW (0 to 1000)        |
+| `dischargePower`         | number, 0 to 1000                      | no                   | Max battery discharge, kW (0 to 1000)     |
+| `maxPowerFromGrid`       | number, 0 to 1000                      | no                   | Max grid import, kW (0 to 1000)           |
+| `maxPowerToGrid`         | number, 0 to 1000                      | no                   | Max grid export, kW (0 to 1000)           |
+| `batteryCapacity`        | number, 0.1 to 10000                   | no                   | Battery capacity, kWh                     |
+| `batteryCosts`           | number, 0 to 10                        | no                   | Cycle cost per kWh, currency units        |
+| `dry_run`                | boolean                                | no (default `false`) | Preview only: nothing is asked or written |
+
+### `vrm_update_site_settings`
+
+**Update a site's settings.** Update a site's name, notes, no-data alarm delay (s, 300 to 2592000) or realtime updates; fields left out keep their value. Needs rights to change the site's settings. A human approves the exact change first; dry_run previews it. Writes are limited per hour.
+
+Annotations: `destructiveHint`, `idempotentHint`, `openWorldHint`. Result: `{ data, meta }`; `data` has `idSite`, `site`, `outcome`, `risk`, `approval`, `summary`, `changes`, `effects`, `verified`, `message`.
+
+| Input                | Type                       | Required             | Description                                |
+| -------------------- | -------------------------- | -------------------- | ------------------------------------------ |
+| `idSite`             | integer, over 0            | yes                  | From vrm_list_installations                |
+| `name`               | string, 1 to 100 chars     | no                   | Site name, 1 to 100 chars                  |
+| `notes`              | string, at most 2000 chars | no                   | Site notes, up to 2000 chars; empty clears |
+| `noDataAlarmTimeout` | integer, 300 to 2592000    | no                   | No-data alarm after, s (300 to 2592000)    |
+| `realtimeUpdates`    | boolean                    | no                   | Realtime updates on or off                 |
+| `dry_run`            | boolean                    | no (default `false`) | Preview only: nothing is asked or written  |

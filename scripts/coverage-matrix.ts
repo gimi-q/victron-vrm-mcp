@@ -7,7 +7,7 @@
  *
  * Inputs: the pinned specs (never the network), the tool registry (which tools exist), a static
  * analysis of the tool handlers (which operations each tool reaches), src/vrm/routes.ts (which
- * POSTs are read-safe) and scripts/coverage-policy.ts (deliberate exclusions).
+ * POSTs are read-safe, which routes are writes) and scripts/coverage-policy.ts (deliberate exclusions).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -64,9 +64,10 @@ export function registeredUsage(
   return new Map(registered.map((name) => [name, analysed.get(name) as readonly Endpoint[]]));
 }
 
-export function routeEndpoints(routes: RouteTable): Endpoint[] {
+/** The non-internal routes of the request core, read routes or (with `write`) write routes. */
+export function routeEndpoints(routes: RouteTable, write = false): Endpoint[] {
   return Object.values(routes)
-    .filter((route) => route.internal !== true)
+    .filter((route) => route.internal !== true && (route.write === true) === write)
     .map((route) => ({ host: route.host, method: route.method, path: route.path }));
 }
 
@@ -88,6 +89,7 @@ export async function generateCoverageMatrix(rootDir: string = ROOT): Promise<st
     operations,
     usage: registeredUsage(analysed, registeredToolNames()),
     routes: routeEndpoints(ROUTES),
+    writes: routeEndpoints(ROUTES, true),
     policy: COVERAGE_POLICY
   });
   return formatMarkdown(renderCoverage({ matrix, sources, fetchedAt: pins.fetchedAt }), join(rootDir, OUTPUT));
