@@ -27,6 +27,15 @@ describe("auditFileSink", () => {
     expect(readFileSync(file, "utf8")).toBe('{"a":1}\n{"b":2}\n');
   });
 
+  it("recreates a removed file owner-only on the next line", () => {
+    const file = join(tempDir(), "audit.log");
+    const sink = auditFileSink(file);
+    rmSync(file);
+    sink("x");
+    expect(statSync(file).mode & 0o777).toBe(0o600);
+    expect(readFileSync(file, "utf8")).toBe("x\n");
+  });
+
   it("refuses to start when the file cannot be opened", () => {
     const file = join(tempDir(), "missing-dir", "audit.log");
     expect(() => auditFileSink(file)).toThrow(ConfigError);

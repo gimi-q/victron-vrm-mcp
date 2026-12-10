@@ -115,7 +115,7 @@ describe("vrm_update_dynamic_ess_settings", () => {
   });
 
   it("treats a field it could not observe as a change with an effect", () => {
-    const result = updateDessSettingsTool.plan({ idSite: 1, isOn: true } as never, DATA, {}, CONFIG);
+    const result = updateDessSettingsTool.plan({ idSite: 1, isOn: true }, DATA, {}, CONFIG);
     expect(result.effects).toEqual([effectOf("isOn", true)]);
   });
 
