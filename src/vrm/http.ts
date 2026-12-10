@@ -13,6 +13,9 @@
  * - Per-token TTL cache with singleflight and stale-on-error (stale results carry their asOf).
  * - Every failure is a VrmError with a code from the taxonomy in errors.ts.
  * - The token is never logged and never part of any result.
+ * - Write routes (ADR-012) are refused by request(); executeWrite() sends them, only for a site in
+ *   writeSites, never cached, never retried, and drops this credential's cached reads of the site
+ *   afterwards whatever the outcome.
  * - Demo mode logs in with GET /auth/loginAsDemo internally; the demo token stays inside this
  *   module and is registered with the logger as a secret.
  *
@@ -38,7 +41,7 @@ import type { CacheOptions } from "./cache.js";
 import type { Clock } from "./clock.js";
 import type { BucketOptions } from "./limiter.js";
 import type { RetryPolicy } from "./retry.js";
-import type { Host, PathParams, QueryInit, RouteDef, RouteId } from "./routes.js";
+import type { Host, PathParams, QueryInit, RouteDef, RouteId, WriteRouteId } from "./routes.js";
 
 export const PINNED_BASE_URLS: Readonly<Record<Host, string>> = {
   api: "https://vrmapi.victronenergy.com/v2",
@@ -93,6 +96,20 @@ export interface VrmClient {
   readonly demo: boolean;
   request<T = unknown>(request: VrmRequest): Promise<VrmResponse<T>>;
   getJson<S extends z.ZodType>(request: VrmRequest, schema: S): Promise<VrmResponse<z.output<S>>>;
+}
+
+/** One state-changing request. Only the write gate builds these (src/write/gate.ts). */
+export interface WriteRequest {
+  readonly route: WriteRouteId;
+  readonly idSite: number;
+  /** JSON body. */
+  readonly body?: unknown;
+  readonly signal?: AbortSignal | undefined;
+}
+
+/** Sends write routes. Not part of VrmClient: tool handlers never receive it (ADR-012). */
+export interface VrmWriter {
+  executeWrite(request: WriteRequest): Promise<VrmResponse>;
 }
 
 /**
@@ -194,6 +211,8 @@ export interface VrmHttpOptions {
   readonly timeoutMs: number;
   readonly cache: boolean;
   readonly allowedSites?: readonly number[] | undefined;
+  /** Sites executeWrite may change (VRM_WRITE_SITES). Unset: every write is refused. */
+  readonly writeSites?: readonly number[] | undefined;
   readonly logger?: Logger;
   readonly runtime?: VrmRuntime;
   readonly maxResponseBytes?: number;
@@ -270,12 +289,13 @@ function raceAbort<T>(promise: Promise<T>, signal: AbortSignal | undefined): Pro
   });
 }
 
-export class VrmHttp implements VrmClient {
+export class VrmHttp implements VrmClient, VrmWriter {
   readonly demo: boolean;
   private readonly auth: AuthConfig;
   private readonly timeoutMs: number;
   private readonly cacheEnabled: boolean;
   private readonly allowedSites: ReadonlySet<number> | undefined;
+  private readonly writeSites: ReadonlySet<number>;
   private readonly logger: Logger;
   private readonly runtime: VrmRuntime;
   private readonly maxResponseBytes: number;
@@ -292,6 +312,7 @@ export class VrmHttp implements VrmClient {
     this.timeoutMs = options.timeoutMs;
     this.cacheEnabled = options.cache;
     this.allowedSites = options.allowedSites === undefined ? undefined : new Set(options.allowedSites);
+    this.writeSites = new Set(options.writeSites ?? []);
     this.logger = options.logger ?? silentLogger;
     this.runtime = options.runtime ?? createVrmRuntime();
     this.maxResponseBytes = options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
@@ -329,6 +350,13 @@ export class VrmHttp implements VrmClient {
     if (def.internal === true) {
       throw new VrmError("bad_request", { what: `Route ${routeId} is internal`, route: routeId });
     }
+    if (def.write === true) {
+      throw new VrmError("bad_request", {
+        what: `Route ${routeId} changes state`,
+        why: "write routes are only sent by the approval gate",
+        route: routeId
+      });
+    }
     const url = this.buildUrl(routeId, def, request);
     let response: VrmResponse<T>;
     try {
@@ -343,6 +371,52 @@ export class VrmHttp implements VrmClient {
     // Multi-site routes: drop every record for a site outside VRM_ALLOWED_SITES. The cache keeps
     // the unfiltered body, so each client applies its own allowlist.
     return { ...response, data: filterSites(response.data, this.allowedSites, def.sites.records) as T };
+  }
+
+  /**
+   * Sends one write route for a site in writeSites. No cache, no singleflight, no retry and no
+   * demo re-login: a write is never repeated. Cached reads of the site are dropped afterwards,
+   * success or failure, because a failed write may still have been applied.
+   */
+  async executeWrite(request: WriteRequest): Promise<VrmResponse> {
+    const routeId = request.route;
+    const def: RouteDef = ROUTES[routeId];
+    if (def.write !== true) {
+      throw new VrmError("bad_request", { what: `Route ${routeId} is not a write route`, route: routeId });
+    }
+    if (this.demo || !this.writeSites.has(request.idSite)) {
+      throw new VrmError("site_not_allowed", {
+        what: "This site is not in VRM_WRITE_SITES",
+        why: this.demo ? "the demo account is never written to" : `site ${request.idSite} may not be changed`,
+        route: routeId,
+        hint: "The operator lists the sites this server may change in VRM_WRITE_SITES."
+      });
+    }
+    const url = this.buildUrl(routeId, def, { route: routeId, params: { idSite: request.idSite }, body: request.body });
+    try {
+      return await this.authorisedRequest(routeId, def, url, {
+        route: routeId,
+        body: request.body,
+        signal: request.signal
+      });
+    } finally {
+      await this.invalidateSite(request.idSite);
+    }
+  }
+
+  /** Drops this credential's cached reads that name the site, and every user-level list. */
+  async invalidateSite(idSite: number): Promise<number> {
+    const prefix = `${(await this.credentials()).key} `;
+    const base = this.baseUrls.api;
+    return this.runtime.cache.deleteWhere((key) => {
+      if (!key.startsWith(prefix)) return false;
+      const url = new URL(key.slice(key.indexOf(" ", prefix.length) + 1));
+      return (
+        url.href.startsWith(`${base}/installations/${idSite}/`) ||
+        url.href.startsWith(`${base}/users/`) ||
+        url.searchParams.getAll("idSite").includes(String(idSite))
+      );
+    });
   }
 
   /** Every credential this client may send: the configured token and the demo session token. */

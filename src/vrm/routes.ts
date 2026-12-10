@@ -4,16 +4,18 @@
  * such as idSite "1/../../x" can never change the path.
  *
  * The table holds exactly the routes some tool or the CLI calls (test/routes-used.test.ts fails
- * on an unused one): an unused entry is reachable surface with no test behind it. POST routes are
- * only the documented read-only lookups and report generators. docs/API-COVERAGE.md lists the
- * operations left out and why.
+ * on an unused one): an unused entry is reachable surface with no test behind it. Read routes are
+ * GETs plus the documented read-only POST lookups and report generators. Write routes (`write:
+ * true`, ids starting "write.") change state; VrmHttp.request() refuses them and only the write
+ * gate (src/write/gate.ts) sends them, after human approval (ADR-012). docs/API-COVERAGE.md lists
+ * the operations left out and why.
  *
  * Runtime-agnostic: no Node imports.
  */
 import { VrmError } from "./errors.js";
 
 export type Host = "api" | "reports";
-export type Method = "GET" | "POST";
+export type Method = "GET" | "POST" | "PUT" | "DELETE";
 
 export interface RouteDef {
   readonly host: Host;
@@ -24,6 +26,8 @@ export interface RouteDef {
   readonly ttlMs: number;
   /** Internal routes (demo login) cannot be called through the public client API. */
   readonly internal?: boolean;
+  /** State-changing routes: refused by request(); only the write gate's executor sends them (ADR-012). */
+  readonly write?: boolean;
   /** Every place this route may carry a site id, and its VRM_ALLOWED_SITES policy. See sites.ts. */
   readonly sites: SitePolicy;
 }
@@ -89,6 +93,15 @@ const api = (path: string, ttlMs: number, extra: Partial<RouteDef> = {}): RouteD
   ttlMs,
   sites: NO_SITES,
   ...extra
+});
+/** A state-changing route on one site: never cached, the site only in the path. */
+const write = (method: Exclude<Method, "GET">, path: string): RouteDef => ({
+  host: "api",
+  method,
+  path,
+  ttlMs: 0,
+  write: true,
+  sites: NO_SITES
 });
 const reports = (path: string, method: Method, ttlMs: number, sites: SitePolicy = NO_SITES): RouteDef => ({
   host: "reports",
@@ -163,10 +176,22 @@ export const ROUTES = {
     body: ["idSite", "siteIds"],
     results: "filter",
     records: ["data"]
-  })
+  }),
+
+  "write.clearAlarm": write("POST", "/installations/{idSite}/clear-alarm"),
+  "write.alarmRuleAdd": write("POST", "/installations/{idSite}/alarms"),
+  "write.alarmRuleEdit": write("PUT", "/installations/{idSite}/alarms"),
+  "write.alarmRuleDelete": write("DELETE", "/installations/{idSite}/alarms"),
+  "write.tagAdd": write("PUT", "/installations/{idSite}/tags"),
+  "write.tagRemove": write("DELETE", "/installations/{idSite}/tags"),
+  "write.favorite": write("POST", "/installations/{idSite}/favorite"),
+  "write.resetForecasts": write("POST", "/installations/{idSite}/reset-forecasts"),
+  "write.settings": write("POST", "/installations/{idSite}/settings"),
+  "write.dessSettings": write("POST", "/installations/{idSite}/dynamic-ess-settings")
 } as const satisfies Readonly<Record<string, RouteDef>>;
 
 export type RouteId = keyof typeof ROUTES;
+export type WriteRouteId = Extract<RouteId, `write.${string}`>;
 export type PathParams = Readonly<Record<string, string | number>>;
 
 const ID = /^[1-9]\d{0,15}$/;

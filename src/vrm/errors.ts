@@ -18,7 +18,8 @@ export const VRM_ERROR_CODES = [
   "invalid_response",
   "deprecated",
   "api_error",
-  "site_not_allowed"
+  "site_not_allowed",
+  "approval_required"
 ] as const;
 
 export type VrmErrorCode = (typeof VRM_ERROR_CODES)[number];
@@ -90,6 +91,11 @@ export const ERROR_DEFAULTS: Readonly<Record<VrmErrorCode, CodeDefaults>> = {
     retryable: false,
     what: "This site is not in VRM_ALLOWED_SITES",
     hint: "The operator restricted this server to specific sites. Use one of the allowed site ids."
+  },
+  approval_required: {
+    retryable: false,
+    what: "This change needs a human approval that could not be obtained",
+    hint: "Nothing was written. Use an MCP client that supports elicitation (form mode), or ask the operator; VRM_WRITE_APPROVAL=host relies on the client's own tool prompt instead."
   }
 };
 
