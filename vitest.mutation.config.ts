@@ -13,6 +13,9 @@
  * src/config.ts as text (the sandbox holds the instrumented copy). Both check files and metadata,
  * not behaviour; the logic they rely on is unit-tested elsewhere. And test/routes-used.test.ts,
  * which looks for `route: "<id>"` in the sources; the instrumented copy wraps every literal.
+ *
+ * Reporters are pinned: on CI Vitest otherwise adds its github-actions reporter, which appends a job
+ * summary on every Stryker test run and overflows GitHub's 1 MB step-summary limit.
  */
 import { defineConfig, mergeConfig } from "vitest/config";
 import base from "./vitest.config.js";
@@ -21,6 +24,7 @@ export default mergeConfig(
   base,
   defineConfig({
     test: {
+      reporters: ["dot"],
       exclude: [
         "test/e2e/**",
         "test/docs-generated.test.ts",
