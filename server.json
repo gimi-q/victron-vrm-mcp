@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.gimi-q/victron-vrm-mcp",
   "title": "VRM reader for Victron VRM (unofficial)",
-  "description": "Unofficial read-only access to Victron VRM energy data. Not affiliated with Victron Energy.",
+  "description": "Unofficial VRM data; read-only unless writes are approved. Not affiliated with Victron Energy.",
   "version": "1.0.0-alpha.0",
   "websiteUrl": "https://github.com/gimi-q/victron-vrm-mcp#readme",
   "repository": {
