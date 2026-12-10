@@ -9,6 +9,7 @@
  *
  * Startup errors are one line on stderr, without a stack trace.
  */
+import { auditFileSink } from "./audit-file.js";
 import { ConfigError, getConfig, redactConfig } from "./config.js";
 import { createLogger } from "./log.js";
 import { effectiveAnnotations } from "./registry.js";
@@ -28,7 +29,7 @@ import type { HttpHandle } from "./transports/http.js";
 import type { StdioHandle } from "./transports/stdio.js";
 import type { TestOnlyOptions } from "./vrm/http.js";
 
-export const HELP = `vrm-mcp ${VERSION}: read-only MCP server for the Victron VRM API
+export const HELP = `vrm-mcp ${VERSION}: MCP server for the Victron VRM API, read-only by default
 
 Usage:
   vrm-mcp [--demo]           Start the MCP server (stdio; HTTP when MCP_TRANSPORT=http)
@@ -46,11 +47,12 @@ Environment (see docs/CONFIGURATION.md):
   VRM_TOOLSETS               Comma list; default core,composites; "all" adds every non-opt-in set
   VRM_TOOLS                  Exact allowlist of tool names (overrides VRM_TOOLSETS)
   VRM_ALLOWED_SITES          Comma list of site ids this server may read
+  VRM_WRITE, VRM_WRITE_SITES Opt-in write tools for the listed sites, each change approved by a human
   VRM_DEMO, VRM_TIMEOUT_MS, VRM_CACHE, VRM_READ_ONLY, VRM_LOCATION_PRECISION, VRM_EXPOSE_PII,
   VRM_MAX_OUTPUT_BYTES, LOG_LEVEL, MCP_TRANSPORT, MCP_HTTP_HOST, MCP_HTTP_PORT,
   MCP_HTTP_ALLOWED_HOSTS, MCP_HTTP_AUTH_TOKEN, MCP_HTTP_CREDENTIAL_MODE, MCP_HTTP_BEHIND_TLS,
   MCP_HTTP_MAX_BODY_BYTES, MCP_HTTP_RATE_LIMIT, MCP_HTTP_DRAIN_TIMEOUT_MS,
-  MCP_HTTP_ALLOW_UNAUTHENTICATED
+  MCP_HTTP_ALLOW_UNAUTHENTICATED, VRM_WRITE_APPROVAL, VRM_WRITE_MAX_PER_HOUR, VRM_AUDIT_LOG
 `;
 
 export interface CliIo {
@@ -102,6 +104,15 @@ function deps(config: Config, logger: Logger, cli: CliDeps): ServerDeps {
     runtime: createVrmRuntime(),
     ...(cli.testOnly === undefined ? {} : { testOnly: cli.testOnly })
   };
+}
+
+/** One line on what this configuration may change. */
+export function describeWrites(config: Config): string {
+  const { write } = config;
+  if (!write.enabled) return "off (read-only)";
+  return `on for site(s) ${write.sites.join(", ")}; approval: ${write.approval}; at most ${write.maxPerHour} per hour${
+    write.auditLog === undefined ? "" : `; audit file ${write.auditLog}`
+  }`;
 }
 
 function listTools(config: Config, logger: Logger, cli: CliDeps, all: boolean, io: CliIo): number {
@@ -183,17 +194,22 @@ async function doctor(config: Config, logger: Logger, cli: CliDeps, io: CliIo): 
     line("Account", describeFailure(error, true));
   }
   line("Rate headroom", `${await vrm.rateHeadroom()} of 200 requests available now`);
+  line("Writes", describeWrites(config));
   io.stdout(`Effective configuration:\n${JSON.stringify(redactConfig(config), null, 2)}\n`);
   return healthy ? 0 : 1;
 }
 
 async function serve(config: Config, logger: Logger, cli: CliDeps): Promise<number> {
   const http = config.transport === "http";
-  const factory = (http ? createHttpServerFactory : createServerFactory)(deps(config, logger, cli));
+  const auditLog = config.write.auditLog;
+  const factory = (http ? createHttpServerFactory : createServerFactory)({
+    ...deps(config, logger, cli),
+    ...(auditLog === undefined ? {} : { auditSink: auditFileSink(auditLog) })
+  });
   factory(); // Fail fast on configuration problems (for example an unknown VRM_TOOLS name).
   if (http) {
     const handle = await (cli.startHttp ?? startHttp)(factory, config.http, { logger });
-    logger.info("VRM MCP server listening", { url: handle.url, demo: config.demo });
+    logger.info("VRM MCP server listening", { url: handle.url, demo: config.demo, writes: describeWrites(config) });
     cli.onStarted?.(handle);
   } else {
     const handle = (cli.startStdio ?? startStdio)(factory, {
@@ -201,7 +217,7 @@ async function serve(config: Config, logger: Logger, cli: CliDeps): Promise<numb
         logger.error("stdio error", { error });
       }
     });
-    logger.info("VRM MCP server running on stdio", { demo: config.demo });
+    logger.info("VRM MCP server running on stdio", { demo: config.demo, writes: describeWrites(config) });
     cli.onStarted?.(handle);
   }
   return 0;

@@ -6,8 +6,9 @@
  * - Opt-in toolsets (widgets, location, admin-readonly) are only enabled when named explicitly,
  *   because they are large (widgets) or expose more personal data (location, admin-readonly).
  * - `VRM_TOOLS` is an exact allowlist of tool names and overrides `VRM_TOOLSETS`.
- * - Read-only mode (the default, and the only mode in v1.0) fails closed: a tool whose
- *   annotations do not say `readOnlyHint: true` is never exposed.
+ * - Read-only mode (the default) fails closed: a tool whose annotations do not say
+ *   `readOnlyHint: true` is never exposed. Only VRM_WRITE=1 with VRM_WRITE_SITES turns it off and
+ *   adds the `write` toolset (ADR-012); naming `write` alone lists nothing.
  */
 
 export const TOOLSET_NAMES = [
@@ -21,7 +22,8 @@ export const TOOLSET_NAMES = [
   "fleet",
   "widgets",
   "location",
-  "admin-readonly"
+  "admin-readonly",
+  "write"
 ] as const;
 
 export type ToolsetName = (typeof TOOLSET_NAMES)[number];
@@ -47,6 +49,11 @@ export const TOOLSETS: Readonly<Record<ToolsetName, ToolsetInfo>> = {
   location: { description: "GPS tracks and site location (personal data, opt-in).", default: false, optIn: true },
   "admin-readonly": {
     description: "Site users, invites and access tokens (personal data, opt-in).",
+    default: false,
+    optIn: true
+  },
+  write: {
+    description: "Changes to alarms, tags, settings and Dynamic ESS, each approved by a human (VRM_WRITE only).",
     default: false,
     optIn: true
   }

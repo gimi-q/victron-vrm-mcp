@@ -46,12 +46,16 @@ describe("registeredUsage", () => {
 });
 
 describe("routeEndpoints", () => {
-  it("lists every route except internal ones", () => {
+  it("lists every read route except internal ones, and the write routes on request", () => {
     const endpoints = routeEndpoints(ROUTES);
     expect(endpoints).toContainEqual({ host: "api", method: "POST", path: "/users/{idUser}/get-site-id" });
     expect(endpoints).toContainEqual({ host: "reports", method: "GET", path: "/download" });
     expect(endpoints.some((endpoint) => endpoint.path === "/auth/loginAsDemo")).toBe(false);
-    expect(endpoints.length).toBe(Object.keys(ROUTES).length - 1);
+    const writes = routeEndpoints(ROUTES, true);
+    expect(writes).toContainEqual({ host: "api", method: "PUT", path: "/installations/{idSite}/tags" });
+    expect(writes).toHaveLength(10);
+    expect(endpoints.length + writes.length).toBe(Object.keys(ROUTES).length - 1);
+    expect(endpoints.some((endpoint) => endpoint.method === "PUT" || endpoint.method === "DELETE")).toBe(false);
   });
 });
 

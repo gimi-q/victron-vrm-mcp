@@ -14,6 +14,7 @@ import { register as reports } from "./reports.js";
 import { register as stats } from "./stats.js";
 import { register as users } from "./users.js";
 import { register as widgets } from "./widgets.js";
+import { register as write } from "./write.js";
 import type { ToolHost } from "../registry.js";
 
 export const DOMAINS = {
@@ -27,7 +28,8 @@ export const DOMAINS = {
   widgets,
   location,
   fleet,
-  composites
+  composites,
+  write
 } as const satisfies Record<string, (host: ToolHost) => void>;
 
 export function registerAllDomains(host: ToolHost): void {

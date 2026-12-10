@@ -39,6 +39,16 @@ const good = (overrides: Partial<AnyVrmToolDef> = {}): AnyVrmToolDef => ({
   ...overrides
 });
 
+/** A valid write tool (ADR-012): write toolset, not read-only, a write verb first. */
+const writeTool = (overrides: Partial<AnyVrmToolDef> = {}): AnyVrmToolDef =>
+  good({
+    name: "vrm_set_widget_count",
+    toolset: "write",
+    description: `Set${GOOD_DESCRIPTION.slice(3)}`,
+    annotations: { readOnlyHint: false, destructiveHint: true },
+    ...overrides
+  });
+
 const ALL: Selection = {
   toolsets: [
     "core",
@@ -190,7 +200,21 @@ describe("validateToolDefinition", () => {
     expect(
       validateToolDefinition(good({ errorHints: { forbidden: { nextTool: "vrm_list_installations", hint: "x" } } }))
     ).toEqual([]);
-    expect(validateToolDefinition(good({ annotations: { readOnlyHint: false, destructiveHint: true } }))).toEqual([]);
+    expect(validateToolDefinition(writeTool())).toEqual([]);
+  });
+
+  it.each([
+    [{ toolset: "core" }, "tools in the write toolset, and only they, must have readOnlyHint false"],
+    [
+      { annotations: { readOnlyHint: true } },
+      "tools in the write toolset, and only they, must have readOnlyHint false"
+    ],
+    [
+      { description: GOOD_DESCRIPTION },
+      'must start with a purpose verb (Clear, Create, Update, Delete, Add, Remove, Set, Reset), not "Get" [states-purpose]'
+    ]
+  ] as const)("reports a write tool with %j", (overrides, problem) => {
+    expect(validateToolDefinition(writeTool(overrides as Partial<AnyVrmToolDef>)).join("\n")).toContain(problem);
   });
 
   it("takes a custom rule set", () => {
@@ -277,18 +301,15 @@ describe("registerVrmTool and finalizeTools", () => {
       const { host } = harness();
       registerVrmTool(host, good({ name: "vrm_get_a", toolset: "core" }) as never);
       registerVrmTool(host, good({ name: "vrm_get_b", toolset: "stats" }) as never);
-      registerVrmTool(
-        host,
-        good({
-          name: "vrm_set_c",
-          toolset: "core",
-          annotations: { readOnlyHint: false, destructiveHint: true }
-        }) as never
-      );
+      registerVrmTool(host, writeTool({ name: "vrm_set_c" }) as never);
       return finalizeTools(host, selection);
     };
     expect(build({ toolsets: ["core"], tools: undefined, readOnly: true })).toEqual(["vrm_get_a"]);
-    expect(build({ toolsets: ["core"], tools: undefined, readOnly: false })).toEqual(["vrm_get_a", "vrm_set_c"]);
+    expect(build({ toolsets: ["core", "write"], tools: undefined, readOnly: true })).toEqual(["vrm_get_a"]);
+    expect(build({ toolsets: ["core", "write"], tools: undefined, readOnly: false })).toEqual([
+      "vrm_get_a",
+      "vrm_set_c"
+    ]);
     expect(build({ toolsets: [], tools: ["vrm_get_b", "vrm_set_c"], readOnly: true })).toEqual(["vrm_get_b"]);
     expect(() => build({ toolsets: [], tools: ["vrm_get_x"], readOnly: true })).toThrow(UnknownToolError);
   });

@@ -16,12 +16,12 @@ This page maps every operation in the official VRM API specifications to the too
 
 ## Summary
 
-Read operations are GETs plus the POSTs that only look data up or generate a report. Write operations are excluded in v1.0, which is read-only ([ADR-004](adr/ADR-004-read-only.md)).
+Read operations are GETs plus the POSTs that only look data up or generate a report. The server is read-only by default ([ADR-004](adr/ADR-004-read-only.md)); a write operation is covered only by the opt-in write tier, where each change is approved by a person ([ADR-012](adr/ADR-012-write-tier.md)), and every other write is excluded.
 
-| Specification | Read operations | Covered | Excluded by policy | Not yet | Write operations (excluded) |
-| --- | --- | --- | --- | --- | --- |
-| VRM API v2 | 3 | 1 | 1 | 1 | 1 |
-| VRM Reports API | 1 | 1 | 0 | 0 | 0 |
+| Specification | Read operations | Covered | Excluded by policy | Not yet | Write operations | Writes covered (opt-in) |
+| --- | --- | --- | --- | --- | --- | --- |
+| VRM API v2 | 3 | 1 | 1 | 1 | 1 | 0 |
+| VRM Reports API | 1 | 1 | 0 | 0 | 0 | 0 |
 
 Read operations covered, of those not excluded by policy: 2 of 3 (66%).
 
@@ -70,12 +70,12 @@ This page maps every operation in the official VRM API specifications to the too
 
 ## Summary
 
-Read operations are GETs plus the POSTs that only look data up or generate a report. Write operations are excluded in v1.0, which is read-only ([ADR-004](adr/ADR-004-read-only.md)).
+Read operations are GETs plus the POSTs that only look data up or generate a report. The server is read-only by default ([ADR-004](adr/ADR-004-read-only.md)); a write operation is covered only by the opt-in write tier, where each change is approved by a person ([ADR-012](adr/ADR-012-write-tier.md)), and every other write is excluded.
 
-| Specification | Read operations | Covered | Excluded by policy | Not yet | Write operations (excluded) |
-| --- | --- | --- | --- | --- | --- |
-| VRM API v2 | 3 | 1 | 1 | 1 | 1 |
-| VRM Reports API | 1 | 1 | 0 | 0 | 0 |
+| Specification | Read operations | Covered | Excluded by policy | Not yet | Write operations | Writes covered (opt-in) |
+| --- | --- | --- | --- | --- | --- | --- |
+| VRM API v2 | 3 | 1 | 1 | 1 | 1 | 0 |
+| VRM Reports API | 1 | 1 | 0 | 0 | 0 | 0 |
 
 Read operations covered, of those not excluded by policy: 2 of 3 (66%).
 

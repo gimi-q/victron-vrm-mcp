@@ -8,7 +8,7 @@ import { loadFixture } from "./support/fixtures.js";
 import { ERAS, EXPECTED_PROTOCOL, TRANSPORTS, connect } from "./support/clients.js";
 import { assertMatchesOutputSchema } from "./support/contract.js";
 import { TEST_TOKEN, testServer } from "./support/server.js";
-import { ALL_TOOLSETS_ENV, allDefinitions } from "./support/catalog.js";
+import { ALL_TOOLSETS_ENV, allDefinitions, readDefinitions } from "./support/catalog.js";
 import { happyArgs, scriptAllRoutes } from "./support-matrix/happy-paths.js";
 import type { Connected } from "./support/clients.js";
 import type { Tool } from "@modelcontextprotocol/client";
@@ -125,7 +125,8 @@ describe.each(TRANSPORTS)("%s transport", (transport) => {
  * checked with an independent validator (Ajv 2020-12) against what each client actually received.
  */
 describe("every tool on every era and transport", () => {
-  const names = allDefinitions()
+  // Write tools need a human approval round trip; test/write-dual-era.test.ts runs them per era.
+  const names = readDefinitions()
     .map((def) => def.name)
     .sort();
 
