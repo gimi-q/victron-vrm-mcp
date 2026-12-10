@@ -249,8 +249,7 @@ const REFUSED = new Set([
 ]);
 
 /** Restates a failed write so the model knows whether anything changed and does not retry blindly. */
-export function writeFailure(error: unknown, readTool: string): unknown {
-  if (!isVrmError(error)) return error;
+export function writeFailure(error: VrmError, readTool: string): VrmError {
   const refused = REFUSED.has(error.code);
   return new VrmError(error.code, {
     what: refused ? `VRM refused the change: ${error.what}` : `VRM did not confirm the change: ${error.what}`,
@@ -459,12 +458,13 @@ export async function runGate<S>(
     // A legacy answer arrives in the same call, possibly minutes later: re-plan on fresh state and
     // write only what was approved (modern answers are re-planned and digest-checked in approve()).
     if (!ctx.interaction.modern) {
-      const fresh = await propose(ctx.config, def, args, vrm, ctx.signal);
-      if ((await digestOf(fresh)) !== (await digestOf(proposal))) {
-        const error = badApproval(
-          "the site changed while the approval was open, so the approved change is out of date"
-        );
-        audit("refused", { reason: error.message });
+      try {
+        const fresh = await propose(ctx.config, def, args, vrm, ctx.signal);
+        if ((await digestOf(fresh)) !== (await digestOf(proposal))) {
+          throw badApproval("the site changed while the approval was open, so the approved change is out of date");
+        }
+      } catch (error) {
+        audit("refused", { reason: error instanceof Error ? error.message : String(error) });
         throw error;
       }
     }
@@ -475,17 +475,18 @@ export async function runGate<S>(
     throw budgetSpent(budgetWait(write.runtime, ctx.now(), config.maxPerHour), config.maxPerHour);
   }
   try {
-    await write.writer.executeWrite({
-      route: plan.request.route,
-      idSite: site.idSite,
-      body: plan.request.body,
-      signal: ctx.signal
-    });
-  } catch (error) {
-    audit("failed", {
-      ...(isVrmError(error) ? { code: error.code } : {}),
-      ...(isVrmError(error) && error.httpStatus !== undefined ? { httpStatus: error.httpStatus } : {})
-    });
+    // Not tied to the caller's signal: once approved and sent, a write cannot be taken back, so it
+    // runs to VRM's answer (or the request timeout) and is audited even if the caller gave up.
+    await write.writer.executeWrite({ route: plan.request.route, idSite: site.idSite, body: plan.request.body });
+  } catch (thrown) {
+    const error = isVrmError(thrown)
+      ? thrown
+      : new VrmError("network", {
+          what: "The write was interrupted",
+          why: thrown instanceof Error ? thrown.message : String(thrown),
+          route: plan.request.route
+        });
+    audit("failed", { code: error.code, ...(error.httpStatus === undefined ? {} : { httpStatus: error.httpStatus }) });
     throw writeFailure(error, def.readTool);
   }
 

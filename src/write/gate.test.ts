@@ -272,11 +272,6 @@ describe("renderSummary", () => {
 });
 
 describe("writeFailure", () => {
-  it("passes anything that is not a VrmError through", () => {
-    const error = new Error("bug");
-    expect(writeFailure(error, "vrm_get_x")).toBe(error);
-  });
-
   it.each([
     "auth",
     "forbidden",
@@ -287,7 +282,7 @@ describe("writeFailure", () => {
     "site_not_allowed",
     "deprecated"
   ] as const)("%s: VRM refused, nothing was written", (code) => {
-    const restated = writeFailure(new VrmError(code, { why: "w", httpStatus: 400 }), "vrm_get_x") as VrmError;
+    const restated = writeFailure(new VrmError(code, { why: "w", httpStatus: 400 }), "vrm_get_x");
     expect(restated.code).toBe(code);
     expect(restated.what).toMatch(/^VRM refused the change: /);
     expect(restated.hint).toMatch(/^Nothing was written\. /);
@@ -299,7 +294,7 @@ describe("writeFailure", () => {
   it.each(["upstream_unavailable", "timeout", "network", "invalid_response"] as const)(
     "%s: the outcome is unknown and the read tool is named",
     (code) => {
-      const restated = writeFailure(new VrmError(code), "vrm_get_x") as VrmError;
+      const restated = writeFailure(new VrmError(code), "vrm_get_x");
       expect(restated.what).toMatch(/^VRM did not confirm the change: /);
       expect(restated.hint).toBe(
         "The change may or may not have been applied; it was not retried. Check with vrm_get_x before asking again."
@@ -317,7 +312,7 @@ describe("writeFailure", () => {
     const restated = writeFailure(
       new VrmError("rate_limited", { retryAfterSeconds: 9, vrmErrorCode: "too_many", route: "write.favorite" }),
       "vrm_get_x"
-    ) as VrmError;
+    );
     expect(restated).toMatchObject({ retryAfterSeconds: 9, vrmErrorCode: "too_many", route: "write.favorite" });
   });
 });
@@ -427,8 +422,7 @@ describe("runGate without approval", () => {
     expect(rig.executeWrite).toHaveBeenCalledWith({
       route: "write.favorite",
       idSite: SITE,
-      body: { value: "new" },
-      signal: undefined
+      body: { value: "new" }
     });
     expect(rig.audits).toEqual([
       {
@@ -539,6 +533,20 @@ describe("runGate with a legacy (push) approval", () => {
     });
     expect(rig.executeWrite).not.toHaveBeenCalled();
     expect(rig.audits).toEqual([expect.objectContaining({ outcome: "refused", reason: error.message })]);
+  });
+
+  it.each([
+    [new VrmError("upstream_unavailable"), "VRM is unavailable"],
+    ["text", "text"]
+  ])("audits a re-plan that fails after approval (%s), and writes nothing", async (thrown, reason) => {
+    const rig = setup();
+    rig.interaction.elicit = vi.fn(() => {
+      rig.state.failRead = thrown;
+      return Promise.resolve({ action: "accept" as const, content: { approve: true } });
+    });
+    await expect(run(rig)).rejects.toBe(thrown);
+    expect(rig.executeWrite).not.toHaveBeenCalled();
+    expect(rig.audits).toEqual([expect.objectContaining({ outcome: "refused", reason })]);
   });
 
   it("writes when the re-planned change is the one approved", async () => {
@@ -718,23 +726,55 @@ describe("runGate after the write", () => {
     expect(rig.audits).toEqual([expect.objectContaining({ outcome: "failed", code: "forbidden", httpStatus: 403 })]);
   });
 
-  it("audits a failure without a status, and passes a non-VRM error through", async () => {
+  it("audits a failure without a status", async () => {
     const rig = hostRig();
     rig.executeWrite.mockRejectedValueOnce(new VrmError("network"));
     await failure(run(rig));
     expect(rig.audits[0]).toEqual(expect.objectContaining({ outcome: "failed", code: "network" }));
     expect(rig.audits[0]).not.toHaveProperty("httpStatus");
-    const bug = new Error("bug");
-    rig.executeWrite.mockRejectedValueOnce(bug);
-    await expect(run(rig)).rejects.toBe(bug);
-    expect(rig.audits[1]).toEqual({
-      tool: "vrm_set_probe",
-      idSite: SITE,
-      outcome: "failed",
-      approval: "host",
-      changes: [{ field: "value", before: "old", after: "new" }],
-      verified: null
-    });
+  });
+
+  it.each([
+    [new DOMException("The operation was aborted.", "AbortError"), "The operation was aborted."],
+    ["text", "text"]
+  ])(
+    "an interrupted write (%s) is reported as maybe applied, with the read tool, and audited with a code",
+    async (thrown, why) => {
+      const rig = hostRig();
+      rig.executeWrite.mockRejectedValueOnce(thrown);
+      const error = await failure(run(rig));
+      expect(error).toMatchObject({
+        code: "network",
+        what: "VRM did not confirm the change: The write was interrupted",
+        why,
+        retryable: false,
+        route: "write.favorite",
+        hint: "The change may or may not have been applied; it was not retried. Check with vrm_get_probe before asking again."
+      });
+      expect(rig.audits).toEqual([
+        {
+          tool: "vrm_set_probe",
+          idSite: SITE,
+          outcome: "failed",
+          approval: "host",
+          changes: [{ field: "value", before: "old", after: "new" }],
+          verified: null,
+          code: "network"
+        }
+      ]);
+    }
+  );
+
+  it("does not tie the write to the caller's signal, so a cancel cannot cut it off mid-flight", async () => {
+    const rig = hostRig();
+    const controller = new AbortController();
+    await runGate(
+      rig.host,
+      probe({}, () => rig),
+      args(),
+      { ...rig.ctx, signal: controller.signal }
+    );
+    expect(rig.executeWrite.mock.calls[0]?.[0]).not.toHaveProperty("signal");
   });
 
   it.each([
