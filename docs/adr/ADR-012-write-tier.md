@@ -25,6 +25,10 @@ The MCP 2026-07-28 revision gathers user input in a tool call through `input_req
 6. Cached reads of that site are dropped, the state is read back and compared with the plan. A mismatch or failed read-back is reported as unverified; VRM offers no read for some values (the favourite mark), which is reported as not verifiable.
 7. One audit line goes to stderr (JSON, at `warn`) and, with `VRM_AUDIT_LOG`, to a file: tool, site, outcome, approval mode, the changed fields with their values, verification, error code. Never a token.
 
+Every value that will be written is shown in full, never cut; only labels VRM supplies (site, alarm and device names) are capped at 200 characters. A value that sanitising would change (invisible, control or reordering characters) is refused before anyone is asked, so the human always approves exactly the text VRM receives.
+
+**Re-planning after the answer (2025-era).** A legacy answer arrives in the same call, possibly minutes after the question. Before writing, the gate reads the state again and plans the change once more; if the request or summary differs from what the human approved, it refuses with `approval_required` and writes nothing. (2026-07-28 answers are always re-planned and checked against the signed digest, see below.)
+
 `dry_run: true` stops after step 3. A change that VRM already has stops there too, without asking.
 
 **Binding the answer to the change (2026-07-28).** The answer comes back in a new request from the client. The server's `requestState` is HMAC-signed with a per-process key and names the tool, a digest of the arguments and a digest of the planned request and summary; it expires with the approval timeout and its nonce works once. If the state no longer matches (VRM changed in between), the human is asked again with the fresh summary and a note that it changed.

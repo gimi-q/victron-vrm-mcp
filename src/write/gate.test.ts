@@ -11,7 +11,17 @@ import { parseConfig } from "../config.js";
 import { createLogger } from "../log.js";
 import { VrmError } from "../vrm/errors.js";
 import { APPROVAL_KEY, checkState, digest, mintState } from "./approval.js";
-import { APPROVAL_NOTE, FreshClient, changesOf, renderSummary, runGate, showValue, writeFailure } from "./gate.js";
+import {
+  APPROVAL_NOTE,
+  FreshClient,
+  LABEL_MAX,
+  changesOf,
+  renderSummary,
+  runGate,
+  showValue,
+  showWritten,
+  writeFailure
+} from "./gate.js";
 import { createWriteRuntime } from "./state.js";
 import type { Interaction } from "../interaction.js";
 import type { ToolContext, ToolHost } from "../registry.js";
@@ -182,6 +192,34 @@ describe("showValue", () => {
   });
 });
 
+describe("showWritten", () => {
+  it("shows a value to write in full, however long", () => {
+    expect(LABEL_MAX).toBe(200);
+    const long = "n".repeat(3000);
+    expect(showWritten(long)).toBe(JSON.stringify(long));
+    expect(showWritten("line 1\n\tline 2")).toBe('"line 1\\n\\tline 2"');
+    expect(showWritten(5, "kW")).toBe("5 kW");
+    expect(showWritten(null)).toBe("(not set)");
+    expect(showWritten(true)).toBe("on");
+  });
+
+  it("refuses a value that sanitising would change, so what is approved is what is written", () => {
+    for (const bad of ["a\u202Eb", "a\u200Bb", "a\u0007b"]) {
+      expect(() => showWritten(bad)).toThrow(VrmError);
+    }
+    try {
+      showWritten("a\u202Eb");
+    } catch (error) {
+      expect(error).toMatchObject({
+        code: "bad_request",
+        what: "A value to write cannot be shown as it is",
+        why: "it contains invisible, control or reordering characters",
+        hint: "Nothing was written. Send the value without those characters."
+      });
+    }
+  });
+});
+
 describe("changesOf", () => {
   it("keeps only the fields whose value changes, treating a missing current value as null", () => {
     expect(changesOf({ a: 1, b: "x", c: null }, { a: 1, b: "y", c: null, d: null, e: false })).toEqual([
@@ -208,6 +246,17 @@ describe("renderSummary", () => {
     ).toBe(
       'Site "Barn" (idSite 5): do it.\n- Max power: 1 kW -> 2 kW\n- other: (not set) -> "x"\nApprove to apply it. Declining or cancelling changes nothing.'
     );
+  });
+
+  it("shows the value to write in full and caps only the current VRM value", () => {
+    const after = "a".repeat(2500);
+    const before = "b".repeat(2500);
+    const text = renderSummary({ risk: "normal", fields: {} }, { idSite: 5, name: "x".repeat(300) }, plan, [
+      { field: "notes", before, after }
+    ]);
+    expect(text).toContain(`-> ${JSON.stringify(after)}`);
+    expect(text).toContain(`- notes: ${JSON.stringify(`${"b".repeat(1999)}\u2026`)} ->`);
+    expect(text).toContain(`Site ${JSON.stringify(`${"x".repeat(199)}\u2026`)} (idSite 5)`);
   });
 
   it("leads with a warning for high-risk tools and lists the effects", () => {
@@ -473,6 +522,39 @@ describe("runGate with a legacy (push) approval", () => {
     });
     await expect(run(rig)).rejects.toBe("capabilities unreadable");
     expect(rig.audits).toEqual([expect.objectContaining({ outcome: "refused", reason: "capabilities unreadable" })]);
+  });
+
+  it("re-plans after the answer and refuses, writing nothing, when the site changed meanwhile", async () => {
+    const rig = setup();
+    rig.interaction.elicit = vi.fn(() => {
+      rig.state.value = "changed";
+      return Promise.resolve({ action: "accept" as const, content: { approve: true } });
+    });
+    const error = await failure(run(rig));
+    expect(error).toMatchObject({
+      code: "approval_required",
+      what: "The approval could not be verified",
+      why: "the site changed while the approval was open, so the approved change is out of date",
+      hint: "Nothing was written. Call the tool again to get a new approval request."
+    });
+    expect(rig.executeWrite).not.toHaveBeenCalled();
+    expect(rig.audits).toEqual([expect.objectContaining({ outcome: "refused", reason: error.message })]);
+  });
+
+  it("writes when the re-planned change is the one approved", async () => {
+    const rig = setup();
+    expect(await run(rig)).toMatchObject({ outcome: "applied" });
+    // Read once to plan, once to re-plan after the answer, once to verify.
+    expect(rig.vrm.requests.filter((request) => request.route === "users.me")).toHaveLength(2);
+    expect(rig.executeWrite).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a value to write that cannot be shown as it is, before asking", async () => {
+    const rig = setup();
+    const error = await failure(run(rig, undefined, args("evil\u202Etext")));
+    expect(error.what).toBe("A value to write cannot be shown as it is");
+    expect(rig.interaction.elicit).not.toHaveBeenCalled();
+    expect(rig.executeWrite).not.toHaveBeenCalled();
   });
 
   it("refuses a client that cannot ask, and audits the refusal", async () => {

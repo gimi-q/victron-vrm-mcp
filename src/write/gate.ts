@@ -18,7 +18,7 @@
 import { inputRequired, inputResponse } from "@modelcontextprotocol/server";
 import * as z from "zod";
 import { registerVrmTool } from "../registry.js";
-import { sanitizeText } from "../sanitize.js";
+import { DEFAULT_MAX_LENGTH, sanitizeText } from "../sanitize.js";
 import { VrmError, isVrmError } from "../vrm/errors.js";
 import { listInstallations, resolveIdUser } from "../vrm/endpoints/users.js";
 import {
@@ -140,11 +140,29 @@ export interface Change {
 }
 
 /** One value as the human reads it. */
-export function showValue(value: Scalar, unit?: string): string {
+/** Cap for VRM-sourced labels (site, alarm and device names) in a summary; never for written values. */
+export const LABEL_MAX = 200;
+
+export function showValue(value: Scalar, unit?: string, maxLength = LABEL_MAX): string {
   if (value === null) return "(not set)";
   if (typeof value === "boolean") return value ? "on" : "off";
   if (typeof value === "number") return unit === undefined ? String(value) : `${String(value)} ${unit}`;
-  return JSON.stringify(sanitizeText(value, { maxLength: 200 }));
+  return JSON.stringify(sanitizeText(value, { maxLength }));
+}
+
+/**
+ * A value that will be written, shown in full. Refused when sanitising would change it, so the
+ * human never approves text that differs from what VRM receives.
+ */
+export function showWritten(value: Scalar, unit?: string): string {
+  if (typeof value === "string" && sanitizeText(value, { maxLength: Number.POSITIVE_INFINITY }) !== value) {
+    throw new VrmError("bad_request", {
+      what: "A value to write cannot be shown as it is",
+      why: "it contains invisible, control or reordering characters",
+      hint: "Nothing was written. Send the value without those characters."
+    });
+  }
+  return showValue(value, unit, Number.POSITIVE_INFINITY);
 }
 
 export function changesOf(current: Values, desired: Values): Change[] {
@@ -164,7 +182,7 @@ export function renderSummary(
     `Site ${showValue(site.name)} (idSite ${site.idSite}): ${plan.action}.`,
     ...changes.map((change) => {
       const info = def.fields[change.field];
-      return `- ${info?.label ?? change.field}: ${showValue(change.before, info?.unit)} -> ${showValue(change.after, info?.unit)}`;
+      return `- ${info?.label ?? change.field}: ${showValue(change.before, info?.unit, DEFAULT_MAX_LENGTH)} -> ${showWritten(change.after, info?.unit)}`;
     }),
     ...(plan.effects === undefined || plan.effects.length === 0
       ? []
@@ -291,6 +309,10 @@ async function propose<S>(
   return { site, current, plan, changes, summary: renderSummary(def, site, plan, changes) };
 }
 
+/** What an approval vouches for: the exact request and the summary the human saw. */
+const digestOf = (proposal: Proposal): Promise<string> =>
+  digest({ request: proposal.plan.request, summary: proposal.summary });
+
 type Approval =
   | { readonly kind: "ask"; readonly result: InputRequiredResult }
   | { readonly kind: "decided"; readonly decision: Decision | "timed_out" | "failed"; readonly reason?: string };
@@ -319,7 +341,7 @@ async function approve<S>(
       return { kind: "decided", decision: "failed", reason: error instanceof Error ? error.message : String(error) };
     }
   }
-  const planDigest = await digest({ request: proposal.plan.request, summary: proposal.summary });
+  const planDigest = await digestOf(proposal);
   const answer = inputResponse(interaction.inputResponses, APPROVAL_KEY);
   if (answer.kind === "elicit") {
     const decision = decide(answer);
@@ -433,6 +455,18 @@ export async function runGate<S>(
       const outcome = OUTCOME_OF[approval.decision];
       audit(outcome, approval.reason === undefined ? {} : { reason: approval.reason });
       return result(outcome, "elicitation");
+    }
+    // A legacy answer arrives in the same call, possibly minutes later: re-plan on fresh state and
+    // write only what was approved (modern answers are re-planned and digest-checked in approve()).
+    if (!ctx.interaction.modern) {
+      const fresh = await propose(ctx.config, def, args, vrm, ctx.signal);
+      if ((await digestOf(fresh)) !== (await digestOf(proposal))) {
+        const error = badApproval(
+          "the site changed while the approval was open, so the approved change is out of date"
+        );
+        audit("refused", { reason: error.message });
+        throw error;
+      }
     }
   }
 

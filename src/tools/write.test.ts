@@ -352,6 +352,54 @@ describe("approval answers", () => {
     expect(call.audits).toHaveLength(1);
   });
 
+  it("legacy approval of a change that went stale while the form was open: refused, nothing written", async () => {
+    const call = await callWrite(
+      "vrm_add_installation_tag",
+      { idSite: SITE, tag: "winter" },
+      {
+        era: "legacy",
+        transport: "stdio",
+        script: (fake) =>
+          fake.on("GET", path("tags"), tags(["baz"]), tags(["baz", "winter"])).on("PUT", path("tags"), OK)
+      }
+    );
+    expect(call.prompts).toHaveLength(1);
+    expect(errorOf(call)).toMatchObject({
+      code: "approval_required",
+      why: "the site changed while the approval was open, so the approved change is out of date"
+    });
+    expect(writesSent(call.server.fake)).toEqual([]);
+    expect(call.audits).toMatchObject([{ outcome: "refused" }]);
+  });
+
+  it("shows a long value to write in full in the approval, and writes exactly that", async () => {
+    const notes = `${"Battery bank replaced in March. ".repeat(63).slice(0, 1999)}.`;
+    const call = await callWriteOk(
+      "vrm_update_site_settings",
+      { idSite: SITE, notes },
+      {
+        era: "legacy",
+        transport: "stdio",
+        script: (fake) =>
+          fake
+            .on(
+              "GET",
+              "/users/22/installations",
+              installation({}),
+              installation({}),
+              installation({}),
+              installation({}),
+              installation({ notes })
+            )
+            .on("POST", path("settings"), OK)
+      }
+    );
+    expect(notes).toHaveLength(2000);
+    expect(call.prompts[0]?.message).toContain(`- Notes: (not set) -> ${JSON.stringify(notes)}`);
+    expect(JSON.parse(writesSent(call.server.fake)[0]?.body ?? "")).toEqual({ notes });
+    expect(call.structured.data).toMatchObject({ outcome: "applied", verified: true });
+  });
+
   it("legacy approval that is never answered lapses: timed out, nothing written", async () => {
     const call = await callWrite(
       "vrm_add_installation_tag",

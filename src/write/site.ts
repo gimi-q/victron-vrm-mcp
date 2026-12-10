@@ -10,7 +10,7 @@ import { sanitizeText } from "../sanitize.js";
 import { RESET_TYPES, getLastForecastReset } from "../vrm/endpoints/dess.js";
 import { getTags } from "../vrm/endpoints/installations.js";
 import { resolveIdUser } from "../vrm/endpoints/users.js";
-import { APPROVAL_NOTE, showValue } from "./gate.js";
+import { APPROVAL_NOTE, showWritten } from "./gate.js";
 import type { VrmClient } from "../vrm/http.js";
 import type { Scalar, WriteToolDef } from "./gate.js";
 
@@ -55,7 +55,7 @@ export const addTagTool: WriteToolDef<typeof TagInput, readonly string[]> = {
   description: `Add a user tag to a site (up to 64 chars), as the VRM portal's tag field does. ${APPROVAL_NOTE}`,
   destructive: false,
   plan: (args) => ({
-    action: `add the user tag ${showValue(args.tag)}`,
+    action: `add the user tag ${showWritten(args.tag)}`,
     desired: { tagged: true },
     request: { route: "write.tagAdd", body: { tag: args.tag, source: "user" } }
   })
@@ -68,7 +68,7 @@ export const removeTagTool: WriteToolDef<typeof TagInput, readonly string[]> = {
   description: `Remove a user tag from a site (up to 64 chars); team, group and automatic tags are not touched. ${APPROVAL_NOTE}`,
   destructive: true,
   plan: (args) => ({
-    action: `remove the user tag ${showValue(args.tag)}`,
+    action: `remove the user tag ${showWritten(args.tag)}`,
     desired: { tagged: false },
     request: { route: "write.tagRemove", body: { tag: args.tag, source: "user" } }
   })
