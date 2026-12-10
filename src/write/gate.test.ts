@@ -765,7 +765,7 @@ describe("runGate after the write", () => {
     }
   );
 
-  it("does not tie the write to the caller's signal, so a cancel cannot cut it off mid-flight", async () => {
+  it("hands the caller's signal to the core, which honours it only until the write is sent", async () => {
     const rig = hostRig();
     const controller = new AbortController();
     await runGate(
@@ -774,7 +774,20 @@ describe("runGate after the write", () => {
       args(),
       { ...rig.ctx, signal: controller.signal }
     );
-    expect(rig.executeWrite.mock.calls[0]?.[0]).not.toHaveProperty("signal");
+    expect(rig.executeWrite.mock.calls[0]?.[0]).toMatchObject({ signal: controller.signal });
+  });
+
+  it("a write cancelled before it was sent is audited as cancelled and says nothing was sent", async () => {
+    const rig = hostRig();
+    const cancelled = new VrmError("cancelled", { why: "w", route: "write.favorite" });
+    rig.executeWrite.mockRejectedValueOnce(cancelled);
+    await expect(run(rig)).rejects.toBe(cancelled);
+    expect(cancelled.hint).toBe(
+      "Nothing was sent, so nothing changed. Call the tool again if the change is still wanted."
+    );
+    expect(rig.audits).toEqual([
+      expect.objectContaining({ outcome: "cancelled", code: "cancelled", reason: cancelled.message, verified: null })
+    ]);
   });
 
   it.each([

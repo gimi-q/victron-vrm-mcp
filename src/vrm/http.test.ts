@@ -1879,3 +1879,121 @@ describe("reads racing a write (review finding 4)", () => {
     expect(fresh.data).toEqual({ success: true, tags: { user: ["new"] } });
   });
 });
+
+describe("a write and the caller's signal (review finding N1)", () => {
+  const OK = { json: { success: true } };
+  const blockedBucket = async (http: VrmHttp, ms: number) => {
+    fake.on("GET", "/users/me", { json: ME });
+    await http.request({ route: "users.me" });
+    const bucket = runtime.limiters.get(await sha256Hex(`Token ${TOKEN}`));
+    bucket?.block(clock.now() + ms, clock.now());
+    return bucket;
+  };
+  const writes = () => fake.requests.filter((request) => request.method !== "GET");
+
+  it("sends nothing when the caller cancelled before the write was sent", async () => {
+    fake.on("POST", "/installations/1/favorite", OK);
+    const controller = new AbortController();
+    controller.abort();
+    const error = await failure(
+      client({ writeSites: [1] }).executeWrite({ route: "write.favorite", idSite: 1, signal: controller.signal })
+    );
+    expect(error).toMatchObject({
+      code: "cancelled",
+      what: "The call was cancelled before anything was sent to VRM",
+      route: "write.favorite",
+      retryable: false
+    });
+    expect(writes()).toEqual([]);
+  });
+
+  it("stops waiting for a rate-limit slot when the caller cancels, and sends nothing", async () => {
+    const http = client({ writeSites: [1] });
+    await blockedBucket(http, 500);
+    fake.on("POST", "/installations/1/favorite", OK);
+    const controller = new AbortController();
+    controller.abort();
+    const error = await failure(http.executeWrite({ route: "write.favorite", idSite: 1, signal: controller.signal }));
+    expect(error.code).toBe("cancelled");
+    expect(error.why).toBe("the caller cancelled while the write waited for a rate-limit slot");
+    expect(writes()).toEqual([]);
+  });
+
+  it("waits for a slot at most one timeoutMs in total, then refuses without sending", async () => {
+    const http = client({ writeSites: [1] });
+    const bucket = await blockedBucket(http, 600);
+    const sleep = clock.sleep.bind(clock);
+    clock.sleep = async (ms, signal) => {
+      await sleep(ms, signal);
+      bucket?.block(clock.now() + 600, clock.now());
+    };
+    fake.on("POST", "/installations/1/favorite", OK);
+    const error = await failure(http.executeWrite({ route: "write.favorite", idSite: 1 }));
+    expect(error).toMatchObject({
+      code: "rate_limited",
+      vrmErrorCode: "local_rate_limit",
+      why: "a write waits at most 1000 ms for a rate-limit slot"
+    });
+    expect(clock.sleeps).toEqual([600]);
+    expect(writes()).toEqual([]);
+  });
+
+  it("writes after a short wait for a slot", async () => {
+    const http = client({ writeSites: [1] });
+    await blockedBucket(http, 400);
+    fake.on("POST", "/installations/1/favorite", OK);
+    await http.executeWrite({ route: "write.favorite", idSite: 1, signal: new AbortController().signal });
+    expect(clock.sleeps).toEqual([400]);
+    expect(writes()).toHaveLength(1);
+  });
+
+  it("does not cut a write off once it was handed to fetch", async () => {
+    let open: () => void = () => undefined;
+    const opened = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const controller = new AbortController();
+    fake.on("POST", "/installations/1/favorite", async (request) => {
+      expect(request.signal?.aborted).toBe(false);
+      controller.abort();
+      await opened;
+      return OK;
+    });
+    const done = client({ writeSites: [1] }).executeWrite({
+      route: "write.favorite",
+      idSite: 1,
+      signal: controller.signal
+    });
+    await Promise.resolve();
+    open();
+    expect((await done).data).toEqual({ success: true });
+  });
+});
+
+describe("singleflight across a write (review finding N2)", () => {
+  it("a read that starts after a write never joins a read that started before it", async () => {
+    let open: () => void = () => undefined;
+    const opened = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const http = client({ writeSites: [1] });
+    fake
+      .on(
+        "GET",
+        "/installations/1/tags",
+        async () => {
+          await opened;
+          return { json: { success: true, tags: { user: [] } } };
+        },
+        { json: { success: true, tags: { user: ["a"] } } }
+      )
+      .on("PUT", "/installations/1/tags", { json: { success: true } });
+    const before = http.request({ route: "installations.tags", params: { idSite: 1 } });
+    await http.executeWrite({ route: "write.tagAdd", idSite: 1, body: { tag: "a", source: "user" } });
+    const after = http.request({ route: "installations.tags", params: { idSite: 1 } });
+    expect((await after).data).toEqual({ success: true, tags: { user: ["a"] } });
+    open();
+    await before;
+    expect(fake.requestsTo("/installations/1/tags").map((request) => request.method)).toEqual(["GET", "PUT", "GET"]);
+  });
+});

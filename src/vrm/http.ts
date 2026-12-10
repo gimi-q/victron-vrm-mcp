@@ -240,6 +240,11 @@ interface Attempt {
   readonly responseType: ResponseType;
   readonly maxBytes: number;
   readonly signal: AbortSignal | undefined;
+  /**
+   * Writes only: the caller's signal, honoured while waiting for a limiter slot and detached once
+   * the request goes to fetch (a write half-sent cannot be taken back).
+   */
+  readonly slotSignal?: AbortSignal | undefined;
 }
 
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
@@ -404,7 +409,7 @@ export class VrmHttp implements VrmClient, VrmWriter {
       return await this.authorisedRequest(routeId, def, url, {
         route: routeId,
         body: request.body,
-        signal: request.signal
+        signal: request.signal ?? new AbortController().signal
       });
     } finally {
       this.runtime.writes.generation += 1;
@@ -479,7 +484,8 @@ export class VrmHttp implements VrmClient, VrmWriter {
       maxBytes: request.maxResponseBytes ?? this.maxResponseBytes,
       // Shared (singleflight) GETs run without the caller's signal so one caller cancelling does
       // not fail the others; the caller still stops waiting via raceAbort below.
-      signal: def.method === "GET" ? undefined : request.signal
+      signal: def.method === "GET" || def.write === true ? undefined : request.signal,
+      ...(def.write === true ? { slotSignal: request.signal } : {})
     };
     const generation = this.runtime.writes.generation;
     const run = async (): Promise<VrmResponse> => {
@@ -493,8 +499,10 @@ export class VrmHttp implements VrmClient, VrmWriter {
     };
     try {
       // An explicit ttlMs of 0 asks for VRM as it is now, so it never joins a request already in flight.
-      const shared = def.method === "GET" && request.ttlMs !== 0 ? cache.singleflight(key, run) : run();
-      return (await raceAbort(shared, request.signal)) as VrmResponse<T>;
+      // The write generation is part of the key: a read started after a write never joins one from before it.
+      const shared =
+        def.method === "GET" && request.ttlMs !== 0 ? cache.singleflight(`${key} #${generation}`, run) : run();
+      return (await raceAbort(shared, def.write === true ? undefined : request.signal)) as VrmResponse<T>;
     } catch (error) {
       const stale = cacheable && isVrmError(error) && error.retryable ? cache.stale(key, this.clock.now()) : undefined;
       if (stale === undefined) throw error;
@@ -687,12 +695,46 @@ export class VrmHttp implements VrmClient, VrmWriter {
    * blocked the bucket takes a new place in the paced queue instead of firing as the block ends.
    */
   private async waitForSlot(attempt: Attempt): Promise<void> {
+    if (attempt.slotSignal !== undefined) return this.waitForWriteSlot(attempt, attempt.slotSignal);
     const bucket = this.limiter(attempt.credentials.key);
     let wait = this.reserveSlot(attempt, bucket);
     while (wait > 0) {
       await this.clock.sleep(wait, attempt.signal);
       wait = bucket.blocked(this.clock.now()) ? this.reserveSlot(attempt, bucket) : 0;
     }
+  }
+
+  /**
+   * A write waits at most one timeoutMs for its slot in total, and stops if the caller cancels
+   * before it is sent; either way nothing reaches VRM.
+   */
+  private async waitForWriteSlot(attempt: Attempt, signal: AbortSignal): Promise<void> {
+    const bucket = this.limiter(attempt.credentials.key);
+    const cancelled = () =>
+      new VrmError("cancelled", {
+        why: "the caller cancelled while the write waited for a rate-limit slot",
+        route: attempt.routeId
+      });
+    let waited = 0;
+    let wait = this.reserveSlot(attempt, bucket);
+    while (wait > 0) {
+      waited += wait;
+      if (waited > this.timeoutMs) {
+        throw new VrmError("rate_limited", {
+          why: `a write waits at most ${this.timeoutMs} ms for a rate-limit slot`,
+          retryAfterSeconds: Math.ceil(wait / 1000),
+          vrmErrorCode: "local_rate_limit",
+          route: attempt.routeId
+        });
+      }
+      try {
+        await this.clock.sleep(wait, signal);
+      } catch {
+        throw cancelled();
+      }
+      wait = bucket.blocked(this.clock.now()) ? this.reserveSlot(attempt, bucket) : 0;
+    }
+    if (signal.aborted) throw cancelled();
   }
 
   private reserveSlot(attempt: Attempt, bucket: TokenBucket): number {

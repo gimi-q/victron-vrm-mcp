@@ -19,7 +19,8 @@ export const VRM_ERROR_CODES = [
   "deprecated",
   "api_error",
   "site_not_allowed",
-  "approval_required"
+  "approval_required",
+  "cancelled"
 ] as const;
 
 export type VrmErrorCode = (typeof VRM_ERROR_CODES)[number];
@@ -91,6 +92,11 @@ export const ERROR_DEFAULTS: Readonly<Record<VrmErrorCode, CodeDefaults>> = {
     retryable: false,
     what: "This site is not in VRM_ALLOWED_SITES",
     hint: "The operator restricted this server to specific sites. Use one of the allowed site ids."
+  },
+  cancelled: {
+    retryable: false,
+    what: "The call was cancelled before anything was sent to VRM",
+    hint: "Nothing was sent, so nothing changed. Call the tool again if the change is still wanted."
   },
   approval_required: {
     retryable: false,

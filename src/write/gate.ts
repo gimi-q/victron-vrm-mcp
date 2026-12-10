@@ -475,10 +475,19 @@ export async function runGate<S>(
     throw budgetSpent(budgetWait(write.runtime, ctx.now(), config.maxPerHour), config.maxPerHour);
   }
   try {
-    // Not tied to the caller's signal: once approved and sent, a write cannot be taken back, so it
-    // runs to VRM's answer (or the request timeout) and is audited even if the caller gave up.
-    await write.writer.executeWrite({ route: plan.request.route, idSite: site.idSite, body: plan.request.body });
+    // The core honours the signal only until the request is handed to fetch: a cancel while waiting
+    // for a rate-limit slot sends nothing; a write already sent runs to VRM's answer.
+    await write.writer.executeWrite({
+      route: plan.request.route,
+      idSite: site.idSite,
+      body: plan.request.body,
+      signal: ctx.signal
+    });
   } catch (thrown) {
+    if (isVrmError(thrown) && thrown.code === "cancelled") {
+      audit("cancelled", { code: thrown.code, reason: thrown.message });
+      throw thrown;
+    }
     const error = isVrmError(thrown)
       ? thrown
       : new VrmError("network", {
