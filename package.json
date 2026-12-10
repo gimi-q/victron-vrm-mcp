@@ -78,7 +78,7 @@
     "@modelcontextprotocol/inspector": "2.18.0",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
-    "@types/node": "22.20.7",
+    "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.20.0",
     "dependency-cruiser": "18.9.0",
