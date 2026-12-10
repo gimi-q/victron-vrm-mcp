@@ -90,7 +90,7 @@ export const REFERENCE: Readonly<Record<string, Reference>> = {
   VRM_AUDIT_LOG: {
     group: "Write tier",
     description:
-      "File the write audit lines are appended to (created owner-only), one JSON line per approved, declined, refused or failed write. The same lines always go to stderr at `warn`. A path that cannot be opened stops the server at startup.",
+      "File the write audit lines are appended to (created owner-only), one JSON line per approved, declined, refused or failed write. The same lines always go to stderr at `warn`. A path that cannot be opened, a symlink, anything but a regular file, or a file that group or others can access stops the server at startup; the file stays open, so a later swap of the path cannot redirect the lines.",
     values: "file path",
     defaultText: "unset (stderr only)"
   },
