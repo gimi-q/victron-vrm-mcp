@@ -1,4 +1,15 @@
-import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  closeSync,
+  fstatSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -21,8 +32,13 @@ describe("auditFileSink", () => {
   it("creates the file owner-only at startup and appends one line per entry", () => {
     const file = join(tempDir(), "audit.log");
     const sink = auditFileSink(file);
-    expect(readFileSync(file, "utf8")).toBe("");
-    expect(statSync(file).mode & 0o777).toBe(0o600);
+    const fd = openSync(file, "r");
+    try {
+      expect(fstatSync(fd).mode & 0o777).toBe(0o600);
+      expect(readFileSync(fd, "utf8")).toBe("");
+    } finally {
+      closeSync(fd);
+    }
     sink('{"a":1}');
     sink('{"b":2}');
     expect(readFileSync(file, "utf8")).toBe('{"a":1}\n{"b":2}\n');
