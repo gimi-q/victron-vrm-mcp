@@ -24,7 +24,7 @@
             ▼                                        LiFePO4 bank
   ┌────────────────────┐  HTTPS    ┌────────────────────┐   MCP     ┌──────────────┐
   │ VRM cloud          │──────────▶│ victron-vrm-mcp    │──────────▶│ your AI      │
-  │ API v2, read-only  │  token    │ 34 tools           │  stdio    │ assistant    │
+  │ API v2             │  token    │ 44 tools           │  stdio    │ assistant    │
   │ vrmapi.victron…    │           │ masks PII          │  HTTP     │ Claude, GPT… │
   └────────────────────┘           └────────────────────┘           └──────────────┘
 ```
