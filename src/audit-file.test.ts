@@ -35,13 +35,13 @@ describe("auditFileSink", () => {
     const fd = openSync(file, "r");
     try {
       expect(fstatSync(fd).mode & 0o777).toBe(0o600);
-      expect(readFileSync(fd, "utf8")).toBe("");
+      expect(fstatSync(fd).size).toBe(0);
+      sink('{"a":1}');
+      sink('{"b":2}');
+      expect(readFileSync(fd, "utf8")).toBe('{"a":1}\n{"b":2}\n');
     } finally {
       closeSync(fd);
     }
-    sink('{"a":1}');
-    sink('{"b":2}');
-    expect(readFileSync(file, "utf8")).toBe('{"a":1}\n{"b":2}\n');
   });
 
   it("appends to an existing owner-only file", () => {
