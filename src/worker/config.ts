@@ -10,7 +10,8 @@
  *   browser. `https://<MCP_PUBLIC_HOSTNAME>` is always allowed; requests without Origin are fine.
  *
  * The Worker is multi-tenant and stores nothing, so an operator credential in its environment
- * (VRM_TOKEN, VRM_DEMO, MCP_HTTP_AUTH_TOKEN) is a deployment mistake and refuses to start.
+ * (VRM_TOKEN, VRM_DEMO, MCP_HTTP_AUTH_TOKEN) is a deployment mistake and refuses to start. So is
+ * the write tier (VRM_WRITE, VRM_WRITE_SITES): the hosted Worker stays read-only (ADR-012).
  *
  * Runtime-agnostic: no Node imports.
  */
@@ -24,7 +25,14 @@ export interface WorkerConfig {
 }
 
 const HOSTNAME = /^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
-const FORBIDDEN = ["VRM_TOKEN", "VRM_DEMO", "MCP_HTTP_AUTH_TOKEN", "MCP_HTTP_CREDENTIAL_MODE"] as const;
+const FORBIDDEN = [
+  "VRM_TOKEN",
+  "VRM_DEMO",
+  "MCP_HTTP_AUTH_TOKEN",
+  "MCP_HTTP_CREDENTIAL_MODE",
+  "VRM_WRITE",
+  "VRM_WRITE_SITES"
+] as const;
 
 /** Keeps only string bindings (Workers env also holds KV namespaces, secrets objects and so on). */
 export function stringBindings(env: Readonly<Record<string, unknown>>): Env {
@@ -48,7 +56,9 @@ export function parseWorkerConfig(bindings: Readonly<Record<string, unknown>>): 
   const errors: string[] = [];
   const present = FORBIDDEN.filter((name) => (env[name] ?? "").trim() !== "");
   if (present.length > 0) {
-    errors.push(`${present.join(", ")} must not be set on the hosted Worker (callers send their own VRM token)`);
+    errors.push(
+      `${present.join(", ")} must not be set on the hosted Worker (callers send their own VRM token, and it never writes)`
+    );
   }
   const hostname = (env.MCP_PUBLIC_HOSTNAME ?? "").trim().toLowerCase();
   if (!HOSTNAME.test(hostname)) errors.push("MCP_PUBLIC_HOSTNAME must be a DNS hostname without scheme or port");

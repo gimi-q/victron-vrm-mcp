@@ -1,6 +1,6 @@
 # ADR-004: Read-only v1.0
 
-- Status: Accepted, 2026-12-07
+- Status: Accepted, 2026-12-07. Revised by [ADR-012](ADR-012-write-tier.md) on 2026-12-10: read-only by default; write tier per ADR-012.
 
 ## Context
 
@@ -12,7 +12,7 @@ The VRM API can change installation settings, alarms, users, tags and Dynamic ES
 - Read-only mode is the only mode and fails closed: `selectTools` in `src/toolsets.ts` drops any tool whose annotations do not say `readOnlyHint: true`. `VRM_READ_ONLY=false` only produces a warning (`src/config.ts`).
 - The route allowlist (`src/vrm/routes.ts`) contains GET routes plus a few documented POST lookups and report generators that do not change state.
 - The pre-1.0 tools `vrm_auth_logout` (side effect) and `vrm_auth_login_as_demo` (put a token into model context) are removed. Demo mode (`--demo`, `VRM_DEMO=1`) replaces them; the demo token never leaves `src/vrm/http.ts`.
-- A write tier is designed later (threat model update and its own ADR) for v1.1 at the earliest.
+- A write tier is designed later (threat model update and its own ADR) for v1.1 at the earliest. ADR-012 is that design: with `VRM_WRITE` off, everything above still holds.
 
 ## Consequences
 

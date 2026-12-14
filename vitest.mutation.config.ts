@@ -11,8 +11,9 @@
  *
  * Also left out for that reason: test/source-text.test.ts and test/packaging.test.ts, which parse
  * src/config.ts as text (the sandbox holds the instrumented copy). Both check files and metadata,
- * not behaviour; the logic they rely on is unit-tested elsewhere. And test/routes-used.test.ts,
- * which looks for `route: "<id>"` in the sources; the instrumented copy wraps every literal.
+ * not behaviour; the logic they rely on is unit-tested elsewhere. And test/routes-used.test.ts and
+ * test/write-gate-source.test.ts, which look for route ids and calls in the sources; the
+ * instrumented copy wraps every literal.
  *
  * Reporters are pinned: on CI Vitest otherwise adds its github-actions reporter, which appends a job
  * summary on every Stryker test run and overflows GitHub's 1 MB step-summary limit.
@@ -32,6 +33,7 @@ export default mergeConfig(
         "test/source-text.test.ts",
         "test/packaging.test.ts",
         "test/routes-used.test.ts",
+        "test/write-gate-source.test.ts",
         "node_modules/**"
       ]
     }

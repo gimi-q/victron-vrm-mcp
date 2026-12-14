@@ -19,9 +19,9 @@ flowchart LR
 
 ## What is stored
 
-- Nothing on disk. The server writes no files.
+- Nothing on disk by default. The server writes a file only when you set `VRM_AUDIT_LOG` with the write tier on: one JSON line per write decision (tool, site id, outcome, the changed fields with their old and new values, which can include a site name or notes you changed). The file is created readable by you only; an existing file that group or others can read, a symlink, or anything but a regular file is refused at startup.
 - In memory only, for the life of the process: a response cache keyed by a SHA-256 hash of the token plus the request, with per-route lifetimes of up to 30 minutes (some routes are never cached), kept for up to 6 more hours only to answer when VRM is unreachable, then removed at the next cache use (`src/vrm/cache.ts`, `src/vrm/routes.ts`). `VRM_CACHE=0` turns caching off.
-- Logs go to stderr as JSON lines. Tokens and other secrets are redacted (`src/log.ts`). Where stderr ends up depends on your MCP client.
+- Logs go to stderr as JSON lines. Tokens and other secrets are redacted (`src/log.ts`). Where stderr ends up depends on your MCP client. With the write tier on (ADR-012), each write decision adds an audit line there with the same content as above.
 - No telemetry, analytics or crash reporting.
 
 ## Personal data

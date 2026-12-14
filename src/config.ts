@@ -47,6 +47,22 @@ export interface HttpConfig {
 }
 
 export const CREDENTIAL_MODES = ["operator", "per-request"] as const;
+
+/** Who approves a write: the human through MCP elicitation (default), or the host's own tool prompt. */
+export const WRITE_APPROVALS = ["elicitation", "host"] as const;
+export type WriteApproval = (typeof WRITE_APPROVALS)[number];
+
+/** The opt-in write tier (ADR-012). Disabled unless VRM_WRITE=1 and VRM_WRITE_SITES are both set. */
+export interface WriteConfig {
+  readonly enabled: boolean;
+  /** Sites the write tools may change; empty when disabled. */
+  readonly sites: readonly number[];
+  readonly approval: WriteApproval;
+  /** Executed writes per rolling hour, across all clients of this process. */
+  readonly maxPerHour: number;
+  /** Optional file the audit lines are appended to (stderr always gets them). */
+  readonly auditLog: string | undefined;
+}
 export type CredentialMode = (typeof CREDENTIAL_MODES)[number];
 
 export const HTTP_DEFAULTS = {
@@ -85,6 +101,7 @@ export interface Config {
   readonly maxOutputBytes: number;
   readonly transport: Transport;
   readonly http: HttpConfig;
+  readonly write: WriteConfig;
 }
 
 export interface ParsedConfig {
@@ -99,6 +116,7 @@ export class ConfigError extends Error {
 
 export const DEFAULTS = {
   timeoutMs: 30_000,
+  writeMaxPerHour: 20,
   maxOutputBytes: 100_000,
   httpHost: "127.0.0.1",
   httpPort: 3000
@@ -107,6 +125,7 @@ export const DEFAULTS = {
 export const LIMITS = {
   timeoutMs: { min: 1_000, max: 120_000 },
   maxOutputBytes: { min: 1_024, max: 1_000_000 },
+  writeMaxPerHour: { min: 1, max: 1_000 },
   authTokenMinLength: 32
 } as const;
 
@@ -217,25 +236,23 @@ const toolList = z.preprocess(
     })
 );
 
-const siteList = z.preprocess(
-  blankToUndefined,
-  z
-    .string()
-    .optional()
-    .transform((value, ctx): number[] | undefined => {
-      const parts = csv(value);
-      if (parts === undefined) return undefined;
-      const ids = parts.map((part) => (/^[1-9]\d{0,15}$/.test(part) ? Number(part) : Number.NaN));
-      if (ids.some((id) => !Number.isSafeInteger(id))) {
-        ctx.addIssue({
-          code: "custom",
-          message: "VRM_ALLOWED_SITES must be a comma-separated list of positive site ids"
-        });
-        return z.NEVER;
-      }
-      return [...new Set(ids)];
-    })
-);
+const siteList = (name: string) =>
+  z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .optional()
+      .transform((value, ctx): number[] | undefined => {
+        const parts = csv(value);
+        if (parts === undefined) return undefined;
+        const ids = parts.map((part) => (/^[1-9]\d{0,15}$/.test(part) ? Number(part) : Number.NaN));
+        if (ids.some((id) => !Number.isSafeInteger(id))) {
+          ctx.addIssue({ code: "custom", message: `${name} must be a comma-separated list of positive site ids` });
+          return z.NEVER;
+        }
+        return [...new Set(ids)];
+      })
+  );
 
 const optionalSecret = (name: string) =>
   z.preprocess(
@@ -267,7 +284,7 @@ const EnvSchema = z.object({
   VRM_TOOLSETS: toolsetList,
   VRM_TOOLS: toolList,
   VRM_READ_ONLY: flag("VRM_READ_ONLY", true),
-  VRM_ALLOWED_SITES: siteList,
+  VRM_ALLOWED_SITES: siteList("VRM_ALLOWED_SITES"),
   VRM_LOCATION_PRECISION: oneOf("VRM_LOCATION_PRECISION", LOCATION_PRECISIONS, "none"),
   VRM_EXPOSE_PII: flag("VRM_EXPOSE_PII", false),
   LOG_LEVEL: oneOf("LOG_LEVEL", LOG_LEVELS, "info"),
@@ -303,7 +320,18 @@ const EnvSchema = z.object({
     HTTP_LIMITS.drainTimeoutMs.max,
     HTTP_DEFAULTS.drainTimeoutMs
   ),
-  MCP_HTTP_ALLOW_UNAUTHENTICATED: flag("MCP_HTTP_ALLOW_UNAUTHENTICATED", HTTP_DEFAULTS.allowUnauthenticated)
+  MCP_HTTP_ALLOW_UNAUTHENTICATED: flag("MCP_HTTP_ALLOW_UNAUTHENTICATED", HTTP_DEFAULTS.allowUnauthenticated),
+  // Write tier (ADR-012)
+  VRM_WRITE: flag("VRM_WRITE", false),
+  VRM_WRITE_SITES: siteList("VRM_WRITE_SITES"),
+  VRM_WRITE_APPROVAL: oneOf("VRM_WRITE_APPROVAL", WRITE_APPROVALS, "elicitation"),
+  VRM_WRITE_MAX_PER_HOUR: intInRange(
+    "VRM_WRITE_MAX_PER_HOUR",
+    LIMITS.writeMaxPerHour.min,
+    LIMITS.writeMaxPerHour.max,
+    DEFAULTS.writeMaxPerHour
+  ),
+  VRM_AUDIT_LOG: z.preprocess(blankToUndefined, z.string().optional())
 });
 
 /** True for hosts that only accept local connections. */
@@ -396,13 +424,55 @@ function crossFieldChecks(parsed: z.infer<typeof EnvSchema>, warnings: string[])
     warnings.push("VRM_DEMO is on, so VRM_TOKEN is ignored and the public VRM demo account is used.");
   }
   if (!parsed.VRM_READ_ONLY) {
-    warnings.push("VRM_READ_ONLY=false has no effect: this version ships read-only tools only.");
+    warnings.push(
+      "VRM_READ_ONLY=false has no effect: the write tools are enabled with VRM_WRITE=1 and VRM_WRITE_SITES (ADR-012)."
+    );
   }
+  errors.push(...writeChecks(parsed, warnings));
   if (parsed.VRM_TOOLS !== undefined && parsed.VRM_TOOLSETS.join(",") !== DEFAULT_TOOLSETS.join(",")) {
     warnings.push("VRM_TOOLS is set, so VRM_TOOLSETS is ignored.");
   }
   return errors;
 }
+
+/** The write tier is off unless it is asked for explicitly, and then only within narrow bounds. */
+function writeChecks(parsed: z.infer<typeof EnvSchema>, warnings: string[]): string[] {
+  const sites = parsed.VRM_WRITE_SITES;
+  if (!parsed.VRM_WRITE) {
+    const unused = [
+      ...(sites === undefined ? [] : ["VRM_WRITE_SITES"]),
+      ...(parsed.VRM_WRITE_APPROVAL === "host" ? ["VRM_WRITE_APPROVAL"] : []),
+      ...(parsed.VRM_AUDIT_LOG === undefined ? [] : ["VRM_AUDIT_LOG"])
+    ];
+    if (unused.length > 0) warnings.push(`${unused.join(", ")} has no effect without VRM_WRITE=1.`);
+    if (parsed.VRM_TOOLSETS.includes("write")) {
+      warnings.push("VRM_TOOLSETS names write, but VRM_WRITE is off, so no write tool is listed.");
+    }
+    return [];
+  }
+  const errors: string[] = [];
+  if (sites === undefined) {
+    errors.push("VRM_WRITE=1 needs VRM_WRITE_SITES: the comma-separated site ids this server may change");
+  }
+  const allowed = parsed.VRM_ALLOWED_SITES;
+  const outside = allowed === undefined ? [] : (sites ?? []).filter((id) => !allowed.includes(id));
+  if (outside.length > 0) {
+    errors.push(`VRM_WRITE_SITES must be a subset of VRM_ALLOWED_SITES; not allowed: ${outside.join(",")}`);
+  }
+  if (parsed.VRM_DEMO) errors.push("VRM_WRITE cannot be combined with VRM_DEMO: the demo account is never written to");
+  if (parsed.MCP_TRANSPORT === "http" && parsed.MCP_HTTP_CREDENTIAL_MODE === "per-request") {
+    errors.push("VRM_WRITE cannot be combined with MCP_HTTP_CREDENTIAL_MODE=per-request");
+  }
+  if (parsed.VRM_WRITE_APPROVAL === "host") {
+    warnings.push(
+      "VRM_WRITE_APPROVAL=host: writes rely on the MCP host's own tool-call prompt instead of a server-side approval request; this is weaker (ADR-012)."
+    );
+  }
+  return errors;
+}
+
+/** True when the raw variable is set to one of the words that mean true. */
+const saysTrue = (value: string | undefined): boolean => TRUE_WORDS.includes((value ?? "").trim().toLowerCase());
 
 /** Parses an environment record into a Config. Throws ConfigError with a one-line message. */
 export function parseConfig(env: Env): ParsedConfig {
@@ -414,18 +484,23 @@ export function parseConfig(env: Env): ParsedConfig {
   const parsed = result.data;
   const warnings: string[] = [];
   const errors = crossFieldChecks(parsed, warnings);
+  if (parsed.VRM_WRITE && saysTrue(env.VRM_READ_ONLY)) {
+    errors.push("VRM_READ_ONLY=true contradicts VRM_WRITE=1; remove one of them");
+  }
   if (errors.length > 0) {
     throw new ConfigError(`Invalid configuration: ${errors.join("; ")}`);
   }
+  const writing = parsed.VRM_WRITE;
   const config: Config = {
     token: parsed.VRM_DEMO ? undefined : parsed.VRM_TOKEN,
     tokenKind: parsed.VRM_TOKEN_KIND,
     demo: parsed.VRM_DEMO,
     timeoutMs: parsed.VRM_TIMEOUT_MS,
     cache: parsed.VRM_CACHE,
-    toolsets: parsed.VRM_TOOLSETS,
+    toolsets:
+      writing && !parsed.VRM_TOOLSETS.includes("write") ? [...parsed.VRM_TOOLSETS, "write"] : parsed.VRM_TOOLSETS,
     tools: parsed.VRM_TOOLS,
-    readOnly: true,
+    readOnly: !writing,
     allowedSites: parsed.VRM_ALLOWED_SITES,
     locationPrecision: parsed.VRM_LOCATION_PRECISION,
     exposePii: parsed.VRM_EXPOSE_PII,
@@ -444,6 +519,13 @@ export function parseConfig(env: Env): ParsedConfig {
       rateLimitPerMinute: parsed.MCP_HTTP_RATE_LIMIT,
       drainTimeoutMs: parsed.MCP_HTTP_DRAIN_TIMEOUT_MS,
       allowUnauthenticated: parsed.MCP_HTTP_ALLOW_UNAUTHENTICATED
+    },
+    write: {
+      enabled: writing,
+      sites: writing ? (parsed.VRM_WRITE_SITES as number[]) : [],
+      approval: parsed.VRM_WRITE_APPROVAL,
+      maxPerHour: parsed.VRM_WRITE_MAX_PER_HOUR,
+      auditLog: writing ? parsed.VRM_AUDIT_LOG : undefined
     }
   };
   return { config, warnings };

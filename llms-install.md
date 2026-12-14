@@ -1,6 +1,6 @@
 # Installing the VRM MCP server (for AI agents such as Cline)
 
-Unofficial, read-only MCP server for the Victron VRM API. Not affiliated with or endorsed by Victron Energy.
+Unofficial MCP server for the Victron VRM API. Not affiliated with or endorsed by Victron Energy. It is read-only by default; opt-in writes (`VRM_WRITE`) ask a human to approve each change.
 
 ## Requirements
 

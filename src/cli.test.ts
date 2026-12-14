@@ -1,9 +1,13 @@
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { ManualClock } from "../test/support/clock.js";
 import { FAKE_BASE_URLS, FakeVrm } from "../test/support/fake-vrm.js";
 import { loadFixture } from "../test/support/fixtures.js";
-import { HELP, describeFailure, main, parseArgs, runCli } from "./cli.js";
+import { HELP, describeFailure, describeWrites, main, parseArgs, runCli } from "./cli.js";
+import { parseConfig } from "./config.js";
 import { VrmError } from "./vrm/errors.js";
 import { VERSION } from "./version.js";
 import type { CliDeps, ProcessLike } from "./cli.js";
@@ -126,7 +130,8 @@ describe("tools command", () => {
     expect(out).toMatch(/^\* vrm_get_stats\s+stats/m);
     expect(out).toMatch(/^ {2}vrm_get_user_me\s+core/m);
     expect(out).toMatch(/^ {2}vrm_get_widget\s+widgets/m);
-    expect(out).toContain("* = enabled by the current configuration (2 of 34)");
+    expect(out).toMatch(/^ {2}vrm_set_favorite\s+write/m);
+    expect(out).toContain("* = enabled by the current configuration (2 of 44)");
   });
 
   it("works with --demo and logs config warnings to stderr", async () => {
@@ -155,6 +160,35 @@ describe("serve", () => {
       demo: false
     });
     expect(err).not.toContain(TOKEN);
+  });
+
+  it("serves with writes on: says so in the startup line and opens the audit file first", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "vrm-cli-audit-"));
+    try {
+      const file = join(dir, "audit.log");
+      const startStdio = vi.fn(() => handle());
+      const env = { VRM_TOKEN: TOKEN, VRM_WRITE: "1", VRM_WRITE_SITES: "7", VRM_AUDIT_LOG: file };
+      const { code, err } = await run([], env, { startStdio });
+      expect(code).toBe(0);
+      expect(existsSync(file)).toBe(true);
+      expect(JSON.parse(err.trim().split("\n").at(-1) ?? "")).toMatchObject({
+        msg: "VRM MCP server running on stdio",
+        writes: `on for site(s) 7; approval: elicitation; at most 20 per hour; audit file ${file}`
+      });
+      const bad = await run([], { ...env, VRM_AUDIT_LOG: join(dir, "missing", "audit.log") }, { startStdio });
+      expect(bad.code).toBe(2);
+      expect(bad.err).toMatch(/^vrm-mcp: Invalid configuration: VRM_AUDIT_LOG .* cannot be opened for appending/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("describes the write setting in one line", () => {
+    const config = (env: Record<string, string>) => parseConfig(env).config;
+    expect(describeWrites(config({}))).toBe("off (read-only)");
+    expect(describeWrites(config({ VRM_WRITE: "1", VRM_WRITE_SITES: "1,2", VRM_WRITE_APPROVAL: "host" }))).toBe(
+      "on for site(s) 1, 2; approval: host; at most 20 per hour"
+    );
   });
 
   it("logs stdio errors through the logger", async () => {

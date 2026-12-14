@@ -110,7 +110,8 @@ describe("renderTools", () => {
       tool({ name: "vrm_c", input: { properties: { all: { type: "boolean" } } } })
     ]);
     expect(page).toContain("| `all` | boolean | no |  |");
-    expect(page).toContain("The server has 3 tools in 11 toolsets");
+    expect(page).toContain("The server has 3 tools in 12 toolsets");
+    expect(page).not.toContain("The `write` toolset is listed only when");
     expect(page).toContain("it exposes the 1 tools of the default toolsets");
     expect(page).toContain("Annotations: none true. Result: `{ data, meta }`; `data` has `sites`.");
     expect(page).toContain("| `idSite` | integer | yes | Site |");
@@ -121,6 +122,17 @@ describe("renderTools", () => {
     expect(page).toContain("## Checked against live data");
     expect(page).not.toContain("not yet been");
     expect(page.indexOf("### `vrm_a`")).toBeLessThan(page.indexOf("### `vrm_b`"));
+  });
+
+  it("explains the write toolset once a tool is not read-only", () => {
+    const page = renderTools([
+      tool(),
+      tool({ name: "vrm_set_x", toolset: "write", annotations: { readOnlyHint: false } })
+    ]);
+    expect(page).toContain(
+      "The `write` toolset is listed only when `VRM_WRITE=1` and `VRM_WRITE_SITES` are set. Each write shows a human the exact change and runs only after they approve it; `dry_run: true` previews it without asking. See [ADR-012](adr/ADR-012-write-tier.md)."
+    );
+    expect(page).toContain("## `write`");
   });
 
   it("lays out the page: header, toolset table, live checks, then one section per tool", () => {
@@ -247,8 +259,11 @@ describe("generated README blocks", () => {
     expect(readOnly).toMatch(
       /^2 tools, all read-only\. The default toolsets \(`core` and `composites`\) expose 1 of them;/
     );
-    expect(renderSummary([tool({ annotations: { readOnlyHint: false } })])).toMatch(/^1 tools\. /);
-    expect(renderSummary([tool(), tool({ annotations: { readOnlyHint: false } })])).toMatch(/^2 tools\. /);
+    const write = tool({ annotations: { readOnlyHint: false } });
+    expect(renderSummary([write])).toMatch(
+      /^1 tools: 0 read-only, and 1 opt-in write tools that are listed only with `VRM_WRITE` and ask a human to approve each change\. /
+    );
+    expect(renderSummary([tool(), write, write])).toMatch(/^3 tools: 1 read-only, and 2 opt-in write tools /);
   });
 
   it("refuses a vitest config without coverage thresholds with the threshold message", async () => {
@@ -273,7 +288,9 @@ describe("generated README blocks", () => {
     expect(out).not.toContain("old");
     expect(out).toContain("Prose.");
     expect(out).toContain(`${startMarker("badges")}\n\n![coverage gate: 100%]`);
-    expect(out).toContain(`${startMarker("summary")}\n\n${String(tools.length)} tools, all read-only.`);
+    expect(out).toContain(
+      `${startMarker("summary")}\n\n${String(tools.length)} tools: 34 read-only, and 10 opt-in write tools that are listed only with`
+    );
     expect(out).toMatch(
       new RegExp(
         `${startMarker("tools").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\n\\n\\| Tool +\\| Toolset +\\| Title +\\|`,

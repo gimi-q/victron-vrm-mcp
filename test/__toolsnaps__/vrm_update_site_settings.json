@@ -1,0 +1,220 @@
+{
+  "name": "vrm_update_site_settings",
+  "title": "Update a site's settings",
+  "description": "Update a site's name, notes, no-data alarm delay (s, 300 to 2592000) or realtime updates; fields left out keep their value. Needs rights to change the site's settings. A human approves the exact change first; dry_run previews it. Writes are limited per hour.",
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "idSite": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "From vrm_list_installations"
+      },
+      "name": {
+        "description": "Site name, 1 to 100 chars",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "notes": {
+        "description": "Site notes, up to 2000 chars; empty clears",
+        "type": "string",
+        "maxLength": 2000
+      },
+      "noDataAlarmTimeout": {
+        "description": "No-data alarm after, s (300 to 2592000)",
+        "type": "integer",
+        "minimum": 300,
+        "maximum": 2592000
+      },
+      "realtimeUpdates": {
+        "description": "Realtime updates on or off",
+        "type": "boolean"
+      },
+      "dry_run": {
+        "default": false,
+        "description": "Preview only: nothing is asked or written",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "idSite"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "idSite": {
+            "type": "integer"
+          },
+          "site": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "dry_run",
+              "no_change",
+              "declined",
+              "cancelled",
+              "timed_out",
+              "not_approved"
+            ]
+          },
+          "risk": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "high"
+            ]
+          },
+          "approval": {
+            "type": "string",
+            "enum": [
+              "elicitation",
+              "host",
+              "none"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "before": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "after": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "before",
+                "after",
+                "actual"
+              ]
+            }
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "idSite",
+          "site",
+          "outcome",
+          "risk",
+          "approval",
+          "summary",
+          "changes",
+          "effects",
+          "verified",
+          "message"
+        ]
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cached": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "demo",
+          "asOf",
+          "stale",
+          "cached"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  }
+}

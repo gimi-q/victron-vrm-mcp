@@ -25,6 +25,7 @@ const input = (overrides: Partial<MatrixInput>): MatrixInput => ({
   operations: [],
   usage: new Map(),
   routes: [],
+  writes: [],
   policy: {},
   ...overrides
 });
@@ -166,6 +167,25 @@ describe("buildMatrix", () => {
         })
       )
     ).toThrow("vrm PUT /installations/{idSite}/tags changes data, but tools reach it: vrm_a, vrm_b");
+  });
+
+  it("covers a write operation only through a declared write route (ADR-012)", () => {
+    const tagWrite = ep("PUT", "/installations/{idSite}/tags");
+    const reached = new Map([["vrm_add_installation_tag", [ep("PUT", "/installations/{}/tags")]]]);
+    const [row] = buildMatrix(input({ operations: [addTag], usage: reached, writes: [tagWrite] })).rows;
+    expect(row).toMatchObject({
+      read: false,
+      status: "covered",
+      tools: ["vrm_add_installation_tag"],
+      reason: undefined
+    });
+    expect(() =>
+      buildMatrix(
+        input({ operations: [addTag], usage: reached, writes: [ep("DELETE", "/installations/{idSite}/tags")] })
+      )
+    ).toThrow("changes data, but tools reach it: vrm_add_installation_tag");
+    const [unused] = buildMatrix(input({ operations: [addTag], writes: [tagWrite] })).rows;
+    expect(unused).toMatchObject({ status: "excluded", reason: WRITE_REASON });
   });
 
   it("fails on policy entries that match no operation", () => {

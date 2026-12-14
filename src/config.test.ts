@@ -44,7 +44,8 @@ describe("parseConfig defaults", () => {
         rateLimitPerMinute: 300,
         drainTimeoutMs: 10_000,
         allowUnauthenticated: false
-      }
+      },
+      write: { enabled: false, sites: [], approval: "elicitation", maxPerHour: 20, auditLog: undefined }
     });
   });
 
@@ -148,7 +149,9 @@ describe("parseConfig warnings", () => {
   it("stays read-only even when VRM_READ_ONLY=false (fail closed) and says so", () => {
     const { config, warnings } = parseConfig({ VRM_READ_ONLY: "false" });
     expect(config.readOnly).toBe(true);
-    expect(warnings).toEqual(["VRM_READ_ONLY=false has no effect: this version ships read-only tools only."]);
+    expect(warnings).toEqual([
+      "VRM_READ_ONLY=false has no effect: the write tools are enabled with VRM_WRITE=1 and VRM_WRITE_SITES (ADR-012)."
+    ]);
   });
 
   it("warns when VRM_TOOLS overrides a non-default VRM_TOOLSETS", () => {
@@ -435,5 +438,107 @@ describe("getConfig", () => {
     vi.stubEnv("VRM_TOKEN", "from-process-env");
     vi.stubEnv("VRM_TIMEOUT_MS", "4321");
     expect(getConfig().config).toMatchObject({ token: "from-process-env", timeoutMs: 4321 });
+  });
+});
+
+describe("write tier (ADR-012)", () => {
+  const ON = { VRM_WRITE: "1", VRM_WRITE_SITES: "12, 34,12" };
+
+  it("is off by default and stays read-only", () => {
+    const { config } = parseConfig({});
+    expect(config.readOnly).toBe(true);
+    expect(config.write.enabled).toBe(false);
+    expect(config.toolsets).not.toContain("write");
+  });
+
+  it("turns on only with VRM_WRITE and VRM_WRITE_SITES, adding the write toolset", () => {
+    const { config, warnings } = parseConfig(ON);
+    expect(warnings).toEqual([]);
+    expect(config.readOnly).toBe(false);
+    expect(config.toolsets).toEqual(["core", "composites", "write"]);
+    expect(config.write).toEqual({
+      enabled: true,
+      sites: [12, 34],
+      approval: "elicitation",
+      maxPerHour: 20,
+      auditLog: undefined
+    });
+  });
+
+  it("does not add the write toolset twice and keeps an explicit VRM_TOOLS allowlist", () => {
+    expect(parseConfig({ ...ON, VRM_TOOLSETS: "write,stats" }).config.toolsets).toEqual(["stats", "write"]);
+    expect(parseConfig({ ...ON, VRM_TOOLS: "vrm_set_favorite" }).config.tools).toEqual(["vrm_set_favorite"]);
+  });
+
+  it("parses approval, hourly cap and audit file", () => {
+    const { config } = parseConfig({
+      ...ON,
+      VRM_WRITE_APPROVAL: "HOST",
+      VRM_WRITE_MAX_PER_HOUR: "5",
+      VRM_AUDIT_LOG: " /tmp/audit.log "
+    });
+    expect(config.write).toMatchObject({ approval: "host", maxPerHour: 5, auditLog: "/tmp/audit.log" });
+  });
+
+  it("warns that host approval is weaker", () => {
+    expect(parseConfig({ ...ON, VRM_WRITE_APPROVAL: "host" }).warnings).toEqual([
+      "VRM_WRITE_APPROVAL=host: writes rely on the MCP host's own tool-call prompt instead of a server-side approval request; this is weaker (ADR-012)."
+    ]);
+  });
+
+  it.each([
+    [{ VRM_WRITE: "1" }, "VRM_WRITE=1 needs VRM_WRITE_SITES: the comma-separated site ids this server may change"],
+    [
+      { VRM_WRITE: "1", VRM_ALLOWED_SITES: "12" },
+      "VRM_WRITE=1 needs VRM_WRITE_SITES: the comma-separated site ids this server may change"
+    ],
+    [{ ...ON, VRM_WRITE_SITES: "*" }, "VRM_WRITE_SITES must be a comma-separated list of positive site ids"],
+    [{ ...ON, VRM_WRITE_SITES: "0" }, "VRM_WRITE_SITES must be a comma-separated list of positive site ids"],
+    [{ ...ON, VRM_ALLOWED_SITES: "12,99" }, "VRM_WRITE_SITES must be a subset of VRM_ALLOWED_SITES; not allowed: 34"],
+    [{ ...ON, VRM_DEMO: "1" }, "VRM_WRITE cannot be combined with VRM_DEMO: the demo account is never written to"],
+    [
+      { ...ON, MCP_TRANSPORT: "http", MCP_HTTP_CREDENTIAL_MODE: "per-request" },
+      "VRM_WRITE cannot be combined with MCP_HTTP_CREDENTIAL_MODE=per-request"
+    ],
+    [{ ...ON, VRM_READ_ONLY: " yes " }, "VRM_READ_ONLY=true contradicts VRM_WRITE=1; remove one of them"],
+    [{ ...ON, VRM_WRITE_MAX_PER_HOUR: "0" }, "VRM_WRITE_MAX_PER_HOUR must be an integer from 1 to 1000"],
+    [{ ...ON, VRM_WRITE_MAX_PER_HOUR: "1001" }, "VRM_WRITE_MAX_PER_HOUR must be an integer from 1 to 1000"],
+    [{ ...ON, VRM_WRITE_APPROVAL: "model" }, "VRM_WRITE_APPROVAL must be one of elicitation|host"],
+    [{ VRM_WRITE: "maybe" }, "VRM_WRITE must be one of"]
+  ])("refuses to start: %j", (env, message) => {
+    expect(() => parseConfig(env)).toThrow(ConfigError);
+    expect(() => parseConfig(env)).toThrow(message);
+  });
+
+  it("accepts write sites inside the allowlist and per-request mode without writes", () => {
+    expect(parseConfig({ ...ON, VRM_ALLOWED_SITES: "34,12,7" }).config.write.sites).toEqual([12, 34]);
+    expect(parseConfig({ ...ON, VRM_READ_ONLY: "false" }).config.readOnly).toBe(false);
+    expect(parseConfig({ ...ON, MCP_TRANSPORT: "http" }).config.write.enabled).toBe(true);
+    expect(parseConfig({ ...ON, MCP_HTTP_CREDENTIAL_MODE: "per-request" }).config.write.enabled).toBe(true);
+  });
+
+  it("warns about write settings that have no effect while VRM_WRITE is off, and ignores them", () => {
+    const { config, warnings } = parseConfig({
+      VRM_WRITE_SITES: "12",
+      VRM_WRITE_APPROVAL: "host",
+      VRM_AUDIT_LOG: "/tmp/a",
+      VRM_TOOLSETS: "write"
+    });
+    expect(warnings).toEqual([
+      "VRM_WRITE_SITES, VRM_WRITE_APPROVAL, VRM_AUDIT_LOG has no effect without VRM_WRITE=1.",
+      "VRM_TOOLSETS names write, but VRM_WRITE is off, so no write tool is listed."
+    ]);
+    expect(config.readOnly).toBe(true);
+    expect(config.write).toEqual({
+      enabled: false,
+      sites: [],
+      approval: "host",
+      maxPerHour: 20,
+      auditLog: undefined
+    });
+    expect(parseConfig({ VRM_WRITE: "0", VRM_WRITE_SITES: "12" }).warnings).toEqual([
+      "VRM_WRITE_SITES has no effect without VRM_WRITE=1."
+    ]);
+    expect(parseConfig({ VRM_WRITE_APPROVAL: "elicitation" }).warnings).toEqual([]);
   });
 });

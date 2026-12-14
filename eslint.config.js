@@ -49,6 +49,8 @@ export default defineConfig(
       "src/vrm/**/*.ts",
       "src/tools/**/*.ts",
       "src/dto/**/*.ts",
+      "src/write/**/*.ts",
+      "src/interaction.ts",
       "src/sanitize.ts",
       "src/time.ts",
       "src/units.ts"

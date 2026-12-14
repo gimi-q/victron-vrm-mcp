@@ -9,7 +9,7 @@ import { PINNED_BASE_URLS, VrmHttp, breakerKey, createVrmRuntime, routeClass } f
 import { FALLBACK_BLOCK_MS } from "./limiter.js";
 import { ROUTES, placeholders } from "./routes.js";
 import type { AuthConfig, VrmHttpOptions, VrmRequest, VrmRuntime } from "./http.js";
-import type { RouteId } from "./routes.js";
+import type { RouteId, WriteRouteId } from "./routes.js";
 
 const TOKEN = "tok-secret-1234567890";
 const AUTH: AuthConfig = { kind: "token", token: TOKEN, tokenKind: "Token" };
@@ -236,7 +236,10 @@ describe("allowed sites (VRM_ALLOWED_SITES, fail closed)", () => {
 
   it("CLASS-WIDE: every route enforces its declared site places and rejects undeclared ones", async () => {
     const http = client({ allowedSites: [1] });
-    const routes = (Object.keys(ROUTES) as RouteId[]).filter((id) => ROUTES[id].internal !== true);
+    // Write routes never pass request(); executeWrite has its own class-wide test below.
+    const routes = (Object.keys(ROUTES) as RouteId[]).filter(
+      (id) => ROUTES[id].internal !== true && ROUTES[id].write !== true
+    );
     for (const route of routes) {
       const def = ROUTES[route];
       expect(["none", "filter", "deny"], route).toContain(def.sites.results);
@@ -1669,5 +1672,328 @@ describe("demo mode details (mutation-tested)", () => {
     fake.withDemoLogin().on("GET", "/users/me", { status: 404, json: {} });
     expect((await failure(demo().request({ route: "users.me" }))).code).toBe("not_found");
     expect(fake.requestsTo("/users/me")).toHaveLength(1);
+  });
+});
+
+describe("write routes (ADR-012)", () => {
+  const WRITE_ROUTES = (Object.keys(ROUTES) as RouteId[]).filter((id): id is WriteRouteId => ROUTES[id].write === true);
+  const ok = { json: { success: true, idSite: 1 } };
+
+  it("request() and getJson() refuse every write route before anything is sent", async () => {
+    expect(WRITE_ROUTES).toHaveLength(10);
+    const http = client({ writeSites: [1] });
+    for (const route of WRITE_ROUTES) {
+      const error = await failure(http.request({ route, params: { idSite: 1 }, body: {} }));
+      expect(error.code, route).toBe("bad_request");
+      expect(error.what).toBe(`Route ${route} changes state`);
+      expect(error.why).toBe("write routes are only sent by the approval gate");
+      expect(error.route).toBe(route);
+      await failure(http.getJson({ route, params: { idSite: 1 } }, z.unknown()));
+    }
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  it("CLASS-WIDE: executeWrite sends each write route once, with its method, JSON body and token", async () => {
+    const http = client({ writeSites: [1] });
+    for (const route of WRITE_ROUTES) {
+      const def = ROUTES[route];
+      fake.on(def.method, def.path.replace("{idSite}", "1"), ok);
+      const before = fake.requests.length;
+      const response = await http.executeWrite({ route, idSite: 1, body: { probe: route } });
+      expect(response.data, route).toEqual({ success: true, idSite: 1 });
+      const sent = fake.requests.slice(before);
+      expect(sent, route).toHaveLength(1);
+      expect(sent[0]?.method).toBe(def.method);
+      expect(sent[0]?.body).toBe(JSON.stringify({ probe: route }));
+      expect(sent[0]?.headers.get("content-type")).toBe("application/json");
+      expect(sent[0]?.headers.get("x-authorization")).toBe(`Token ${TOKEN}`);
+    }
+  });
+
+  it("sends no body when there is none", async () => {
+    fake.on("POST", "/installations/1/favorite", ok);
+    await client({ writeSites: [1] }).executeWrite({ route: "write.favorite", idSite: 1 });
+    expect(fake.requests[0]?.body).toBeUndefined();
+  });
+
+  it("refuses a site outside writeSites, an unset writeSites and the demo account, sending nothing", async () => {
+    for (const [http, why] of [
+      [client({ writeSites: [1] }), "site 2 may not be changed"],
+      [client(), "site 2 may not be changed"],
+      [client({ auth: { kind: "demo" }, writeSites: [2] }), "the demo account is never written to"]
+    ] as const) {
+      const error = await failure(http.executeWrite({ route: "write.favorite", idSite: 2, body: { favorite: 1 } }));
+      expect(error.code).toBe("site_not_allowed");
+      expect(error.what).toBe("This site is not in VRM_WRITE_SITES");
+      expect(error.why).toBe(why);
+      expect(error.route).toBe("write.favorite");
+      expect(error.hint).toBe("The operator lists the sites this server may change in VRM_WRITE_SITES.");
+    }
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  it("refuses a read route", async () => {
+    const error = await failure(client({ writeSites: [1] }).executeWrite({ route: "users.me" as never, idSite: 1 }));
+    expect(error.code).toBe("bad_request");
+    expect(error.what).toBe("Route users.me is not a write route");
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  it("still applies VRM_ALLOWED_SITES and the body site policy", async () => {
+    const outside = await failure(
+      client({ writeSites: [2], allowedSites: [1] }).executeWrite({ route: "write.favorite", idSite: 2 })
+    );
+    expect(outside.code).toBe("site_not_allowed");
+    const smuggled = await failure(
+      client({ writeSites: [1] }).executeWrite({ route: "write.settings", idSite: 1, body: { idSite: 2 } })
+    );
+    expect(smuggled.code).toBe("site_not_allowed");
+    expect(smuggled.why).toBe('body field "idSite" may not carry a site id on this route');
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  it.each([
+    ["429", { status: 429, json: { success: false }, headers: { "retry-after": "1" } }, "rate_limited"],
+    ["500", { status: 500, json: { success: false, errors: "boom" } }, "upstream_unavailable"],
+    ["503 HTML", { status: 503, body: "<html>down</html>" }, "upstream_unavailable"],
+    ["network", { networkError: "socket hang up" }, "network"]
+  ] as const)("never retries a write that failed with %s", async (_label, reply, code) => {
+    fake.on("POST", "/installations/1/favorite", reply, ok);
+    const error = await failure(
+      client({ writeSites: [1] }).executeWrite({ route: "write.favorite", idSite: 1, body: { favorite: 1 } })
+    );
+    expect(error.code).toBe(code);
+    expect(fake.requestsTo("/installations/1/favorite")).toHaveLength(1);
+    expect(clock.sleeps).toEqual([]);
+  });
+
+  it("never follows a redirect on a write", async () => {
+    fake.on("POST", "/installations/1/favorite", {
+      status: 307,
+      headers: { location: "/v2/installations/1/favorite" }
+    });
+    const error = await failure(client({ writeSites: [1] }).executeWrite({ route: "write.favorite", idSite: 1 }));
+    expect(error.why).toBe("only GET requests follow redirects");
+    expect(fake.requests).toHaveLength(1);
+  });
+
+  it("drops this credential's cached reads of the site and of user lists after a write, success or failure", async () => {
+    fake
+      .on("GET", "/installations/1/tags", { json: { success: true, tags: {} } })
+      .on("GET", "/installations/12/tags", { json: { success: true, tags: {} } })
+      .on("GET", "/users/me", { json: ME })
+      .on("GET", "/users/22/installations", { json: { success: true, records: [] } })
+      .on("GET", "/installation-data-attributes", { json: { success: true, records: [] } })
+      .on("PUT", "/installations/1/tags", ok, { status: 500, json: { success: false } });
+    const http = client({ writeSites: [1] });
+    const other = client({ auth: { kind: "token", token: "other-token-0987654321", tokenKind: "Token" } });
+    const reads = async (on: VrmHttp) => {
+      await on.request({ route: "installations.tags", params: { idSite: 1 } });
+      await on.request({ route: "installations.tags", params: { idSite: 12 } });
+      await on.request({ route: "users.me" });
+      await on.request({ route: "users.installations", params: { idUser: 22 }, query: { idSite: 1 } });
+      await on.request({ route: "installationDataAttributes.search", query: { idSite: 1 } } as never).catch(() => 0);
+    };
+    await reads(http);
+    await reads(other);
+    const cached = runtime.cache.size;
+    await http.executeWrite({ route: "write.tagAdd", idSite: 1, body: { tag: "a", source: "user" } });
+    // This token's site-1 tags, users/me and installation list go; site 12 and the other token stay.
+    expect(runtime.cache.size).toBe(cached - 3);
+    await reads(http);
+    expect(runtime.cache.size).toBe(cached);
+    await failure(http.executeWrite({ route: "write.tagAdd", idSite: 1, body: { tag: "a", source: "user" } }));
+    expect(runtime.cache.size).toBe(cached - 3);
+  });
+
+  it("invalidateSite matches the site in the path or an idSite query, nothing else", async () => {
+    const http = client({ writeSites: [1] });
+    const key = await sha256Hex(`Token ${TOKEN}`);
+    const put = (url: string) => {
+      runtime.cache.set(`${key} GET ${FAKE_BASE_URLS.api}${url}`, {} as never, clock.now(), 60_000, 1);
+    };
+    put("/installations/1/tags");
+    put("/installations/10/tags");
+    put("/installations/1");
+    put("/data-attributes?idSite=1");
+    put("/data-attributes?idSite=10");
+    put("/users/22/installations");
+    put("/firmwares");
+    runtime.cache.set(`other GET ${FAKE_BASE_URLS.api}/installations/1/tags`, {} as never, clock.now(), 60_000, 1);
+    expect(await http.invalidateSite(1)).toBe(3);
+    expect(runtime.cache.size).toBe(5);
+  });
+});
+
+describe("reads racing a write (review finding 4)", () => {
+  const tags = (user: string[]) => ({ json: { success: true, tags: { user } } });
+
+  function gate() {
+    let open: () => void = () => undefined;
+    const opened = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    return { opened, open };
+  }
+
+  it("does not cache a read that was in flight while a write landed", async () => {
+    const http = client({ writeSites: [1] });
+    const held = gate();
+    fake
+      .on("GET", "/installations/1/tags", async () => {
+        await held.opened;
+        return tags([]);
+      })
+      .on("PUT", "/installations/1/tags", { json: { success: true } });
+    const before = http.request({ route: "installations.tags", params: { idSite: 1 } });
+    await http.executeWrite({ route: "write.tagAdd", idSite: 1, body: { tag: "a", source: "user" } });
+    held.open();
+    expect((await before).data).toEqual({ success: true, tags: { user: [] } });
+    expect(runtime.cache.size).toBe(0);
+    expect(runtime.writes.generation).toBe(2);
+    fake.on("GET", "/installations/1/tags", tags(["a"]));
+    expect((await http.request({ route: "installations.tags", params: { idSite: 1 } })).data).toEqual({
+      success: true,
+      tags: { user: ["a"] }
+    });
+    expect(runtime.cache.size).toBe(1);
+  });
+
+  it("a read with ttlMs 0 never joins a read already in flight", async () => {
+    const http = client();
+    const held = gate();
+    fake.on(
+      "GET",
+      "/installations/1/tags",
+      async () => {
+        await held.opened;
+        return tags(["old"]);
+      },
+      tags(["new"])
+    );
+    const shared = http.request({ route: "installations.tags", params: { idSite: 1 } });
+    const fresh = await http.request({ route: "installations.tags", params: { idSite: 1 }, ttlMs: 0 });
+    held.open();
+    await shared;
+    expect(fake.requestsTo("/installations/1/tags")).toHaveLength(2);
+    expect(fresh.data).toEqual({ success: true, tags: { user: ["new"] } });
+  });
+});
+
+describe("a write and the caller's signal (review finding N1)", () => {
+  const OK = { json: { success: true } };
+  const blockedBucket = async (http: VrmHttp, ms: number) => {
+    fake.on("GET", "/users/me", { json: ME });
+    await http.request({ route: "users.me" });
+    const bucket = runtime.limiters.get(await sha256Hex(`Token ${TOKEN}`));
+    bucket?.block(clock.now() + ms, clock.now());
+    return bucket;
+  };
+  const writes = () => fake.requests.filter((request) => request.method !== "GET");
+
+  it("sends nothing when the caller cancelled before the write was sent", async () => {
+    fake.on("POST", "/installations/1/favorite", OK);
+    const controller = new AbortController();
+    controller.abort();
+    const error = await failure(
+      client({ writeSites: [1] }).executeWrite({ route: "write.favorite", idSite: 1, signal: controller.signal })
+    );
+    expect(error).toMatchObject({
+      code: "cancelled",
+      what: "The call was cancelled before anything was sent to VRM",
+      route: "write.favorite",
+      retryable: false
+    });
+    expect(writes()).toEqual([]);
+  });
+
+  it("stops waiting for a rate-limit slot when the caller cancels, and sends nothing", async () => {
+    const http = client({ writeSites: [1] });
+    await blockedBucket(http, 500);
+    fake.on("POST", "/installations/1/favorite", OK);
+    const controller = new AbortController();
+    controller.abort();
+    const error = await failure(http.executeWrite({ route: "write.favorite", idSite: 1, signal: controller.signal }));
+    expect(error.code).toBe("cancelled");
+    expect(error.why).toBe("the caller cancelled while the write waited for a rate-limit slot");
+    expect(writes()).toEqual([]);
+  });
+
+  it("waits for a slot at most one timeoutMs in total, then refuses without sending", async () => {
+    const http = client({ writeSites: [1] });
+    const bucket = await blockedBucket(http, 600);
+    const sleep = clock.sleep.bind(clock);
+    clock.sleep = async (ms, signal) => {
+      await sleep(ms, signal);
+      bucket?.block(clock.now() + 600, clock.now());
+    };
+    fake.on("POST", "/installations/1/favorite", OK);
+    const error = await failure(http.executeWrite({ route: "write.favorite", idSite: 1 }));
+    expect(error).toMatchObject({
+      code: "rate_limited",
+      vrmErrorCode: "local_rate_limit",
+      why: "a write waits at most 1000 ms for a rate-limit slot"
+    });
+    expect(clock.sleeps).toEqual([600]);
+    expect(writes()).toEqual([]);
+  });
+
+  it("writes after a short wait for a slot", async () => {
+    const http = client({ writeSites: [1] });
+    await blockedBucket(http, 400);
+    fake.on("POST", "/installations/1/favorite", OK);
+    await http.executeWrite({ route: "write.favorite", idSite: 1, signal: new AbortController().signal });
+    expect(clock.sleeps).toEqual([400]);
+    expect(writes()).toHaveLength(1);
+  });
+
+  it("does not cut a write off once it was handed to fetch", async () => {
+    let open: () => void = () => undefined;
+    const opened = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const controller = new AbortController();
+    fake.on("POST", "/installations/1/favorite", async (request) => {
+      expect(request.signal?.aborted).toBe(false);
+      controller.abort();
+      await opened;
+      return OK;
+    });
+    const done = client({ writeSites: [1] }).executeWrite({
+      route: "write.favorite",
+      idSite: 1,
+      signal: controller.signal
+    });
+    await Promise.resolve();
+    open();
+    expect((await done).data).toEqual({ success: true });
+  });
+});
+
+describe("singleflight across a write (review finding N2)", () => {
+  it("a read that starts after a write never joins a read that started before it", async () => {
+    let open: () => void = () => undefined;
+    const opened = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const http = client({ writeSites: [1] });
+    fake
+      .on(
+        "GET",
+        "/installations/1/tags",
+        async () => {
+          await opened;
+          return { json: { success: true, tags: { user: [] } } };
+        },
+        { json: { success: true, tags: { user: ["a"] } } }
+      )
+      .on("PUT", "/installations/1/tags", { json: { success: true } });
+    const before = http.request({ route: "installations.tags", params: { idSite: 1 } });
+    await http.executeWrite({ route: "write.tagAdd", idSite: 1, body: { tag: "a", source: "user" } });
+    const after = http.request({ route: "installations.tags", params: { idSite: 1 } });
+    expect((await after).data).toEqual({ success: true, tags: { user: ["a"] } });
+    open();
+    await before;
+    expect(fake.requestsTo("/installations/1/tags").map((request) => request.method)).toEqual(["GET", "PUT", "GET"]);
   });
 });

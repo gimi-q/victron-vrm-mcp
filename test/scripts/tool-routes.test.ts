@@ -24,7 +24,8 @@ const ROUTES: RouteTable = {
   "sites.widget": { host: "api", method: "GET", path: "/installations/{idSite}/widgets/{widget}" },
   "sites.tags": { host: "api", method: "GET", path: "/installations/{idSite}/tags" },
   "users.lookup": { host: "api", method: "POST", path: "/users/{idUser}/get-site-id" },
-  "reports.download": { host: "reports", method: "GET", path: "/download" }
+  "reports.download": { host: "reports", method: "GET", path: "/download" },
+  "write.tags": { host: "api", method: "PUT", path: "/installations/{idSite}/tags", write: true }
 };
 
 /**
@@ -108,7 +109,11 @@ const FIXTURE: Record<string, string> = {
     'export const recursive = defineTool({ name: "vrm_loop", handler: () => loop(1) });',
     "// An identifier that resolves to nothing.",
     "// @ts-expect-error -- deliberately undeclared",
-    'export const unresolved = defineTool({ name: "vrm_unresolved", handler: () => String(undeclaredThing) });'
+    'export const unresolved = defineTool({ name: "vrm_unresolved", handler: () => String(undeclaredThing) });',
+    "// A write tool (no handler, a plan): the whole literal is walked, methods included.",
+    'export const write = { name: "vrm_write_probe", readTool: "vrm_me", read: () => getTags(), plan() { return { route: "write.tags" }; } };',
+    "// A handler written as a method is not a handler; without a plan this is no tool.",
+    'export const methodHandler = { name: "vrm_method_handler", handler() { return getMe(); } };'
   ].join("\n"),
   "src/tools.test.ts": 'export const t = { name: "vrm_from_test", handler: () => "users.me" };',
   "outside/elsewhere.ts": 'export const x = { name: "vrm_outside", handler: () => "users.me" };',
@@ -157,6 +162,8 @@ describe("isOpaque and repoPath", () => {
   it("treats the request core and the registry as opaque", () => {
     expect(isOpaque("src/vrm/http.ts")).toBe(true);
     expect(isOpaque("src/registry.ts")).toBe(true);
+    expect(isOpaque("src/write/gate.ts")).toBe(true);
+    expect(isOpaque("src/write/alarms.ts")).toBe(false);
     expect(isOpaque("src/vrm/endpoints/users.ts")).toBe(false);
     expect(isOpaque("src/legacy/register.ts")).toBe(false);
     expect(isOpaque("src/vrm/http.test.tsx")).toBe(false);
@@ -258,7 +265,8 @@ describe("findToolEntries", () => {
         "tool:vrm_outside_call:src/tools.ts",
         "tool:vrm_type_only:src/tools.ts",
         "tool:vrm_loop:src/tools.ts",
-        "tool:vrm_unresolved:src/tools.ts"
+        "tool:vrm_unresolved:src/tools.ts",
+        "tool:vrm_write_probe:src/tools.ts"
       ].sort()
     );
   });
@@ -284,7 +292,8 @@ describe("endpointsReachableFrom and analyzeToolRoutes", () => {
       vrm_stats: ["api GET /users/me"],
       vrm_tags: ["api GET /installations/{idSite}/tags"],
       vrm_type_only: [],
-      vrm_unresolved: []
+      vrm_unresolved: [],
+      vrm_write_probe: ["api GET /installations/{idSite}/tags", "api PUT /installations/{idSite}/tags"]
     });
   });
 

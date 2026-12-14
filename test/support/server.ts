@@ -17,7 +17,17 @@ export interface TestServer {
   readonly logs: string[];
 }
 
-export function testServer(env: Env = { VRM_TOKEN: TEST_TOKEN }, fake = new FakeVrm()): TestServer {
+/** Extra server deps for write-tier tests (ADR-012). */
+export interface TestServerOptions {
+  readonly approvalTimeoutMs?: number;
+  readonly auditSink?: (line: string) => void;
+}
+
+export function testServer(
+  env: Env = { VRM_TOKEN: TEST_TOKEN },
+  fake = new FakeVrm(),
+  options: TestServerOptions = {}
+): TestServer {
   const { config } = parseConfig(env);
   if (config.token !== undefined) fake.secrets.add(config.token);
   const clock = new ManualClock();
@@ -28,7 +38,8 @@ export function testServer(env: Env = { VRM_TOKEN: TEST_TOKEN }, fake = new Fake
     logger,
     runtime: createVrmRuntime(),
     testOnly: { fetch: fake.fetch, baseUrls: FAKE_BASE_URLS, clock, random: () => 0 },
-    now: () => clock.now()
+    now: () => clock.now(),
+    ...options
   });
   return { factory, fake, clock, logs };
 }

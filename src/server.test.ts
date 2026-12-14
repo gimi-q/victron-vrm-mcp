@@ -8,7 +8,16 @@ import { TEST_TOKEN, testServer } from "../test/support/server.js";
 import * as library from "./index.js";
 import { parseConfig } from "./config.js";
 import { createLogger } from "./log.js";
-import { INSTRUCTIONS, SERVER_TITLE, authFromConfig, createServerFactory } from "./server.js";
+import {
+  INSTRUCTIONS,
+  SERVER_TITLE,
+  WRITE_INSTRUCTIONS,
+  WRITE_SERVER_TITLE,
+  authFromConfig,
+  createServerFactory,
+  createWriteDeps,
+  instructionsFor
+} from "./server.js";
 import { createVrmRuntime } from "./vrm/http.js";
 import { MCP_NAME, PACKAGE_NAME, VERSION } from "./version.js";
 
@@ -21,6 +30,39 @@ describe("authFromConfig", () => {
       tokenKind: "Bearer"
     });
     expect(authFromConfig({ demo: false, token: undefined, tokenKind: "Token" })).toEqual({ kind: "none" });
+  });
+});
+
+describe("write tier wiring (ADR-012)", () => {
+  const logger = createLogger({ level: "silent" });
+  const writer = { executeWrite: () => Promise.reject(new Error("unused")) };
+
+  it("builds no write deps while VRM_WRITE is off", () => {
+    expect(createWriteDeps({ config: parseConfig({}).config, logger }, writer)).toBeUndefined();
+  });
+
+  it("builds the write deps from the config, with the wall clock and no file by default", () => {
+    const { config } = parseConfig({ VRM_WRITE: "1", VRM_WRITE_SITES: "3" });
+    const write = createWriteDeps({ config, logger }, writer);
+    expect(write).toMatchObject({ config: config.write, writer, runtime: { sent: [] } });
+    expect(write).not.toHaveProperty("approvalTimeoutMs");
+    expect(() => {
+      write?.audit.record({ tool: "t", idSite: 3, outcome: "applied", approval: "host", changes: [], verified: true });
+    }).not.toThrow();
+    expect(createWriteDeps({ config, logger, approvalTimeoutMs: 5 }, writer)?.approvalTimeoutMs).toBe(5);
+  });
+
+  it("says in the title and instructions that writes need approval", async () => {
+    expect(instructionsFor(false)).toBe(INSTRUCTIONS);
+    expect(instructionsFor(true).startsWith(WRITE_INSTRUCTIONS)).toBe(true);
+    expect(instructionsFor(true)).toContain("Start with vrm_get_user_me");
+    const { client, close } = await connectHttp(
+      testServer({ VRM_TOKEN: TEST_TOKEN, VRM_WRITE: "1", VRM_WRITE_SITES: "3" }).factory,
+      "legacy"
+    );
+    expect(client.getServerVersion()).toMatchObject({ title: WRITE_SERVER_TITLE });
+    expect(client.getInstructions()).toBe(instructionsFor(true));
+    await close();
   });
 });
 

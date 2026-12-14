@@ -1,7 +1,7 @@
 {
   "name": "@gimi-q/victron-vrm-mcp",
   "version": "1.0.0-alpha.0",
-  "description": "Read-only Model Context Protocol server for the Victron VRM cloud API: installations, live status, stats, alarms and diagnostics for Victron energy systems.",
+  "description": "Model Context Protocol server for the Victron VRM cloud API: installations, live status, stats, alarms and diagnostics. Read-only by default; opt-in writes ask a human to approve each change.",
   "mcpName": "io.github.gimi-q/victron-vrm-mcp",
   "type": "module",
   "license": "MIT",

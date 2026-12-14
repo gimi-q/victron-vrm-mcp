@@ -8,7 +8,8 @@
  * - the description lint (DESCRIPTION_RULES: length, states its purpose, units or limits when
  *   numbers are involved, no placeholders, plain ASCII punctuation)
  * - zod object schemas for input (strict, every parameter described) and output
- * - annotations with truthful read-only defaults
+ * - annotations with truthful read-only defaults; a tool that is not read-only must be in the
+ *   `write` toolset, and every `write` tool must say it is not read-only (ADR-012)
  * - a toolset tag
  *
  * At call time the wrapper:
@@ -20,24 +21,37 @@
  *   in structuredContent; see registry-attachments.ts)
  * - enforces the output budget (VRM_MAX_OUTPUT_BYTES, attached files included) with a clear isError
  * - maps any failure to the error contract (see errorResult)
+ * - passes an input_required result (the write gate asking the human, see src/interaction.ts)
+ *   through untouched
  *
  * Tools are queued and only handed to the SDK by finalizeTools(), in a deterministic order
  * (toolset order, then name), after toolset / allowlist / read-only selection.
  */
+import { isInputRequiredResult } from "@modelcontextprotocol/server";
 import * as z from "zod";
+import { interactionOf } from "./interaction.js";
 import { hasNumericType, openObjects, portableJsonSchema } from "./json-schema.js";
 import { base64Length, splitAttachments, toResourceBlock } from "./registry-attachments.js";
 import { MAX_WHY_LENGTH, sanitizeRedacted } from "./sanitize.js";
 import { TOOLSET_NAMES, selectTools } from "./toolsets.js";
 import { isVrmError } from "./vrm/errors.js";
 import { RecordingVrmClient } from "./vrm/provenance.js";
+import type { Interaction } from "./interaction.js";
 import type { JsonSchema } from "./json-schema.js";
 import type { WithAttachments } from "./registry-attachments.js";
 import type { Logger } from "./log.js";
 import type { Selection, ToolsetName } from "./toolsets.js";
 import type { VrmErrorCode } from "./vrm/errors.js";
 import type { VrmClient } from "./vrm/http.js";
-import type { CallToolResult, McpServer, StandardSchemaWithJSON, ToolAnnotations } from "@modelcontextprotocol/server";
+import type { WriteDeps } from "./write/state.js";
+import type {
+  CallToolResult,
+  InputRequiredResult,
+  McpServer,
+  ServerContext,
+  StandardSchemaWithJSON,
+  ToolAnnotations
+} from "@modelcontextprotocol/server";
 
 // ---------------------------------------------------------------------------------------------
 // Definitions
@@ -63,6 +77,8 @@ export interface ToolContext {
    * e.g. sites). Undefined when the client did not ask for progress (no progressToken).
    */
   readonly progress?: ProgressReporter | undefined;
+  /** What this call can ask of the human (approval of a write); see src/interaction.ts. */
+  readonly interaction: Interaction;
 }
 
 export type ProgressReporter = (progress: number, total: number, message?: string) => void;
@@ -141,8 +157,14 @@ export interface VrmToolDef<
   readonly input: I;
   /** zod object describing `data` in the result (the registry adds the meta envelope). */
   readonly output: O;
-  /** Returns the DTO, or withAttachments(dto, files) to send files as embedded resources. */
-  readonly handler: (args: z.output<I>, ctx: ToolContext) => Promise<z.input<O> | WithAttachments<z.input<O>>>;
+  /**
+   * Returns the DTO, or withAttachments(dto, files) to send files as embedded resources. Only the
+   * write gate returns an InputRequiredResult (asking the human before it writes).
+   */
+  readonly handler: (
+    args: z.output<I>,
+    ctx: ToolContext
+  ) => Promise<z.input<O> | WithAttachments<z.input<O>> | InputRequiredResult>;
 }
 
 /** A definition with its handler types erased, for collections of tools. */
@@ -201,6 +223,9 @@ export const PURPOSE_VERBS = [
   "Report"
 ] as const;
 
+/** First words a write tool's description may start with instead (ADR-012). */
+export const WRITE_VERBS = ["Clear", "Create", "Update", "Delete", "Add", "Remove", "Set", "Reset"] as const;
+
 /** Words that show a description states units or limits (case-insensitive). */
 export const UNITS_OR_LIMITS_WORDS =
   /\b(unix|epoch|seconds?|milliseconds?|minutes?|hours?|days?|watts?|kilowatts?|volts?|amps?|amperes?|percent|celsius|degrees|bytes?|max(imum)?|min(imum)?|limits?|at most|up to|between|range|page|count|integers?|ids?)\b/i;
@@ -214,7 +239,11 @@ export function statesUnitsOrLimits(description: string): boolean {
 export interface DescriptionRule {
   readonly id: string;
   /** Returns a problem description, or undefined when the rule passes. */
-  readonly check: (def: { readonly description: string; readonly numeric: boolean }) => string | undefined;
+  readonly check: (def: {
+    readonly description: string;
+    readonly numeric: boolean;
+    readonly readOnly: boolean;
+  }) => string | undefined;
 }
 
 export const DESCRIPTION_RULES: readonly DescriptionRule[] = [
@@ -232,11 +261,10 @@ export const DESCRIPTION_RULES: readonly DescriptionRule[] = [
   },
   {
     id: "states-purpose",
-    check: ({ description }) => {
+    check: ({ description, readOnly }) => {
       const first = (/^\S*/.exec(description) as RegExpExecArray)[0];
-      return (PURPOSE_VERBS as readonly string[]).includes(first)
-        ? undefined
-        : `must start with a purpose verb (${PURPOSE_VERBS.join(", ")}), not "${first}"`;
+      const verbs: readonly string[] = readOnly ? PURPOSE_VERBS : WRITE_VERBS;
+      return verbs.includes(first) ? undefined : `must start with a purpose verb (${verbs.join(", ")}), not "${first}"`;
     }
   },
   {
@@ -299,15 +327,19 @@ export function validateToolDefinition(
   }
   if (outputIsObject) numeric ||= hasNumericType(jsonSchemaOf(def.output, "output"));
 
+  const annotations = effectiveAnnotations(def);
+  const readOnly = annotations.readOnlyHint !== false;
   for (const rule of rules) {
-    const problem = rule.check({ description: def.description, numeric });
+    const problem = rule.check({ description: def.description, numeric, readOnly });
     if (problem !== undefined) add(`description ${problem} [${rule.id}]`);
   }
 
-  const annotations = effectiveAnnotations(def);
   if (typeof annotations.readOnlyHint !== "boolean") add("annotations.readOnlyHint must be a boolean");
   if (annotations.readOnlyHint === true && annotations.destructiveHint !== false) {
     add("a read-only tool must have destructiveHint false");
+  }
+  if (readOnly === (def.toolset === "write")) {
+    add("tools in the write toolset, and only they, must have readOnlyHint false");
   }
   for (const hint of Object.values(def.errorHints ?? {})) {
     if (hint.nextTool !== undefined && !PROJECT_NAME.test(hint.nextTool))
@@ -442,6 +474,8 @@ export interface ToolDeps {
   readonly vrm: VrmClient;
   readonly logger: Logger;
   readonly now?: () => number;
+  /** The write tier, when VRM_WRITE is on. Only the write gate reads it (ADR-012). */
+  readonly write?: WriteDeps | undefined;
 }
 
 export interface ToolHost {
@@ -485,7 +519,7 @@ export function finalizeTools(host: ToolHost, selection: Selection): string[] {
         outputSchema: portableSchema(resultSchema(def.output), { openObjects: true }),
         annotations: def.annotations
       },
-      (args: unknown, ctx) => callTool(host, def, args, ctx.mcpReq)
+      (args: unknown, ctx) => callTool(host, def, args, ctx)
     );
   }
   return selected.map((def) => def.name);
@@ -567,22 +601,33 @@ export function redactResult(result: CallToolResult, logger: Pick<Logger, "redac
   };
 }
 
+/** What one call hands the registry: the SDK request context, narrowed to what runTool reads. */
+export interface CallSource {
+  readonly request: ProgressSource & { readonly signal: AbortSignal | undefined };
+  readonly interaction: Interaction;
+}
+
 async function callTool(
   host: ToolHost,
   def: AnyVrmToolDef,
   args: unknown,
-  request: ProgressSource & { readonly signal: AbortSignal | undefined }
-): Promise<CallToolResult> {
-  return redactResult(await runTool(host, def, args, request), host.deps.logger);
+  ctx: ServerContext
+): Promise<CallToolResult | InputRequiredResult> {
+  const result = await runTool(host, def, args, {
+    request: ctx.mcpReq,
+    interaction: interactionOf(host.server, ctx)
+  });
+  return isInputRequiredResult(result) ? result : redactResult(result, host.deps.logger);
 }
 
 async function runTool(
   host: ToolHost,
   def: AnyVrmToolDef,
   args: unknown,
-  request: ProgressSource & { readonly signal: AbortSignal | undefined }
-): Promise<CallToolResult> {
+  source: CallSource
+): Promise<CallToolResult | InputRequiredResult> {
   const { deps } = host;
+  const { request } = source;
   const redact = (text: string) => deps.logger.redactSecrets(text);
   const now = deps.now ?? (() => Date.now());
   const { signal } = request;
@@ -595,8 +640,10 @@ async function runTool(
       logger: deps.logger,
       signal,
       now,
+      interaction: source.interaction,
       ...(progress === undefined ? {} : { progress })
     });
+    if (isInputRequiredResult(result)) return result;
     const { value: raw, attachments } = splitAttachments(result);
     const parsed = def.output.safeParse(raw);
     if (!parsed.success) {

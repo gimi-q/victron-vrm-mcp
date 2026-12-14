@@ -18,11 +18,21 @@ On/off variables accept `1`, `true`, `yes`, `on` for on and `0`, `false`, `no`, 
 
 ## Tools
 
-| Variable        | Values                                                                                                                             | Default           | Description                                                                                                                                                                        |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VRM_TOOLSETS`  | `core`, `composites`, `stats`, `alarms`, `diagnostics`, `dess`, `reports`, `fleet`, `widgets`, `location`, `admin-readonly`, `all` | `core,composites` | Comma-separated toolsets to expose. `all` enables every toolset that is not opt-in; opt-in toolsets must be named. See the toolset table below.                                    |
-| `VRM_TOOLS`     | tool names (`vrm-mcp tools --all` lists them)                                                                                      | unset             | Exact allowlist of tool names, comma-separated. Overrides `VRM_TOOLSETS`. An unknown name is a startup error, so a typo cannot silently hide a tool.                               |
-| `VRM_READ_ONLY` | on/off (see below)                                                                                                                 | on                | Read-only mode: a tool whose annotations do not say `readOnlyHint: true` is never exposed. v1.0 ships read-only tools only, so `false` has no effect and logs a warning (ADR-004). |
+| Variable        | Values                                                                                                                                      | Default           | Description                                                                                                                                                                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VRM_TOOLSETS`  | `core`, `composites`, `stats`, `alarms`, `diagnostics`, `dess`, `reports`, `fleet`, `widgets`, `location`, `admin-readonly`, `write`, `all` | `core,composites` | Comma-separated toolsets to expose. `all` enables every toolset that is not opt-in; opt-in toolsets must be named. See the toolset table below.                                                                                                                                                    |
+| `VRM_TOOLS`     | tool names (`vrm-mcp tools --all` lists them)                                                                                               | unset             | Exact allowlist of tool names, comma-separated. Overrides `VRM_TOOLSETS`. An unknown name is a startup error, so a typo cannot silently hide a tool.                                                                                                                                               |
+| `VRM_READ_ONLY` | on/off (see below)                                                                                                                          | on                | Read-only mode: a tool whose annotations do not say `readOnlyHint: true` is never exposed. It is on unless the write tier is enabled with `VRM_WRITE` and `VRM_WRITE_SITES`; `false` alone has no effect and logs a warning, and `true` together with `VRM_WRITE=1` is refused (ADR-004, ADR-012). |
+
+## Write tier
+
+| Variable                 | Values                    | Default             | Description                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------ | ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `VRM_WRITE`              | on/off (see below)        | off                 | Enables the opt-in write tools (toolset `write`, ADR-012). Needs `VRM_WRITE_SITES`. Each write is shown to a human as a plain-language change and sent only after they approve it (MCP elicitation), never retried, read back and audited. Refused together with `VRM_DEMO` or `MCP_HTTP_CREDENTIAL_MODE=per-request`; the hosted Worker never writes.                                                 |
+| `VRM_WRITE_SITES`        | positive integer site ids | unset (no writes)   | Comma-separated installation ids (idSite) the write tools may change. No wildcard. Must be a subset of `VRM_ALLOWED_SITES` when that is set. A write to any other site is refused before anything is read.                                                                                                                                                                                             |
+| `VRM_WRITE_APPROVAL`     | `elicitation`, `host`     | `elicitation`       | Who approves a write. `elicitation`: the server asks the human through the MCP client and refuses clients that cannot ask. `host`: the server relies on the MCP host's own tool-call prompt (the write tools carry `destructiveHint`); weaker, logs a warning.                                                                                                                                         |
+| `VRM_WRITE_MAX_PER_HOUR` | integer 1 to 1000         | `20`                | Writes this process sends in any rolling hour, across all clients. Further writes are refused with `rate_limited` (`write_budget`) until the oldest leaves the window. Dry runs do not count.                                                                                                                                                                                                          |
+| `VRM_AUDIT_LOG`          | file path                 | unset (stderr only) | File the write audit lines are appended to (created owner-only), one JSON line per approved, declined, refused or failed write. The same lines always go to stderr at `warn`. A path that cannot be opened, a symlink, anything but a regular file, or a file that group or others can access stops the server at startup; the file stays open, so a later swap of the path cannot redirect the lines. |
 
 ## Privacy
 
@@ -66,19 +76,20 @@ On/off variables accept `1`, `true`, `yes`, `on` for on and `0`, `false`, `no`, 
 
 Values of `VRM_TOOLSETS`. Opt-in toolsets are never enabled by `all`; name them explicitly.
 
-| Toolset          | Enabled by default | Opt-in | Contents                                                       |
-| ---------------- | ------------------ | ------ | -------------------------------------------------------------- |
-| `core`           | yes                | no     | Account, installation list and site overview.                  |
-| `composites`     | yes                | no     | Answer-shaped tools that combine several VRM calls.            |
-| `stats`          | no                 | no     | Time series and energy totals.                                 |
-| `alarms`         | no                 | no     | Alarm rules and the alarm/fault history.                       |
-| `diagnostics`    | no                 | no     | Device diagnostics, data attributes and firmware.              |
-| `dess`           | no                 | no     | Dynamic ESS schedules, settings and forecasts.                 |
-| `reports`        | no                 | no     | VRM Reports API downloads and reports.                         |
-| `fleet`          | no                 | no     | Multi-site and fleet-level views.                              |
-| `widgets`        | no                 | yes    | Raw VRM dashboard widgets (large, opt-in).                     |
-| `location`       | no                 | yes    | GPS tracks and site location (personal data, opt-in).          |
-| `admin-readonly` | no                 | yes    | Site users, invites and access tokens (personal data, opt-in). |
+| Toolset          | Enabled by default | Opt-in | Contents                                                                                      |
+| ---------------- | ------------------ | ------ | --------------------------------------------------------------------------------------------- |
+| `core`           | yes                | no     | Account, installation list and site overview.                                                 |
+| `composites`     | yes                | no     | Answer-shaped tools that combine several VRM calls.                                           |
+| `stats`          | no                 | no     | Time series and energy totals.                                                                |
+| `alarms`         | no                 | no     | Alarm rules and the alarm/fault history.                                                      |
+| `diagnostics`    | no                 | no     | Device diagnostics, data attributes and firmware.                                             |
+| `dess`           | no                 | no     | Dynamic ESS schedules, settings and forecasts.                                                |
+| `reports`        | no                 | no     | VRM Reports API downloads and reports.                                                        |
+| `fleet`          | no                 | no     | Multi-site and fleet-level views.                                                             |
+| `widgets`        | no                 | yes    | Raw VRM dashboard widgets (large, opt-in).                                                    |
+| `location`       | no                 | yes    | GPS tracks and site location (personal data, opt-in).                                         |
+| `admin-readonly` | no                 | yes    | Site users, invites and access tokens (personal data, opt-in).                                |
+| `write`          | no                 | yes    | Changes to alarms, tags, settings and Dynamic ESS, each approved by a human (VRM_WRITE only). |
 
 ## Rules checked at startup
 
@@ -87,5 +98,6 @@ Values of `VRM_TOOLSETS`. Opt-in toolsets are never enabled by `all`; name them 
 - `MCP_TRANSPORT=http` on a non-loopback `MCP_HTTP_HOST` without `MCP_HTTP_AUTH_TOKEN` is refused. A set `MCP_HTTP_AUTH_TOKEN` shorter than 32 characters is refused. `VRM_TOKEN` and `MCP_HTTP_AUTH_TOKEN` containing whitespace, `"` or `\` are refused (JSON escapes those characters, which would hide the secret from log redaction).
 - With `MCP_TRANSPORT=http` and `operator` credentials, a non-loopback host in `MCP_HTTP_ALLOWED_HOSTS` without `MCP_HTTP_AUTH_TOKEN` is refused, because a proxy would hand the operator's VRM account to anyone; `MCP_HTTP_ALLOW_UNAUTHENTICATED=1` turns the refusal into a warning.
 - With `MCP_TRANSPORT=http`, `MCP_HTTP_CREDENTIAL_MODE=per-request` is refused on a non-loopback `MCP_HTTP_HOST`, or with a non-loopback `MCP_HTTP_ALLOWED_HOSTS` entry, without `MCP_HTTP_BEHIND_TLS=1`, and together with `VRM_DEMO`. `VRM_TOKEN` is then unused for HTTP requests (warning).
-- Warnings (logged, not fatal): `VRM_TOKEN_KIND=Bearer`; `VRM_DEMO` together with `VRM_TOKEN` (the token is ignored); `VRM_READ_ONLY=false`; `VRM_TOOLS` together with a non-default `VRM_TOOLSETS` (the toolsets are ignored).
+- `VRM_WRITE=1` without `VRM_WRITE_SITES`, with a write site outside `VRM_ALLOWED_SITES`, with `VRM_DEMO`, with `MCP_HTTP_CREDENTIAL_MODE=per-request` (HTTP), or with `VRM_READ_ONLY=true` is refused.
+- Warnings (logged, not fatal): `VRM_TOKEN_KIND=Bearer`; `VRM_DEMO` together with `VRM_TOKEN` (the token is ignored); `VRM_READ_ONLY=false`; `VRM_TOOLS` together with a non-default `VRM_TOOLSETS` (the toolsets are ignored); write settings or the `write` toolset without `VRM_WRITE=1`; `VRM_WRITE_APPROVAL=host`.
 - `vrm-mcp doctor` prints the effective configuration with secrets shown as `<redacted>`.

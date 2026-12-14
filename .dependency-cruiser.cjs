@@ -4,9 +4,9 @@ module.exports = {
     {
       name: "portable-core-no-node",
       comment:
-        "src/vrm, src/tools, src/dto, src/sanitize, src/time, src/units and src/log must run on Cloudflare Workers too: no Node built-ins.",
+        "src/vrm, src/tools, src/dto, src/write, src/sanitize, src/time, src/units, src/log and src/interaction must run on Cloudflare Workers too: no Node built-ins.",
       severity: "error",
-      from: { path: "^src/(vrm|tools|dto)/|^src/(sanitize|time|units|log)\\.ts$" },
+      from: { path: "^src/(vrm|tools|dto|write)/|^src/(sanitize|time|units|log|interaction)\\.ts$" },
       to: { dependencyTypes: ["core"] }
     },
     {

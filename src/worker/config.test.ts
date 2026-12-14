@@ -47,7 +47,7 @@ describe("parseWorkerConfig", () => {
     [{ ...BASE, VRM_DEMO: "1" }, "VRM_DEMO must not be set on the hosted Worker"],
     [
       { ...BASE, MCP_HTTP_AUTH_TOKEN: "x".repeat(40), MCP_HTTP_CREDENTIAL_MODE: "operator" },
-      "MCP_HTTP_AUTH_TOKEN, MCP_HTTP_CREDENTIAL_MODE must not be set on the hosted Worker (callers send their own VRM token)"
+      "MCP_HTTP_AUTH_TOKEN, MCP_HTTP_CREDENTIAL_MODE must not be set on the hosted Worker (callers send their own VRM token, and it never writes)"
     ],
     [{ ...BASE, VRM_TOOLSETS: "bogus" }, "VRM_TOOLSETS has unknown toolset(s) bogus"]
   ])("refuses %j", (env, message) => {

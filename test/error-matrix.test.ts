@@ -14,7 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ERROR_DEFAULTS } from "../src/vrm/errors.js";
 import { connectHttp } from "./support/clients.js";
 import { inspectorOutputViolation } from "./support/contract.js";
-import { ALL_TOOLSETS_ENV, allDefinitions } from "./support/catalog.js";
+import { ALL_TOOLSETS_ENV, readDefinitions } from "./support/catalog.js";
 import { faultServer, resetAfter, slowLorisBody } from "./support-matrix/fault-server.js";
 import { minimalArgs } from "./support-matrix/minimal-args.js";
 import type { Reply } from "./support-matrix/fault-server.js";
@@ -171,7 +171,8 @@ const CASES: readonly Case[] = [
 ];
 
 /** Tools whose own errorHints replace the default hint, keyed by tool then code. */
-const definitions = allDefinitions();
+// Write tools (ADR-012) map VRM errors through the gate; src/tools/write.test.ts covers them.
+const definitions = readDefinitions();
 const expectedHint = (toolName: string, code: VrmErrorCode): string =>
   COMPOSITES.has(toolName) && ERROR_DEFAULTS[code].retryable && code !== "rate_limited"
     ? `Every VRM source of ${toolName} failed. Call ${toolName} again in a minute.`

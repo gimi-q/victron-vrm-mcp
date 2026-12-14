@@ -68,15 +68,39 @@ describe("route table invariants", () => {
     }
   });
 
-  it("only has read-only POST routes", () => {
+  it("has only read-only POST routes outside the write routes", () => {
     const posts = Object.entries(ROUTES)
-      .filter(([, def]) => def.method === "POST")
+      .filter(([, def]) => def.method === "POST" && def.write !== true)
       .map(([id]) => id);
     expect(posts).toEqual(["users.getSiteId", "reports.productionReport", "reports.alarmsReport"]);
   });
 
   it("caches only GET routes", () => {
-    for (const def of Object.values(ROUTES)) if (def.method === "POST") expect(def.ttlMs).toBe(0);
+    for (const def of Object.values(ROUTES)) if (def.method !== "GET") expect(def.ttlMs).toBe(0);
+  });
+
+  it("marks exactly the write.* routes as writes: never GET, never cached, one site in the path only (ADR-012)", () => {
+    const writes = Object.entries(ROUTES).filter(([, def]) => def.write === true);
+    expect(writes.map(([id]) => id)).toEqual(Object.keys(ROUTES).filter((id) => id.startsWith("write.")));
+    expect(writes.map(([id, def]) => `${def.method} ${def.path} ${id}`)).toEqual([
+      "POST /installations/{idSite}/clear-alarm write.clearAlarm",
+      "POST /installations/{idSite}/alarms write.alarmRuleAdd",
+      "PUT /installations/{idSite}/alarms write.alarmRuleEdit",
+      "DELETE /installations/{idSite}/alarms write.alarmRuleDelete",
+      "PUT /installations/{idSite}/tags write.tagAdd",
+      "DELETE /installations/{idSite}/tags write.tagRemove",
+      "POST /installations/{idSite}/favorite write.favorite",
+      "POST /installations/{idSite}/reset-forecasts write.resetForecasts",
+      "POST /installations/{idSite}/settings write.settings",
+      "POST /installations/{idSite}/dynamic-ess-settings write.dessSettings"
+    ]);
+    for (const [id, def] of writes) {
+      expect(def.host, id).toBe("api");
+      expect(def.ttlMs, id).toBe(0);
+      expect(placeholders(def.path), id).toEqual(["idSite"]);
+      expect(def.sites, id).toEqual({ query: [], body: [], results: "none" });
+    }
+    for (const def of Object.values(ROUTES)) if (def.write !== true) expect(["GET", "POST"]).toContain(def.method);
   });
 
   it("lists 23 widgets", () => {

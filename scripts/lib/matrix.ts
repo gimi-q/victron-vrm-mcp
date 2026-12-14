@@ -6,9 +6,10 @@
  *
  * Read operations are GETs, the POSTs that src/vrm/routes.ts declares as read-safe (lookups and
  * report generators) and POSTs that the policy marks "not-yet" (read candidates such as a
- * download). Every other non-GET operation changes data in VRM and is excluded by the read-only
- * rule (ADR-004). A tool that reaches such an operation is a bug, so building the
- * matrix fails instead of reporting it as coverage.
+ * download). Every other operation changes data in VRM. It is covered only when the route table
+ * declares it a write route and a write tool reaches it (the opt-in write tier, ADR-012);
+ * otherwise it is excluded by the read-only rule (ADR-004). A tool that reaches any other write
+ * is a bug, so building the matrix fails instead of reporting it as coverage.
  */
 import { pathsMatch } from "./tool-routes.js";
 import type { ApiName, SpecOperation } from "./openapi.js";
@@ -24,7 +25,7 @@ export interface PolicyRule {
 /** Keyed by `operationKey()`: "<api> <METHOD> <path>". */
 export type Policy = Readonly<Record<string, PolicyRule>>;
 
-export const WRITE_REASON = "Changes data in VRM; v1.0 is read-only (ADR-004).";
+export const WRITE_REASON = "Changes data in VRM and is not part of the opt-in write tier (ADR-004, ADR-012).";
 
 export interface MatrixRow {
   readonly operation: SpecOperation;
@@ -51,8 +52,10 @@ export interface MatrixInput {
   readonly operations: readonly SpecOperation[];
   /** Endpoints per registered tool. */
   readonly usage: ReadonlyMap<string, readonly Endpoint[]>;
-  /** Every non-internal route of the request core (src/vrm/routes.ts). */
+  /** Every non-internal read route of the request core (src/vrm/routes.ts). */
   readonly routes: readonly Endpoint[];
+  /** The write routes of the request core, sent only by the write gate (ADR-012). */
+  readonly writes: readonly Endpoint[];
   readonly policy: Policy;
 }
 
@@ -83,7 +86,7 @@ function classify(operation: SpecOperation, input: MatrixInput): MatrixRow {
     .map(([tool]) => tool)
     .sort();
   if (tools.length > 0) {
-    if (!read) {
+    if (!read && !input.writes.some((route) => endpointMatches(route, operation))) {
       throw new Error(`${operationKey(operation)} changes data, but tools reach it: ${tools.join(", ")}`);
     }
     return { operation, read, status: "covered", tools, reason: undefined };

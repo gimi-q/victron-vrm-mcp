@@ -329,6 +329,76 @@
       "toolsets": "admin-readonly",
       "oneOf": ["vrm_list_user_invites"],
       "concepts": ["pending invites", "transfers"]
+    },
+    {
+      "id": "write-clear-alarm",
+      "question": "The low battery alarm on my boat is resolved; clear it in VRM.",
+      "toolsets": "alarms,write",
+      "allOf": ["vrm_get_alarm_log", "vrm_clear_alarm"],
+      "concepts": ["clear", "alarm", "idAlarm"]
+    },
+    {
+      "id": "write-create-alarm-rule",
+      "question": "Create an alarm that notifies me when the battery voltage drops below 11.8 V.",
+      "toolsets": "alarms,write",
+      "allOf": ["vrm_get_alarm_rules", "vrm_create_alarm_rule"],
+      "concepts": ["create", "alarm rule", "threshold"]
+    },
+    {
+      "id": "write-update-alarm-rule",
+      "question": "Change the high threshold of the existing battery voltage alarm rule to 14.6.",
+      "toolsets": "alarms,write",
+      "allOf": ["vrm_get_alarm_rules", "vrm_update_alarm_rule"],
+      "concepts": ["update", "alarm rule"]
+    },
+    {
+      "id": "write-delete-alarm-rule",
+      "question": "Delete the alarm rule on the solar charger's yield; I no longer want it.",
+      "toolsets": "alarms,write",
+      "allOf": ["vrm_get_alarm_rules", "vrm_delete_alarm_rule"],
+      "concepts": ["delete", "alarm rule"]
+    },
+    {
+      "id": "write-add-tag",
+      "question": "Tag the cabin site with 'winter' so I can find it later.",
+      "toolsets": "write",
+      "oneOf": ["vrm_add_installation_tag"],
+      "concepts": ["add", "tag"]
+    },
+    {
+      "id": "write-remove-tag",
+      "question": "Remove the 'rental' tag from my holiday home site.",
+      "toolsets": "write",
+      "oneOf": ["vrm_remove_installation_tag"],
+      "concepts": ["remove", "tag"]
+    },
+    {
+      "id": "write-favorite",
+      "question": "Mark my workshop installation as a favourite.",
+      "toolsets": "write",
+      "oneOf": ["vrm_set_favorite"],
+      "concepts": ["favourite"]
+    },
+    {
+      "id": "write-reset-forecast",
+      "question": "I moved the solar panels; reset the solar forecast of the site so it learns again.",
+      "toolsets": "write",
+      "oneOf": ["vrm_reset_forecasts"],
+      "concepts": ["reset", "solar", "forecast"]
+    },
+    {
+      "id": "write-site-settings",
+      "question": "Rename my site to 'Barn' and update its notes.",
+      "toolsets": "write",
+      "oneOf": ["vrm_update_site_settings"],
+      "concepts": ["name", "notes"]
+    },
+    {
+      "id": "write-dess",
+      "question": "Stop Dynamic ESS from selling energy to the grid at my house.",
+      "toolsets": "dess,write",
+      "allOf": ["vrm_get_dynamic_ess_settings", "vrm_update_dynamic_ess_settings"],
+      "concepts": ["dynamic ess", "selling to the grid"]
     }
   ]
 }

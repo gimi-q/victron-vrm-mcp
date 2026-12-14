@@ -41,12 +41,16 @@ export interface Connected {
   close(): Promise<void>;
 }
 
-export async function connectHttp(factory: () => McpServer, era: Era): Promise<Connected> {
+/** Runs on the client before it connects: register capabilities and request handlers here. */
+export type ClientSetup = (client: Client) => void;
+
+export async function connectHttp(factory: () => McpServer, era: Era, setup?: ClientSetup): Promise<Connected> {
   const handler = createMcpHandler(factory, { legacy: "stateless" });
   const transport = new StreamableHTTPClientTransport(new URL("http://127.0.0.1/mcp"), {
     fetch: (url, init) => handler.fetch(new Request(url, init))
   });
   const client = newClient(era);
+  setup?.(client);
   await client.connect(transport);
   return {
     client,
@@ -91,11 +95,12 @@ class StreamClientTransport implements Transport {
   }
 }
 
-export async function connectStdio(factory: () => McpServer, era: Era): Promise<Connected> {
+export async function connectStdio(factory: () => McpServer, era: Era, setup?: ClientSetup): Promise<Connected> {
   const toServer = new PassThrough();
   const toClient = new PassThrough();
   const handle = startStdio(factory, { input: toServer, output: toClient });
   const client = newClient(era);
+  setup?.(client);
   await client.connect(new StreamClientTransport(toClient, toServer));
   return {
     client,
@@ -106,6 +111,11 @@ export async function connectStdio(factory: () => McpServer, era: Era): Promise<
   };
 }
 
-export function connect(factory: () => McpServer, era: Era, transport: TestTransport): Promise<Connected> {
-  return transport === "http" ? connectHttp(factory, era) : connectStdio(factory, era);
+export function connect(
+  factory: () => McpServer,
+  era: Era,
+  transport: TestTransport,
+  setup?: ClientSetup
+): Promise<Connected> {
+  return transport === "http" ? connectHttp(factory, era, setup) : connectStdio(factory, era, setup);
 }

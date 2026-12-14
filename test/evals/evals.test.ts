@@ -40,10 +40,13 @@ const { scenarios } = z
   .parse(JSON.parse(readFileSync(FILE, "utf8")));
 
 const expected = (scenario: Scenario): string[] => scenario.oneOf ?? scenario.allOf ?? [];
+/** Scenarios for the write toolset run with the write tier on for one site (ADR-012). */
 const envFor = (scenario: Scenario): Record<string, string> =>
   scenario.toolsets === "default"
     ? { VRM_TOKEN: TEST_TOKEN }
-    : { VRM_TOKEN: TEST_TOKEN, VRM_TOOLSETS: scenario.toolsets };
+    : scenario.toolsets.split(",").includes("write")
+      ? { VRM_TOKEN: TEST_TOKEN, VRM_TOOLSETS: scenario.toolsets, VRM_WRITE: "1", VRM_WRITE_SITES: "151734" }
+      : { VRM_TOKEN: TEST_TOKEN, VRM_TOOLSETS: scenario.toolsets };
 
 /** tools/list per distinct toolsets value, fetched once. */
 const listings = new Map<string, Tool[]>();

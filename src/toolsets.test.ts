@@ -22,8 +22,13 @@ describe("toolset catalogue", () => {
     expect(DEFAULT_TOOLSETS).toEqual(["core", "composites"]);
   });
 
-  it("marks widgets, location and admin-readonly as opt-in", () => {
-    expect(TOOLSET_NAMES.filter((name) => TOOLSETS[name].optIn)).toEqual(["widgets", "location", "admin-readonly"]);
+  it("marks widgets, location, admin-readonly and write as opt-in", () => {
+    expect(TOOLSET_NAMES.filter((name) => TOOLSETS[name].optIn)).toEqual([
+      "widgets",
+      "location",
+      "admin-readonly",
+      "write"
+    ]);
   });
 
   it("recognises names", () => {

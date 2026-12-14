@@ -21,7 +21,7 @@ describe("src/config.ts read as text", () => {
     const variables = extractEnvSchema(text, "src/config.ts", SCOPE);
     const byName = Object.fromEntries(variables.map((variable) => [variable.name, variable]));
     const { config } = parseConfig({});
-    expect(variables.length).toBe(24);
+    expect(variables.length).toBe(29);
     expect(byName.VRM_TOKEN?.kind).toBe("secret");
     expect(byName.VRM_DEMO).toEqual({ name: "VRM_DEMO", kind: "flag", defaultValue: config.demo });
     expect(byName.VRM_CACHE?.defaultValue).toBe(config.cache);

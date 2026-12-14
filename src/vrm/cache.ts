@@ -98,6 +98,13 @@ export class TtlCache<T> {
     this.bytes -= entry.bytes;
   }
 
+  /** Removes every entry whose key matches; returns how many went. In-flight requests are untouched. */
+  deleteWhere(match: (key: string) => boolean): number {
+    const keys = [...this.entries.keys()].filter(match);
+    for (const key of keys) this.remove(key);
+    return keys.length;
+  }
+
   /** Total bytes currently stored. */
   get totalBytes(): number {
     return this.bytes;

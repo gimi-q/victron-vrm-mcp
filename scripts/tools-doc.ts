@@ -148,6 +148,11 @@ export function renderTools(tools: readonly ToolDoc[]): string {
     "Unofficial project, not affiliated with or endorsed by Victron Energy.",
     `The server has ${String(sorted.length)} tools in ${String(TOOLSET_NAMES.length)} toolsets. With no configuration it exposes the ${String(defaults)} tools of the default toolsets; \`VRM_TOOLSETS\` and \`VRM_TOOLS\` choose others (see [CONFIGURATION.md](CONFIGURATION.md)). \`vrm-mcp tools --all\` prints the same list for your configuration.`,
     'Every result is `{ data, meta }`. `meta` says whether the answer came from the demo account, when VRM produced it, and whether it was cached or stale. Errors are tool results with `isError: true`, a readable text block and a JSON text block `{"error": ...}` (code, HTTP status, retryable, seconds to wait, hint, next tool); they carry no `structuredContent`.',
+    ...(sorted.some((tool) => tool.annotations.readOnlyHint === false)
+      ? [
+          "The `write` toolset is listed only when `VRM_WRITE=1` and `VRM_WRITE_SITES` are set. Each write shows a human the exact change and runs only after they approve it; `dry_run: true` previews it without asking. See [ADR-012](adr/ADR-012-write-tier.md)."
+        ]
+      : []),
     "## Toolsets",
     table(
       ["Toolset", "Default", "Opt-in", "Tools", "Contents"],
@@ -233,8 +238,12 @@ export function renderBadges(facts: BadgeFacts): string {
 export function renderSummary(tools: readonly ToolDoc[]): string {
   const defaults = TOOLSET_NAMES.filter((name) => TOOLSETS[name].default);
   const exposed = tools.filter((tool) => TOOLSETS[tool.toolset].default).length;
-  const readOnly = tools.every((tool) => tool.annotations.readOnlyHint === true);
-  return `${String(tools.length)} tools${readOnly ? ", all read-only" : ""}. The default toolsets (${defaults.map(code).join(" and ")}) expose ${String(exposed)} of them; \`VRM_TOOLSETS\` adds others. [docs/TOOLS.md](docs/TOOLS.md) lists every input of every tool.`;
+  const writes = tools.filter((tool) => tool.annotations.readOnlyHint === false).length;
+  const kinds =
+    writes === 0
+      ? ", all read-only"
+      : `: ${String(tools.length - writes)} read-only, and ${String(writes)} opt-in write tools that are listed only with \`VRM_WRITE\` and ask a human to approve each change`;
+  return `${String(tools.length)} tools${kinds}. The default toolsets (${defaults.map(code).join(" and ")}) expose ${String(exposed)} of them; \`VRM_TOOLSETS\` adds others. [docs/TOOLS.md](docs/TOOLS.md) lists every input of every tool.`;
 }
 
 export function toolDoc(def: AnyVrmToolDef): ToolDoc {

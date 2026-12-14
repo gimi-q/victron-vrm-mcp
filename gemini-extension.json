@@ -1,7 +1,7 @@
 {
   "name": "victron-vrm-mcp",
   "version": "1.0.0-alpha.0",
-  "description": "Unofficial read-only access to Victron VRM energy data. Not affiliated with or endorsed by Victron Energy.",
+  "description": "Unofficial access to Victron VRM energy data, read-only by default with opt-in, human-approved writes. Not affiliated with or endorsed by Victron Energy.",
   "mcpServers": {
     "vrm": {
       "command": "npx",

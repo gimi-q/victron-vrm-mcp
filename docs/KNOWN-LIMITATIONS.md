@@ -77,3 +77,22 @@ A 429 without a `Retry-After` header blocks the token for 2 seconds. So with `VR
 With `VRM_ALLOWED_SITES` set, `vrm_search_installations_by_attribute` drops the sites outside the allowlist from each page VRM returns. A page can therefore hold fewer sites than the page size asked for, or none, while a later page still holds allowed ones. Paging on reveals that sites outside the allowlist matched the query, and roughly how many, though not which.
 
 What to do: if that matters for your deployment, leave the `admin-readonly` toolset off.
+
+## Write tier: readings of an ambiguous spec
+
+The write tools (ADR-012) follow the pinned VRM spec. Where it leaves room, they take the reading that writes the least, and the read-back reports a write VRM applied differently as unverified.
+
+- `POST /installations/{idSite}/reset-forecasts`: the spec types `resetType` as a number (example `0`) without saying which number means what, while the live `GET` takes `solar` or `consumption`. The tool sends the name (`{"resetType": "solar"}`), never a guessed number: if VRM rejects it, nothing is reset. The read-back checks that the last reset time of that forecast moved.
+- `POST /installations/{idSite}/dynamic-ess-settings`: the body is the whole `DynamicEssConfiguration` with eleven required fields, and the spec does not say whether fields left out are kept. The tool reads the current configuration and sends every documented field back as read, with only the changed fields replaced. Fields VRM did not send stay out; fields the spec does not document are never sent. It refuses when Dynamic ESS was never set up, or when VRM's configuration lacks a required field. Price schedules, formulas, providers and bidding zones are not editable here.
+- `POST /installations/{idSite}/settings`: `alarmMonitoring` is a boolean in the request but an integer 0 to 2 in the installation list, `noDataAlarmActive` has no read, `geofence` is an untyped object, and `inverterChargerControl` and `restrictNodeRed` grant control or access. The tool edits only the name (`description`), notes, the no-data alarm delay and realtime updates, which the installation list reads back. Only the changed fields are sent.
+- `POST /installations/{idSite}/favorite`: VRM has no documented read of the favourite mark, so the result is never verified (`verified: null`).
+- Tags: the spec accepts any `source`. The tools add and remove only `user` tags; team, group and predefined tags belong to more people than the caller.
+- `POST /installations/{idSite}/clear-alarm`: the body field is `alarmId`; the tool takes `idAlarm` from the alarm log, which is the same id there. It refuses an id that is not among the latest 1,000 log entries.
+
+## Write tier: per process, and only where the client can ask
+
+The hourly write cap (`VRM_WRITE_MAX_PER_HOUR`), the spent approvals and the key that signs them live in one process. Two processes with the same token have two caps, and an approval request issued by one process cannot be answered to another. A restart makes open approval requests invalid; the human is asked again on the next call.
+
+Approval needs a client with MCP form elicitation. Over the stateless HTTP transport that means a client on the 2026-07-28 revision; 2025-era clients over HTTP cannot be asked and their writes are refused (stdio works on both). The hosted Worker never writes.
+
+What to do: run one process per token when writes are on; use a client with elicitation support, or, knowing it is weaker, `VRM_WRITE_APPROVAL=host`.
